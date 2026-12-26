@@ -112,19 +112,57 @@ function useBook(refresh:number){
   }
   useEffect(()=>{
     if(paused)return;
-    const controller=new AbortController();
-    let timer:number;
+    let disposed=false;
+    let controller:AbortController|null=null;
+    let timer:number|undefined;
+    let inFlight=false;
+    const isHidden=()=>typeof document!=='undefined'&&document.hidden;
+    const cancelPending=()=>{
+      if(timer!==undefined){clearTimeout(timer);timer=undefined;}
+      if(controller){controller.abort();controller=null;}
+      inFlight=false;
+    };
+    const scheduleNext=()=>{
+      if(disposed||isHidden())return;
+      if(timer!==undefined)clearTimeout(timer);
+      timer=window.setTimeout(()=>{timer=undefined;void read();},5000);
+    };
     async function read(){
+      if(disposed||isHidden()||inFlight)return;
+      if(timer!==undefined){clearTimeout(timer);timer=undefined;}
+      const runController=new AbortController();
+      controller=runController;
+      inFlight=true;
       try{
         const result=await api.get<Snapshot>('/markets/agents/live-ai',{
-          signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
+          signal:AbortSignal.any([runController.signal,AbortSignal.timeout(10000)])});
         if(result.order_authority!==false||result.diagnostic_only!==true)throw Error('Unexpected data source');
-        if(!controller.signal.aborted){set(result);fail('');reconnect(false)}
-      }catch(e){if(!controller.signal.aborted)fail((e as Error).message)}
-      finally{if(!controller.signal.aborted)timer=window.setTimeout(read,5000)}
+        if(!runController.signal.aborted&&!disposed){set(result);fail('');reconnect(false)}
+      }catch(e){
+        if(!runController.signal.aborted&&!disposed)fail((e as Error).message)
+      }finally{
+        if(controller===runController){
+          controller=null;
+          inFlight=false;
+          scheduleNext();
+        }
+      }
     }
-    void read();
-    return ()=>{controller.abort();clearTimeout(timer)};
+    const onVisibility=()=>{
+      if(disposed)return;
+      if(isHidden()){
+        cancelPending();
+      }else if(!inFlight&&timer===undefined){
+        void read();
+      }
+    };
+    if(typeof document!=='undefined')document.addEventListener('visibilitychange',onVisibility);
+    if(!isHidden())void read();
+    return ()=>{
+      disposed=true;
+      cancelPending();
+      if(typeof document!=='undefined')document.removeEventListener('visibilitychange',onVisibility);
+    };
   },[refresh,paused]);
   return {data,error,paused,toggle,reconnecting};
 }
@@ -332,10 +370,10 @@ function Reversal({shadow,candidate,structure,momentum,persistence,discovery,now
   </section>;
 }
 
-const arms={A:'Rules',B:'Rules + LightGBM',C:'Rules + LightGBM + Gemma',D:'Rules + LightGBM + Gemma + Bonsai',
+const arms={A:'Rules',B:'Rules + ML',C:'Rules + ML + Gemma',D:'Rules + ML + Gemma + Bonsai',
   E:'Rules + Gemma only',F:'Rules + Bonsai only',G:'Directional debate',H:'Chronological model',I:'Unanimous consensus',
   J:'Portfolio risk check',K:'Trend and reversal',L:'Prior performance weights'};
-const reviewerNames:Record<string,string>={ml:'LightGBM',gemma:'Gemma 3',bonsai:'Bonsai 2',quant:'Chronological model'};
+const reviewerNames:Record<string,string>={ml:'ML model',gemma:'Gemma 3',bonsai:'Bonsai 2',quant:'Chronological model'};
 const usd=(cents:number)=>(cents<0?'−':'')+'$'+(Math.abs(cents)/100).toFixed(2);
 function RejectedMonitor({watch:w}:{watch:RejectedWatch}){
   const stamp=(ms:number)=>time(ms).slice(5);
@@ -356,7 +394,7 @@ function RejectedMonitor({watch:w}:{watch:RejectedWatch}){
         <td>{price(r.exit??r.mark)}</td><td>{stamp(r.mark_ms)}</td><td>{r.outcome}</td><td>{usd(r.net_cents)}</td>
       </tr>)}</tbody>
     </table></div>
-    <p>Eight independent entries on the first executable quote, without retest or model approval.
+    <p>{w.rows.length} independent {w.rows.length===1?'entry':'entries'} on the first executable quote, without retest or model approval.
       Open trades use the last bid for buys and ask for sells. The first TP or SL touch fixes each result.</p>
     <div className="ag-line"><h3>Paper P&amp;L at last update</h3>
       <span>{words(w.paper_status)} · {stamp(w.paper_ms)} UTC</span></div>
@@ -408,7 +446,7 @@ function PaperComparison({book,overnight=false,offline=false}:{book:Comparison;o
       </tr>)}</tbody>
     </table></div>
     <div className="ag-report-line">{Object.entries(book.reviewers).map(([key,r])=><small key={key}>
-      <b>{reviewerNames[key]}</b>
+      <b>{reviewerNames[key]??key}</b>
       {' · '}{r.approvals}/{r.count} passed{r.latency_ms!=null?' · '+(r.latency_ms/1000).toFixed(2)+'s avg':''}
       {r.waiting_history?' · '+r.waiting_history+' awaiting settled history':''}
       {r.errors>0?' · '+r.errors+(key==='quant'?' unavailable':' errors'):''}

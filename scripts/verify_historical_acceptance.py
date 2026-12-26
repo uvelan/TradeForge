@@ -234,7 +234,7 @@ def main():
                         and entry["source"]["symbol"]==symbol and entry["source"]["start"]==start] for symbol in SYMBOLS}
     requests, summaries, numbers = {}, {}, {}
     references = {}
-    client = TestClient(app)
+    client = TestClient(app, base_url="http://127.0.0.1")
     try:
         for frame,step in (("M5",300),("M1",60)):
             archives = {symbol:get_data(selected[symbol],frame) for symbol in SYMBOLS}

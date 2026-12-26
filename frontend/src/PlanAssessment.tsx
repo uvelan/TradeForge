@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from './api';
 import { Notice } from './components';
 import type { Plan } from './types';
@@ -16,26 +16,72 @@ type Report = {
   sizing: { illustrative_lots: string; illustrative_risk_usd: string; reward_risk: string };
 };
 export function PlanAssessment({ plan }: { plan: Plan }) {
-  const [report, show] = useState<Report>(),
+  const planKey = useMemo(() => JSON.stringify(plan), [plan]);
+  const [assessed, show] = useState<{ planKey: string; report: Report }>(),
+    [hadAssessment, markAssessed] = useState(false),
     [error, fail] = useState(''),
     [busy, lock] = useState(false);
+  const requestRef = useRef<{ generation: number; controller: AbortController | null }>({
+    generation: 0,
+    controller: null,
+  });
+
+  useEffect(() => {
+    const req = requestRef.current;
+    req.generation++;
+    req.controller?.abort();
+    req.controller = null;
+    lock(false);
+    fail('');
+    show(current => (current && current.planKey !== planKey ? undefined : current));
+  }, [planKey]);
+
+  useEffect(() => {
+    const req = requestRef.current;
+    return () => {
+      req.generation++;
+      req.controller?.abort();
+      req.controller = null;
+    };
+  }, []);
+
   async function evaluate() {
+    const req = requestRef.current;
+    req.controller?.abort();
+    const generation = ++req.generation;
+    const controller = new AbortController();
+    req.controller = controller;
+    const requestKey = planKey;
     lock(true);
     show(undefined);
     fail('');
     try {
-      show(await api.post<Report>('/risk/assess', plan));
+      const result = await api.post<Report>('/risk/assess', plan, { signal: controller.signal });
+      if (generation !== req.generation || controller.signal.aborted) return;
+      markAssessed(true);
+      show({ planKey: requestKey, report: result });
     } catch (e) {
+      if (generation !== req.generation || controller.signal.aborted) return;
       fail((e as Error).message);
     } finally {
-      lock(false);
+      if (generation === req.generation) {
+        req.controller = null;
+        lock(false);
+      }
     }
   }
+
+  const report = assessed?.planKey === planKey ? assessed.report : undefined;
+  const staleNotice = hadAssessment && !report && !busy && !error;
+
   return (
     <section className="tf-review" aria-label="Draft assessment">
       <button type="button" className="small-tool" disabled={busy} onClick={() => void evaluate()}>
         {busy ? 'Checking evidence…' : 'Assess draft and compare history'}
       </button>
+      {staleNotice && (
+        <p role="status">Plan changed since the last assessment. Assess again to refresh.</p>
+      )}
       {error && <Notice tone="red">{error}</Notice>}
       {report && (
         <>

@@ -1,11 +1,10 @@
 """Recheck scored folds against saved model bytes and dated feature files."""
 import argparse
 import csv
-import hashlib
 import json
 from pathlib import Path
 
-import lightgbm as lgb
+from scripts import boosting
 import numpy as np
 
 from scripts.india_walk import ALL, LISTINGS, load_data, metrics
@@ -31,10 +30,8 @@ def verify(venue, dataset, folder):
         chosen, = [r for r in trials if r["fold"] == first and r["config_id"] == period["config_id"]]
         if chosen["threshold"] != period["candidate"]["threshold"]:
             raise ValueError("Cutoff changed")
-        path = folder/f"{first}.txt"
-        if hashlib.sha256(path.read_bytes()).hexdigest() != period["model_sha256"]:
-            raise ValueError("Model hash mismatch")
-        model = lgb.Booster(model_file=str(path))
+        path = folder/f"{first}.ubj"
+        model = boosting.load(path, period["model_sha256"], scope=venue)
         if tuple(model.feature_name()) != ALL:
             raise ValueError("Feature mismatch")
         block = slice(offset, offset+int(test.sum()))

@@ -1,7 +1,7 @@
 import {PriceView} from '../PriceView';
 import {useWorkspaceNavigation} from '../useWorkspaceNavigation';
-import {useEffect,useState,type ReactNode} from 'react';
-import {Building2,PanelsTopLeft,BriefcaseBusiness,Menu,ShieldCheck,TrendingUp,ArrowUpRight} from 'lucide-react';
+import {useState,type ReactNode} from 'react';
+import {Building2,PanelsTopLeft,BriefcaseBusiness,Menu,ShieldCheck,TrendingUp} from 'lucide-react';
 import {api} from '../api';
 import {EventInbox} from '../EventInbox';
 import {ChartButton} from '../PaperCharts';

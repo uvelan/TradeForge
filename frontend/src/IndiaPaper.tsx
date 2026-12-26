@@ -7,7 +7,7 @@ type Trade={symbol:string;score:number;opened_ms:number;closed_ms:number|null;bu
   mark:number|null;mark_ms:number|null;mark_until_ms:number|null;fees:number|null;realized:number|null;floating:number|null};
 type Book={venue:Venue;day:string;trades:Trade[];realized:number;floating:number|null;pending:number;scored:number;
   signals:number;blocked:number;last_scan:number|null;
-  model:{sha256:string;id:string;threshold:number;unit:'bps'|'probability';audit_bps:number|null}};
+  model:{model_format?:string;sha256:string;id:string;threshold:number;unit:'bps'|'probability';audit_bps:number|null}};
 type Snapshot={venue:Venue;paper_only:true;order_authority:false;provider:'UPSTOX';currency:'INR';
   status:string;updated_ms:number;instruments:number;ready:number;model_sha256:string;
   live:Book;replay?:Book|null};
@@ -92,7 +92,7 @@ export function IndiaPaper({venue,openLab}:{venue:Venue;openLab:()=>void}){
       <div><dt>Open / closed</dt><dd>{open.length} / {book.trades.length-open.length}</dd></div>
     </dl>
     <div className="ag-line ip-detail">
-      <span>LightGBM · {model.id} · Cutoff {score(model.threshold)}</span>
+      <span>{model.model_format==='xgboost-ubj-v1'?'XGBoost':'LightGBM'} · {model.id} · Cutoff {score(model.threshold)}</span>
       <span>{book.scored} scored · {book.signals} signals · {book.pending} pending · {book.blocked} skipped</span>
       {book.last_scan&&<span>Last signal window {clock.format(book.last_scan)} IST</span>}
     </div>

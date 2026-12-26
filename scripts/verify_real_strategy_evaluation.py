@@ -153,7 +153,7 @@ def run(catalog,datasets,samples,historical=False):
     prefix="/api/strategy-evaluations/v1"
     cases=[]
     runs={}
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         selected=client.get(prefix+"/selections").json()["selections"][0]
 
         def store(definition, cutoff=None):

@@ -186,7 +186,7 @@ def test_candidate_contract(tmp_path,monkeypatch,family,unit):
     folder.mkdir()
     features = list(signals.FEATURES + signals.CONTEXT)
     fold = "2026-11-01"
-    (folder/(fold+".txt")).write_bytes(b"test")
+    (folder/(fold+".ubj")).write_bytes(b"test")
     last = dict(fold=fold,train_end="2025-12-01",valid_start="2026-01-01",valid_end="2026-10-31",
                 test_end="2026-12-23", model_sha256=hashlib.sha256(b"test").hexdigest(),config_id=family+"-0.9",
                 candidate=dict(rounds=2,threshold=.31,mean_net_bps=None))
@@ -196,8 +196,8 @@ def test_candidate_contract(tmp_path,monkeypatch,family,unit):
     (folder/"report.json").write_text(json.dumps(report))
     objective = "binary" if unit=="probability" else "regression"
     fake = SimpleNamespace(feature_name=lambda:features,current_iteration=lambda:2,
-                           dump_model=lambda:dict(objective=objective))
-    monkeypatch.setattr(signals.lgb,"Booster",lambda **_: fake)
+                           objective=objective)
+    monkeypatch.setattr(signals.boosting,"load",lambda *args, **kw: fake)
     if unit is None:
         with pytest.raises(ValueError):
             signals.Candidate(tmp_path,"NSE")

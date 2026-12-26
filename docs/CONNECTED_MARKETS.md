@@ -24,7 +24,7 @@ The local launcher disables MT5 requests. Explicit connected desk actions can co
 | TRADEFORGE_OANDA_PRACTICE_ACCOUNT | Practice account ID |
 | TRADEFORGE_OANDA_PRACTICE_TOKEN | Practice token |
 | TRADEFORGE_OLLAMA_MODEL | Optional locally installed model name |
-| TRADEFORGE_OPENAI_API_KEY | Optional server-side secret for GPT replay. Falls back to OPENAI_API_KEY. |
+| TRADEFORGE_OPENAI_API_KEY | Optional server-side secret for GPT replay (exclusively; no fallback to OPENAI_API_KEY). |
 | TRADEFORGE_OPENAI_MODEL | Optional GPT model supporting structured outputs on the Responses API. Defaults to gpt-4.1-mini. |
 | TRADEFORGE_INDIA_OLLAMA_MODEL / TRADEFORGE_FX_OLLAMA_MODEL | Optional local model per replay agent. Each uses TRADEFORGE_OLLAMA_MODEL when its override is unset. |
 | TRADEFORGE_INDIA_OPENAI_MODEL / TRADEFORGE_FX_OPENAI_MODEL | Optional GPT model per replay agent. Each inherits the general GPT model when unset. |

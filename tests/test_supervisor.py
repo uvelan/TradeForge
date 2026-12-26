@@ -235,3 +235,75 @@ s.control(s.profile(), 'start', int(sys.argv[1]))
         assert proc.wait(timeout=30) == 0
     assert lock.intent(profile) == "STOPPED"
     assert supervisor.control(profile, "watch")["state"] == "STOPPED"
+
+
+def test_exclusive_rejects_hardlink_lock_file(profile):
+    import os
+
+    runtime_dir = profile / ".runtime"
+    runtime_dir.mkdir(parents=True)
+    external = profile / "external.txt"
+    external.write_bytes(b"fixture")
+    lock_path = runtime_dir / "command.lock"
+    os.link(external, lock_path)
+    with pytest.raises(RuntimeError, match="Invalid supervisor file"):
+        with lock.exclusive(profile, "command"):
+            pass
+
+
+def test_write_json_retry_exhaustion_cleans_temp_file(profile, monkeypatch):
+    runtime_dir = profile / ".runtime"
+    runtime_dir.mkdir(parents=True)
+    attempts = []
+    sleeps = []
+
+    monkeypatch.setattr(lock.os, "name", "nt")
+    monkeypatch.setattr(lock, "sleep", lambda seconds: sleeps.append(seconds))
+
+    def always_deny(src, dst):
+        attempts.append((src, dst))
+        raise PermissionError("locked")
+
+    monkeypatch.setattr(lock.os, "replace", always_deny)
+    with pytest.raises(PermissionError, match="locked"):
+        lock.write_json(profile, "intent.json", {"state": "PAUSED"})
+    assert len(attempts) == 5 and sleeps == [0.02] * 4
+    assert list(runtime_dir.glob("*.tmp")) == []
+
+
+def test_write_json_posix_fsyncs_parent_directory(profile, monkeypatch):
+    runtime_dir = profile / ".runtime"
+    runtime_dir.mkdir(parents=True)
+    events = []
+    real_open = lock.os.open
+    real_fsync = lock.os.fsync
+    real_close = lock.os.close
+
+    monkeypatch.setattr(lock.os, "name", "posix")
+
+    def spy_open(path, flags, *args):
+        if path == runtime_dir:
+            events.append(("open_dir", flags))
+            return 9999
+        return real_open(path, flags, *args)
+
+    def spy_fsync(fd):
+        events.append(("fsync", fd))
+        if fd == 9999:
+            return None
+        return real_fsync(fd)
+
+    def spy_close(fd):
+        events.append(("close", fd))
+        if fd == 9999:
+            return None
+        return real_close(fd)
+
+    monkeypatch.setattr(lock.os, "open", spy_open)
+    monkeypatch.setattr(lock.os, "fsync", spy_fsync)
+    monkeypatch.setattr(lock.os, "close", spy_close)
+    lock.write_json(profile, "status.json", {"ok": True})
+    assert ("open_dir", lock.os.O_RDONLY) in events
+    assert ("fsync", 9999) in events
+    assert ("close", 9999) in events
+    assert json.loads((runtime_dir / "status.json").read_text()) == {"ok": True}

@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import tempfile
 import time
 from threading import Lock
 
@@ -42,7 +43,7 @@ def _agents(scope):
 
 
 def _key():
-    return providers.env("OPENAI_API_KEY") or os.environ.get("OPENAI_API_KEY", "").strip()
+    return providers.env("OPENAI_API_KEY")
 
 
 def _name(provider, agent=None):
@@ -96,9 +97,22 @@ def save(rows, cash, forex, scope, provider):
                 model=" / ".join(dict.fromkeys(agents.values())),
                 saved_at=time.time_ns()//1_000_000, schedules={row["id"]:row["model"] for row in rows},
                 order_authority=False)
-    temp = path.with_suffix(".tmp")
-    temp.write_text(canonical(dict(data,digest=digest(data))),encoding="utf-8")
-    temp.replace(path)
+    payload = canonical(dict(data, digest=digest(data))).encode("utf-8")
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=path.stem + ".", suffix=".tmp", delete=False) as handle:
+            tmp_path = handle.name
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, path)
+        tmp_path = None
+    finally:
+        if tmp_path is not None:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
     return data
 
 

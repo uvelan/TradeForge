@@ -2,16 +2,15 @@
 
 import argparse
 from collections import Counter, defaultdict
-from contextlib import contextmanager
 from datetime import UTC, datetime
 from decimal import Decimal
 from hashlib import sha256
-import json
 from operator import itemgetter
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from scripts.t10_harness import digest, private_case as _private_case, write_json
 from scripts.verify_t10_structure_liquidity import (
     END, PRICE_FIELDS, START, STEP, SYMBOLS, load_provider, utc,
 )
@@ -359,9 +358,7 @@ def control_cases():
     return cases
 
 
-def digest(value):
-    payload = json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode()
-    return sha256(payload).hexdigest()
+# digest and write_json imported from scripts.t10_harness
 
 
 def successful(response, status=200):
@@ -652,16 +649,8 @@ def check_stability(client, full, genuine, details):
     return counts_by_lane
 
 
-@contextmanager
 def private_case(directory, db, storage):
-    original = db.DATABASE, storage.MARKET_DIR
-    directory.mkdir()
-    db.DATABASE = directory / "tradeforge.sqlite3"
-    storage.MARKET_DIR = directory / "market"
-    try:
-        yield
-    finally:
-        db.DATABASE, storage.MARKET_DIR = original
+    return _private_case(directory, db, storage, initialize=False)
 
 
 def run_api(source, repo, *, only=None):
@@ -682,7 +671,7 @@ def run_api(source, repo, *, only=None):
 
         genuine_results = {}
         if only in (None, "genuine"):
-            with TestClient(app) as client:
+            with TestClient(app, base_url="http://127.0.0.1") as client:
                 manifest = import_genuine(client, source)
                 session = replay(client, manifest)
                 details = {}
@@ -701,7 +690,7 @@ def run_api(source, repo, *, only=None):
         for name, manifest in control_cases().items():
             if only not in (None, "controls", name):
                 continue
-            with private_case(workspace / name, db, storage), TestClient(app) as client:
+            with private_case(workspace / name, db, storage), TestClient(app, base_url="http://127.0.0.1") as client:
                 print(f"Verifying labeled {name}", flush=True)
                 session = replay(client, seed_controls(manifest))
                 controlled[name] = {}
@@ -722,9 +711,7 @@ def run_api(source, repo, *, only=None):
     }
 
 
-def write_json(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2, default=str) + "\n", encoding="utf-8")
+# write_json imported from scripts.t10_harness
 
 
 def main():
@@ -742,7 +729,7 @@ def main():
         from fastapi.testclient import TestClient
         from research_backend.app.main import app
 
-        with TestClient(app) as client:
+        with TestClient(app, base_url="http://127.0.0.1") as client:
             write_json(args.output, browser_manifest(import_genuine(client, args.source_storage)))
     else:
         write_json(args.output, run_api(args.source_storage, args.repo.resolve(), only=args.only))

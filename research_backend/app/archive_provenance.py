@@ -1,13 +1,22 @@
-"""Explicit quarantined fixture identities from the read-only TF-I09B inventory."""
-import json
-from pathlib import Path
-
-_INVENTORY = json.loads(Path(__file__).with_name("quarantined_capture.json").read_text(encoding="utf-8"))
-SYNTHETIC_SESSIONS = frozenset(item["id"] for item in _INVENTORY["sessions"])
-SYNTHETIC_PARTITIONS = frozenset(item["dataset_id"] for item in _INVENTORY["partitions"])
-SYNTHETIC_MANIFESTS = frozenset(item["id"] for item in _INVENTORY["manifests"])
+"""Compatibility re-export of quarantined fixture identities from tradeforge.provenance."""
+from tradeforge.provenance import (
+    _INVENTORY,
+    SYNTHETIC_MANIFESTS,
+    SYNTHETIC_PARTITIONS,
+    SYNTHETIC_SESSIONS,
+)
 
 
 def require_market_partition(dataset_id):
+    # Read module global so tests monkeypatching archive_provenance.SYNTHETIC_PARTITIONS stay effective.
     if dataset_id in SYNTHETIC_PARTITIONS:
         raise ValueError("QUARANTINED_SYNTHETIC_CAPTURE")
+
+
+__all__ = [
+    "_INVENTORY",
+    "SYNTHETIC_MANIFESTS",
+    "SYNTHETIC_PARTITIONS",
+    "SYNTHETIC_SESSIONS",
+    "require_market_partition",
+]

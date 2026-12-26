@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 from datetime import UTC, datetime
 from hashlib import file_digest
 from pathlib import Path
@@ -28,14 +29,16 @@ _archive_guard = Lock()
 
 @router.get("/sessions")
 def sessions(before: int | None = Query(None, ge=1, le=2**63 - 1), archived: bool = False):
-    sql = """SELECT r.rowid AS cursor,r.id,r.state,r.symbols,r.started_ms,r.samples,r.feed_id,
-        t.from_ms,t.cursor_ms,t.parent_id,a.sha256,a.bytes,a.archived_ms
-        FROM quote_recordings r JOIN tick_runs t ON t.recording_id=r.id
-        LEFT JOIN recording_archives a ON a.recording_id=r.id
-        WHERE (a.recording_id IS NOT NULL)=? AND r.rowid < ?
-        ORDER BY r.rowid DESC LIMIT 31"""
     with snapshot(rec.now_ms) as conn:
-        items = [dict(r) for r in conn.execute(sql, (archived, before or 2**63 - 1))]
+        rowid = "_tf_rowid" if getattr(conn, "pg", None) is not None else "rowid"
+        archive_clause = "a.recording_id IS NOT NULL" if archived else "a.recording_id IS NULL"
+        sql = f"""SELECT r.{rowid} AS cursor,r.id,r.state,r.symbols,r.started_ms,r.samples,r.feed_id,
+            t.from_ms,t.cursor_ms,t.parent_id,a.sha256,a.bytes,a.archived_ms
+            FROM quote_recordings r JOIN tick_runs t ON t.recording_id=r.id
+            LEFT JOIN recording_archives a ON a.recording_id=r.id
+            WHERE {archive_clause} AND r.{rowid} < ?
+            ORDER BY r.{rowid} DESC LIMIT 31"""
+        items = [dict(r) for r in conn.execute(sql, (before or 2**63 - 1,))]
     for item in items:
         item["symbols"] = json.loads(item["symbols"])
     return {"items": items[:30], "next_cursor": items[29]["cursor"] if len(items) > 30 else None}
@@ -85,9 +88,45 @@ def frame(
         return result
 
 
+_KEY_PATTERN = re.compile(r"^[A-Za-z0-9_-]+$")
+
+
 def _path(key):
-    # Only persisted recording IDs are used as file names.
-    return Path(db.DATABASE).parent / "tick-archives" / (key + ".jsonl")
+    # Only safe recording IDs within the archive root are accepted as file names.
+    if not isinstance(key, str) or not _KEY_PATTERN.fullmatch(key):
+        raise HTTPException(400, "Invalid recording identifier")
+    archive_root = (Path(db.DATABASE).parent / "tick-archives").resolve()
+    resolved = (archive_root / (key + ".jsonl")).resolve()
+    if not resolved.is_relative_to(archive_root):
+        raise HTTPException(400, "Invalid recording identifier")
+    return resolved
+
+
+def _fsync_dir(directory):
+    if os.name != "nt" and hasattr(os, "O_DIRECTORY"):
+        dir_fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
+
+
+def _verify_archive_identity(key, expected_sha256):
+    source = checked_file({"recording_id": key, "sha256": expected_sha256})
+    try:
+        st = os.fstat(source.fileno())
+        return (st.st_dev, st.st_ino, st.st_size)
+    finally:
+        source.close()
+
+
+def _check_archive_unchanged(target, identity, expected_size):
+    try:
+        st = target.stat()
+    except OSError as exc:
+        raise HTTPException(409, "Recording archive unavailable") from exc
+    if (st.st_dev, st.st_ino, st.st_size) != identity or st.st_size != expected_size:
+        raise HTTPException(409, "Recording archive changed during registration")
 
 
 def checked_file(row):
@@ -133,25 +172,54 @@ def _archive(key, lease=None):
             os.fsync(out.fileno())
         with temp.open("rb") as source:
             digest = file_digest(source, "sha256").hexdigest()
+        size = temp.stat().st_size
+        # Verify any existing archive outside BEGIN IMMEDIATE so SHA-256 work
+        # never stalls database writers.
+        existing_identity = _verify_archive_identity(key, digest) if target.exists() else None
         # Publication never replaces an existing artifact. A retry after a
         # crash can finish registering the already published identical file.
+        recheck_needed = False
         with db.transaction() as conn:
             if lease:
                 from .job_ownership import permits
                 conn.execute("BEGIN IMMEDIATE")
                 if not permits(conn, "RETENTION", "FX", lease):
                     raise HTTPException(409, "Retention claim expired before publication")
-            try:
-                os.link(temp, target)
-            except FileExistsError:
-                checked_file({"recording_id": key, "sha256": digest}).close()
-            if lease and not permits(conn, "RETENTION", "FX", lease):
-                raise HTTPException(409, "Retention claim expired before registration")
-            conn.execute(
-                """INSERT INTO recording_archives VALUES(?,?,?,?)
-                ON CONFLICT(recording_id) DO NOTHING""",
-                (key, digest, temp.stat().st_size, rec.now_ms()),
-            )
+            if existing_identity is None:
+                try:
+                    os.link(temp, target)
+                    _fsync_dir(target.parent)
+                except FileExistsError:
+                    recheck_needed = True
+            else:
+                _check_archive_unchanged(target, existing_identity, size)
+            if recheck_needed:
+                # Lost a concurrent link race; drop the write lock before hashing.
+                conn.rollback()
+            else:
+                if lease and not permits(conn, "RETENTION", "FX", lease):
+                    raise HTTPException(409, "Retention claim expired before registration")
+                conn.execute(
+                    """INSERT INTO recording_archives VALUES(?,?,?,?)
+                    ON CONFLICT(recording_id) DO NOTHING""",
+                    (key, digest, size, rec.now_ms()),
+                )
+        if recheck_needed:
+            existing_identity = _verify_archive_identity(key, digest)
+            with db.transaction() as conn:
+                if lease:
+                    from .job_ownership import permits
+                    conn.execute("BEGIN IMMEDIATE")
+                    if not permits(conn, "RETENTION", "FX", lease):
+                        raise HTTPException(409, "Retention claim expired before registration")
+                _check_archive_unchanged(target, existing_identity, size)
+                if lease and not permits(conn, "RETENTION", "FX", lease):
+                    raise HTTPException(409, "Retention claim expired before registration")
+                conn.execute(
+                    """INSERT INTO recording_archives VALUES(?,?,?,?)
+                    ON CONFLICT(recording_id) DO NOTHING""",
+                    (key, digest, size, rec.now_ms()),
+                )
         return db.one("SELECT * FROM recording_archives WHERE recording_id=?", (key,))
     finally:
         temp.unlink(missing_ok=True)

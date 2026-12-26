@@ -2,11 +2,15 @@
 
 Open Agents → Live AI inside India. The exchange selector changes both the trained model and the listing keys. Live paper is the default. Replay has its own dated records and never seeds live trades or cash. The comparison studies lost money in the held-out audit. They remain research candidates with no order authority.
 
+## Model migration
+
+Use a new walk-forward results directory. Legacy text models require offline retraining from their pinned inputs. Keep reports and ledgers for historical review. Let existing paper positions close under their original bindings before switching models. Use a fresh paper profile for a new model identity. Never edit a ledger to force a match.
+
 ## Local worker
 
 Use the same TradeForge storage profile, Windows user and Python environment as the research API, with the dependencies for [India training](INDIA_UPSTOX_TRAINING.md). Configure read-only market data access through India Settings. The standalone process reloads the saved Windows token on every pass. A browser or API session-only token is unavailable to it. Renew expired credentials through the provider and save them locally through Settings. Never include credentials in commands or logs.
 
-From the checkout with these changes, point the last argument to the walk-forward results directory containing NSE and BSE report.json files and the respective final LightGBM artifacts. The artifact, features, exchange mapping, objective and model iteration count are verified before startup.
+From the checkout with these changes, point the last argument to the walk-forward results directory containing NSE and BSE report.json files and the respective final XGBoost `.ubj` artifacts. The artifact, features, exchange mapping, objective and model iteration count are verified before startup.
 
 ```powershell
 python -B -m scripts.india_paper watch PATH_TO_WALK_RESULTS

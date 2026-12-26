@@ -1,6 +1,7 @@
 """Lifecycle of the local simulator. Capture ownership and paper consent are separate."""
 import asyncio
 from copy import deepcopy
+import logging
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
@@ -12,6 +13,7 @@ from .markets.contracts import check
 from .paper_budget import Blocked, require
 
 router = APIRouter(prefix="/paper-controls",route_class=registry.RegistryRoute)
+log = logging.getLogger(__name__)
 
 
 def _book(conn, name, data):
@@ -150,8 +152,13 @@ def tick(owners, pool=None, stopping=None):
             pool = Pool()
         try:
             evaluation = strategy_dispatch.validated(strategy_dispatch.configured(pool,views),views)
-        except Exception:
+        except Exception as exc:
             # Keep the protective writer available after an evaluator failure.
+            log.exception(
+                "Paper evaluator failed (%s)",
+                type(exc).__name__,
+                exc_info=(type(exc), RuntimeError("redacted"), exc.__traceback__),
+            )
             failure = "EVALUATOR_UNAVAILABLE"
         finally:
             if owned:
@@ -244,7 +251,12 @@ class Worker:
         while not stop.is_set():
             try:
                 self.health = await asyncio.to_thread(tick,self.observer.owners,pool,stop.is_set)
-            except Exception:
+            except Exception as exc:
+                log.exception(
+                    "Paper worker tick failed (%s)",
+                    type(exc).__name__,
+                    exc_info=(type(exc), RuntimeError("redacted"), exc.__traceback__),
+                )
                 self.health = "RECONCILE_REQUIRED"
             try:
                 await asyncio.wait_for(stop.wait(),timeout=1 if self.health=="OFF" else .5)

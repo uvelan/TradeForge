@@ -6,21 +6,23 @@ export function useData<T>(url: string | null, revision: number, loop = false) {
   useEffect(() => {
     if (url===null) return;
     const path=url;
+    const controller = new AbortController();
     let active = true,
       timer: number | undefined;
     async function fetchData() {
       try {
-        const data = await api.get<T>(path);
-        if (active) set({ url:path, data });
+        const data = await api.get<T>(path, { signal: controller.signal });
+        if (active && !controller.signal.aborted) set({ url:path, data });
       } catch (e) {
-        if (active) set({ url:path, error: (e as Error).message });
+        if (active && !controller.signal.aborted) set({ url:path, error: (e as Error).message });
       } finally {
-        if (active && loop) timer = window.setTimeout(fetchData, 1250);
+        if (active && !controller.signal.aborted && loop) timer = window.setTimeout(fetchData, 1250);
       }
     }
     void fetchData();
     return () => {
       active = false;
+      controller.abort();
       window.clearTimeout(timer);
     };
   }, [url, revision, loop]);

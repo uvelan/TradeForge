@@ -79,7 +79,7 @@ jobs:
           dotnet build -c Release tools/LeanCheck
           grep -vi '^metatrader5==' requirements.lock > "$RUNNER_TEMP/linux.lock"
           python -m pip install -r "$RUNNER_TEMP/linux.lock"
-      - name: Check pinned NSE history with Qlib, NautilusTrader and LEAN
+      - name: Check pinned NSE history with XGBoost, NautilusTrader and LEAN
         run: |
           set -o pipefail
           timeout --kill-after=10s 480s python -m scripts.research_fx | tee fx-reconciliation.json

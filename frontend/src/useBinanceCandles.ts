@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Candle, Timeframe } from "./types";
 
 const intervals: Record<Timeframe, string> = {
@@ -9,6 +9,10 @@ type LiveFeed = { frame: Timeframe; status: string; candles: Candle[] };
 
 export function useBinanceCandles(enabled: boolean, frame: Timeframe, onReconnect: () => void) {
   const [feed, setFeed] = useState<LiveFeed>();
+  const onReconnectRef = useRef(onReconnect);
+  useLayoutEffect(() => {
+    onReconnectRef.current = onReconnect;
+  }, [onReconnect]);
   useEffect(() => {
     if (!enabled) {
       setFeed(undefined);
@@ -18,19 +22,35 @@ export function useBinanceCandles(enabled: boolean, frame: Timeframe, onReconnec
     let connectedOnce = false;
     let delay = 1000;
     let retry: number | undefined;
-    let socket: WebSocket;
-    setFeed({ frame, status: "Connecting", candles: [] });
+    let socket: WebSocket | undefined;
+    const isHidden = () => typeof document !== "undefined" && document.hidden;
+    const clearRetry = () => {
+      if (retry !== undefined) {
+        window.clearTimeout(retry);
+        retry = undefined;
+      }
+    };
+    const disconnectForHide = () => {
+      clearRetry();
+      const currentSocket = socket;
+      socket = undefined;
+      currentSocket?.close();
+      setFeed(current => ({ frame, status: "Paused (hidden)", candles: current?.candles ?? [] }));
+    };
     const connect = () => {
-      socket = new WebSocket(`wss://data-stream.binance.vision/ws/btcusdt@kline_${intervals[frame]}`);
-      socket.onopen = () => {
-        if (!active) return;
-        if (connectedOnce) onReconnect();
+      if (!active || isHidden() || socket) return;
+      clearRetry();
+      const currentSocket = new WebSocket(`wss://data-stream.binance.vision/ws/btcusdt@kline_${intervals[frame]}`);
+      socket = currentSocket;
+      currentSocket.onopen = () => {
+        if (!active || socket !== currentSocket) return;
+        if (connectedOnce) onReconnectRef.current();
         connectedOnce = true;
         delay = 1000;
         setFeed(current => ({ frame, status: "Connected", candles: current?.candles ?? [] }));
       };
-      socket.onmessage = event => {
-        if (!active) return;
+      currentSocket.onmessage = event => {
+        if (!active || socket !== currentSocket) return;
         try {
           const message = JSON.parse(event.data);
           const k = message.k;
@@ -54,19 +74,51 @@ export function useBinanceCandles(enabled: boolean, frame: Timeframe, onReconnec
           // Ignore malformed upstream messages and wait for the next candle update.
         }
       };
-      socket.onclose = () => {
-        if (!active) return;
-        setFeed(current => ({ frame, status: "Disconnected · retrying", candles: current?.candles ?? [] }));
-        retry = window.setTimeout(connect, delay);
+      currentSocket.onerror = () => {
+        if (!active || socket !== currentSocket) return;
+        setFeed(current => ({ frame, status: "Connection error · retrying", candles: current?.candles ?? [] }));
+      };
+      currentSocket.onclose = () => {
+        if (!active || socket !== currentSocket) return;
+        socket = undefined;
+        if (isHidden()) {
+          setFeed(current => ({ frame, status: "Paused (hidden)", candles: current?.candles ?? [] }));
+          return;
+        }
+        const waitMs = Math.min(30_000, Math.round(delay * (0.75 + Math.random() * 0.5)));
         delay = Math.min(delay * 2, 30_000);
+        setFeed(current => ({ frame, status: "Disconnected · retrying", candles: current?.candles ?? [] }));
+        retry = window.setTimeout(connect, waitMs);
       };
     };
-    connect();
+    const onVisibility = () => {
+      if (!active) return;
+      if (isHidden()) {
+        disconnectForHide();
+      } else if (!socket) {
+        setFeed(current => ({ frame, status: "Connecting", candles: current?.candles ?? [] }));
+        connect();
+      }
+    };
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", onVisibility);
+    }
+    if (isHidden()) {
+      setFeed({ frame, status: "Paused (hidden)", candles: [] });
+    } else {
+      setFeed({ frame, status: "Connecting", candles: [] });
+      connect();
+    }
     return () => {
       active = false;
-      window.clearTimeout(retry);
-      socket.close();
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", onVisibility);
+      }
+      clearRetry();
+      const currentSocket = socket;
+      socket = undefined;
+      currentSocket?.close();
     };
-  }, [enabled, frame, onReconnect]);
+  }, [enabled, frame]);
   return enabled && feed?.frame === frame ? feed : undefined;
 }

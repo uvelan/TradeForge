@@ -142,6 +142,12 @@ def _pause(result, quantity, scale, capital, override):
             continue
         reserve = e["reserve"] if override is None else override
         if e["opening"]*quantity*100//scale + reserve > capital:
+            for field in ("opening", "closing", "bps", "charges", "reserve", "spread_source",
+                          "held", "exit_reason", "exit_mark"):
+                e.pop(field, None)
+            e["skip"] = "Insufficient balance"
+            rejected = result.setdefault("rejected", {})
+            rejected["balance"] = rejected.get("balance", 0) + 1
             continue
         move = (e["closing"]-e["opening"])*(1 if e["side"] == "BUY" else -1)
         net = move*quantity*100//scale - (sum(e["charges"].values()) if override is None else override)
@@ -170,7 +176,7 @@ def evaluate(session, quantity=None, capital=None, override=None):
     paced = _schedule(bars, candidates, COOLDOWN)
     fx = session["venue"] == "FX"
     quantity = quantity or (1000 if fx else 1)
-    capital = capital or (1_000_000 if fx else 10_000_000)
+    capital = (1_000_000 if fx else 10_000_000) if capital is None else capital
     quotes = agent_charges.spreads(session)
     mtf = _confirmed(bars, candidates)
     selective = _selective(session, candidates, quotes, quantity, override)

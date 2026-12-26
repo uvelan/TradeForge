@@ -25,13 +25,17 @@ class PaperRepository:
         self._opening = _canonical(asdict(opening))
 
     def _run(self, action=None):
+        if action is None and not self.path.exists():
+            return self.opening
         with closing(sqlite3.connect(self.path)) as db, db:
-            db.execute("BEGIN IMMEDIATE")
+            db.execute("BEGIN" if action is None else "BEGIN IMMEDIATE")
             identity, = db.execute("PRAGMA application_id").fetchone()
             version, = db.execute("PRAGMA user_version").fetchone()
             if identity == 0 and version == 0 and not db.execute(
                 "SELECT 1 FROM sqlite_schema LIMIT 1"
             ).fetchone():
+                if action is None:
+                    return self.opening
                 db.execute(f"PRAGMA application_id = {_APPLICATION_ID:d}")
                 db.execute("PRAGMA user_version = 1")
                 db.execute("CREATE TABLE paper_policy (id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL)")

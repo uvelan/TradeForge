@@ -44,7 +44,7 @@ def client(tmp_path,monkeypatch,request):
                     raise RuntimeError("The test API is offline")
                 return super().request(*args, **kwargs)
 
-        yield lifespan.enter_context(RestartableClient(app))
+        yield lifespan.enter_context(RestartableClient(app, base_url="http://127.0.0.1"))
 
 @pytest.fixture
 def plan():

@@ -75,7 +75,7 @@ def get_risk_report(venue: Venue, run: str) -> dict:
 
 @app.tool()
 def compare_models(venue: Venue, run: str) -> dict:
-    """Read Qlib folds and execution-engine differences for an audited run."""
+    """Read benchmark folds and execution-engine differences for an audited run."""
     return {"verification": get(venue, run)["verification"]}
 
 

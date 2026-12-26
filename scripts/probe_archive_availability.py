@@ -35,7 +35,7 @@ def main():
                 before=db.rows("select * from decision_review_steps order by trade_id,step")
                 try:next(fixture)
                 except StopIteration:pass
-                with TestClient(app) as restarted:
+                with TestClient(app, base_url="http://127.0.0.1") as restarted:
                     fresh_read=restarted.get("/api/learning/reviews/"+fresh+"/1")
                     assert fresh_read.status_code==200,fresh_read.text
                     assert len(fresh_read.json()["prompt"]["lanes"][0]["bars"])==(9 if delay else 10)

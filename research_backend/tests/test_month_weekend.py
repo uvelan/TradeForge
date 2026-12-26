@@ -107,7 +107,7 @@ def drive_process(database, month, until):
     from research_backend.app.strategy_evidence import fingerprint
 
     db.DATABASE=Path(database)
-    with TestClient(app) as api:
+    with TestClient(app, base_url="http://127.0.0.1") as api:
         path="/api/month-replay/"+month
         report=api.get(path).json()
         route=path+"/"+report["session"]

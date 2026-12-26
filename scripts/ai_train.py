@@ -47,7 +47,7 @@ def metrics(y, prob, long, short, mid, baseline, threshold):
 
 
 def fit(directory, tables, columns, validation, test, notify):
-    import lightgbm as lgb
+    from scripts import boosting
 
     names = list(columns)
     blocks = []
@@ -67,25 +67,23 @@ def fit(directory, tables, columns, validation, test, notify):
     counts = dict(train=int(train.sum()),validation=int(val.sum()),test=int(hold.sum()))
     notify(stage='Fitting',splits=counts,features=len(names),percent=57)
     options = dict(feature_name=names,categorical_feature=['instrument'] if len(tables)>1 else [])
-    training = lgb.Dataset(x[train],label=y[train],**options)
-    scoring = lgb.Dataset(x[val],label=y[val],reference=training)
+    training = boosting.Dataset(x[train],label=y[train],**options)
+    scoring = boosting.Dataset(x[val],label=y[val],reference=training)
     params = dict(objective='binary',metric='binary_logloss',learning_rate=.05,num_leaves=15,
-                  min_data_in_leaf=350,lambda_l2=10,max_bin=127,num_threads=4,seed=1729,
-                  deterministic=True,force_col_wise=True,verbosity=-1)
-    def report(env):
-        if env.iteration%5==0:
-            notify(iteration=env.iteration+1,percent=58+int(34*(env.iteration+1)/ROUNDS),
-                   validation_loss=float(env.evaluation_result_list[0][2]))
-    model = lgb.train(params,training,num_boost_round=ROUNDS,valid_sets=[scoring],
-                      callbacks=[report,lgb.early_stopping(20,verbose=False)])
+                  min_data_in_leaf=350,lambda_l2=10,max_bin=127,num_threads=4,seed=1729)
+    def report(epoch, loss):
+        if epoch%5==0:
+            notify(iteration=epoch+1,percent=58+int(34*(epoch+1)/ROUNDS),
+                   validation_loss=float(loss))
+    model = boosting.train(params,training,scoring,ROUNDS,report=report)
     notify(stage='Scoring holdout',iteration=model.current_iteration(),percent=94)
     valid_prob = model.predict(x[val],num_threads=4)
     cutoff = float(np.quantile(np.abs(valid_prob-.5),.9))
     baseline = int(y[train].mean()>=.5)
-    path = directory/'model.txt'
-    model.save_model(str(path))
+    path = directory/'model.ubj'
+    model_sha = model.save_model(path)
     prob = model.predict(x[hold],num_threads=4)
-    restored = lgb.Booster(model_file=str(path))
+    restored = boosting.load(path, model_sha)
     if not np.allclose(prob,restored.predict(x[hold],num_threads=4),atol=1e-12,rtol=0):
         raise ValueError('Saved predictions differ from trained model')
     def score(mask,p):
@@ -100,7 +98,8 @@ def fit(directory, tables, columns, validation, test, notify):
         pred = pred.append_column(name,pa.array(values))
     prediction_path = directory/'holdout.parquet'
     pq.write_table(pred,prediction_path,compression='zstd')
-    gains = model.feature_importance(importance_type='gain')
+    importance = model.booster.get_score(importance_type='total_gain')
+    gains = np.array([importance.get(name, 0.) for name in names])
     leaders = [names[i] for i in np.argsort(-gains)[:5] if gains[i]>0]
     month = times[hold].astype('datetime64[m]').astype('datetime64[M]')
     monthly = []
@@ -108,8 +107,8 @@ def fit(directory, tables, columns, validation, test, notify):
         marked = (month==key)&trades
         monthly.append(dict(month=str(key),trades=int(marked.sum()),
                             mean_bps=float(pnl[marked].mean()) if marked.any() else None))
-    details = dict(model_sha256=digest(path),predictions_sha256=digest(prediction_path),
-                   lightgbm=lgb.__version__,parameters=params,columns=names,
+    details = dict(model_sha256=model_sha,predictions_sha256=digest(prediction_path),
+                   model_format=boosting.FORMAT,xgboost=boosting.VERSION,parameters=params,columns=names,
                    majority_class=baseline,threshold=.5+cutoff,rounds=model.current_iteration(),
                    validation=valid_result,holdout=result,top=leaders,monthly=monthly)
     save(directory/'evaluation.json',details)
@@ -139,6 +138,7 @@ def train_group(root, index, directory, symbols, validation, test, notify):
 
 def train(root=ROOT, *, target_r=None, prepared=None, replication=False, guarded=True,
           version=None,period=None):
+    from scripts import boosting
     from scripts.ai_execution import Costs
     from scripts.ai_selector import fit_policy, InsufficientSplit
     if replication and root.resolve()==ROOT.resolve():
@@ -175,7 +175,7 @@ def train(root=ROOT, *, target_r=None, prepared=None, replication=False, guarded
         folder = base/run
         save(folder/'source.json',index)
         state = dict(run=run,running=True,started=now(),start=index['start'],end=index['end'],
-                     engine=version,target_r=target_r,
+                     engine=version,model_format=boosting.FORMAT,xgboost=boosting.VERSION,target_r=target_r,
                      validation=str(validation),test=str(test),rounds=ROUNDS,
                      models=[dict(name=k,symbols=list(v),stage='Waiting',percent=0,rows=0,excluded=0)
                              for k,v in GROUPS.items()])

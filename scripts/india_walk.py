@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-import lightgbm as lgb
+from scripts import boosting
 import numpy as np
 
 from scripts.india_context import CONTEXT
@@ -52,12 +52,10 @@ def train(x, net, fit, validation, config):
         rows = mask & np.isfinite(net)
         # Limit the effect of isolated extreme moves in the regression objective only.
         y = (net[rows] > 0).astype(int) if objective == "binary" else np.clip(net[rows], -120, 120)
-        return lgb.Dataset(x[rows, :width], label=y, feature_name=list(ALL[:width]))
+        return boosting.Dataset(x[rows, :width], label=y, feature_name=list(ALL[:width]))
     params = dict(objective=objective, learning_rate=.05, num_leaves=leaves, min_data_in_leaf=minimum,
-                  lambda_l2=penalty, num_threads=3, seed=42, deterministic=True, force_col_wise=True,
-                  verbosity=-1)
-    return lgb.train(params, dataset(fit), num_boost_round=200, valid_sets=[dataset(validation)],
-                     callbacks=[lgb.early_stopping(20, verbose=False)])
+                  lambda_l2=penalty, num_threads=3, seed=42)
+    return boosting.train(params, dataset(fit), dataset(validation), 200)
 
 
 def score(scores, threshold, day, symbol, minute):
@@ -111,11 +109,10 @@ def run(folder, out, venue):
             block[role] = active
             block[role+"_score"] = scores
             if role == "candidate":
-                path = out/f"{first}.txt"
-                model.save_model(str(path))
-                restored = lgb.Booster(model_file=str(path))
+                path = out/f"{first}.ubj"
+                result["model_sha256"] = model.save_model(path, scope=venue)
+                restored = boosting.load(path, result["model_sha256"], scope=venue)
                 np.testing.assert_allclose(restored.predict(test_x, num_threads=3), scores, atol=1e-12, rtol=0)
-                result["model_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         print(venue, first, winner, result["candidate"], flush=True)
         predictions.append(block)
         results.append(result)
@@ -123,7 +120,7 @@ def run(folder, out, venue):
     np.savez_compressed(out/"predictions.npz", **full)
     earlier = full["day"] < "2026-10-01"
     walk = {k: metrics(full["net"], full[k] & earlier) for k in ("candidate", "baseline")}
-    report = dict(venue=venue, provider="UPSTOX", diagnostic_only=True, order_authority=False, promoted=False,
+    report = dict(model_format=boosting.FORMAT, xgboost=boosting.VERSION, venue=venue, provider="UPSTOX", diagnostic_only=True, order_authority=False, promoted=False,
                   features=ALL, mappings=MAPPING, broad=BROAD, raw=sum(m["counts"]["raw"] for m in manifests),
                   examples=len(net), source_sha256=[m["sha256"] for m in manifests],
                   model_grid=MODELS, validation_quantiles=QUANTILES, walk_forward=walk,

@@ -16,6 +16,7 @@ class Receipt(BaseModel):
 
 
 class Model(Receipt):
+    model_format: Literal["xgboost-ubj-v1"] | None = None
     sha256: str
     id: str
     unit: Literal["bps", "probability"]
@@ -73,7 +74,7 @@ def validated_replay(data, venue, model):
         return None
     try:
         record = Book.model_validate(data)
-        if (record.venue == venue and record.model.model_dump() == model
+        if (record.venue == venue and record.model == Model.model_validate(model)
                 and all(t.closed_ms is not None for t in record.trades)):
             return record.model_dump()
     except (ValueError, OverflowError):

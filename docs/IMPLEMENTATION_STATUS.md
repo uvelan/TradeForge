@@ -1,24 +1,27 @@
-# Implementation status
+# Implementation Status
 
-## November 15 audit follow-up
+TradeForge is a local research and paper-trading workbench for Forex and Indian cash equities (NSE/BSE). Real-money broker execution and offsite basket handoffs are disabled.
 
-- SMT journal writes now require server-captured MT5 candles or checksum-verified saved candle partitions with matching source metadata. New live confirmations can alert while the chart is monitoring. Raw client-supplied OHLC produces previews. Older records remain accessible as unverified history.
-- The Strategy Lab reports ambiguity bounds over all eligible signals. Journal analytics use all trade outcomes. The published AI review v1 schema is generated from the runtime model, and legacy review payloads remain supported.
-- Saved charts load the recent archive range by default. Explicit date ranges merge compatible partitions and report gaps, duplicates and truncation. Both support verified multi-partition SMT. Exact duplicate imports reuse the existing partition. A completed BI5 period retains its final observed bar. A user-provided file can still have missing ticks.
-- Strategy Lab can replay a single saved bid/ask tick partition against matching saved bid candles. Costs are per-side adverse slippage and commission in basis points. Missing quote windows suppress headline expectancy and win rate. Tick execution currently applies to the sample breakout strategy. Real broker fills and size are outside this model.
-- The AI importer checks structured decimal metric claims against the immutable export. Free-text findings still require manual review.
-- SMT pivot dots and confirmation-close arrows are separate. Canonical catalog migration, continuous monitoring with the browser closed, multi-partition tick replay, a full trade-plan revision UI, archive reconciliation, and execution-grade validation remain open.
-- Windows GitHub Actions workflow added for backend, frontend and Chromium checks. Hosted execution requires pushing this revision.
+## Current baseline & recent hardening
 
-The Local Research MVP ZIP supplies the default dashboard and its research workflows. The original catalog remains accessible from Data Library and keeps its existing SQLite and Parquet paths. Research records and artifacts use a separate database and directory. Both API surfaces run in the same loopback process and share an MT5 access lock.
+- **Workspaces & markets:** Dual **Forex** and **India** workspaces with multi-pane charts, saved strategies, Dukascopy/MT5/Upstox/Kite/Yahoo data integrations (read-only / practice only), company history, screener, and walk-forward research. See [MARKET_WORKSPACES.md](MARKET_WORKSPACES.md), [CONNECTED_MARKETS.md](CONNECTED_MARKETS.md), [FOREX_RELEASE.md](FOREX_RELEASE.md), and [INDIA_RELEASE.md](INDIA_RELEASE.md).
+- **Recording, replay & paper execution:** Background MT5/tick recording engine, signal monitor, archive replay, Forex Lab, historical & forward paper trading, forward review, learning coach, broker simulator, activity inbox, schedule ownership, opt-in Windows supervisor, and independent health dashboard. See [MARKET_DATA_ENGINE.md](MARKET_DATA_ENGINE.md), [FORWARD_TESTING.md](FORWARD_TESTING.md), [FORWARD_REVIEW.md](FORWARD_REVIEW.md), [OPERATIONS.md](OPERATIONS.md), and [SUPERVISOR.md](SUPERVISOR.md).
+- **Security & credential hardening (Waves 1–2):**
+  - Exclusive `TRADEFORGE_OPENAI_API_KEY` requirement (no fallback to `OPENAI_API_KEY`); see [CREDENTIAL_MIGRATION.md](CREDENTIAL_MIGRATION.md) and [CONNECTED_MARKETS.md](CONNECTED_MARKETS.md).
+  - Windows DPAPI vault hardening (`kite_store.py`, `tradeforge/postgres.py`) with regular-file, link-count, identity, and byte-limit validation plus native buffer zeroing.
+  - Strict `OriginPolicyMiddleware` in [`tradeforge/api.py`](../tradeforge/api.py) rejecting duplicate, malformed, or untrusted `Origin` headers.
+  - Hardened local panel file reads (`O_NOFOLLOW`, `nlink === 1`, 2 MiB limit, containment check) in [`frontend/vite.config.ts`](../frontend/vite.config.ts).
+- **Documentation refresh:**
+  - Refreshed [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [TEST_STRATEGY.md](TEST_STRATEGY.md), and `README.md`.
 
-The merge fixes the missing Vite CSS declaration and routes AI and journal downloads to the mounted research API. BI5 decompression has bounded output and memory, validates volumes, and runs off the event loop. Parquet reads stream checksum calculation and read the needed trailing row groups. Research position sizing remains illustrative, and the example OHLC backtest omits transaction costs. Live MT5 and real Dukascopy data remain unverified.
+## Verification & CI coverage
 
-After the merge, 22 backend tests, 1 frontend unit test and 2 Chromium browser tests passed. The strict production build and Python dependency check passed. The dashboard, research API and original catalog responded on the restarted local app.
+- Offline CI workflows cover Linux ([`checks.yml`](../.github/workflows/checks.yml)), Windows public verification ([`windows-public.yml`](../.github/workflows/windows-public.yml)), preview packaging ([`connected-build.yml`](../.github/workflows/connected-build.yml)), and load/soak workloads ([`market-load.yml`](../.github/workflows/market-load.yml)).
+- See [TEST_STRATEGY.md](TEST_STRATEGY.md) and [LOCAL_VERIFICATION.md](LOCAL_VERIFICATION.md) for local verification commands. Note: `W3-A` performed file edits only; the coordinator runs verification on this revision before merging.
 
-- Verified on Windows: localhost startup, SQLite migration, deterministic EURUSD simulator, versioned Parquet catalog, and interactive terminal chart.
-- Passed: 9 Pytest cases, strict TypeScript and Vite build, 1 Vitest case, 1 Playwright Chromium test, and Python dependency consistency check. Backend tests cover restart persistence, simultaneous duplicate ingestion, interrupted publication and retry, checksum failure, cutoff filtering, invalid candles, origin rejection and MT5 reconnection with a terminal double. Browser coverage checks chart canvas rendering after generation and reload without page errors.
-- Build observations: the bundler reported MUI client directives and a large JavaScript chunk. Pytest reported a Starlette TestClient deprecation warning. There are no known failing tests in this slice.
-- In progress in Phase 2–3: read-only MT5 status and bounded M1–M30 candle imports into the catalog are tested with a terminal double. Missing slots are surfaced without classifying their cause. The updated frontend builds and passes its unit test. Backend coverage is now 10 passing tests. A live terminal and account have not been verified.
-- Pending Phase 2–3: broker calendars, confirmed live MT5 ingestion and quotes, Dukascopy, durable jobs, tick storage, session overlays and replay controls. Direct Dukascopy access and file contract still need verification.
-- Pending Phase 4–9: planning, risk, research, backtesting, AI review, trade reconciliation, learning, full adversarial acceptance, recovery, backup and benchmarking.
+## Open items & known limits
+
+- **Deferred:** Script/module moves, route and page split, Playwright consolidation, evidence inventory and unused retention adapter are excluded from the selective integration. Existing archive evidence is untouched.
+- **Private source-backed acceptance:** T10 numerical checks, paired snapshot restart, and original Midnight historical recordings require external read-only archives (`TRADEFORGE_T10_SOURCE_STORAGE`, `TRADEFORGE_COMPARISON_SOURCE_DIR`, `TRADEFORGE_MIDNIGHT_QUOTES`).
+- **Live provider & operational validation:** Broker entitlements (Kite, Upstox, MT5 demo), full market-day recordings, multi-week forward paper comparison, and off-device restore drills remain separate from offline CI.
+- **F&O / real-money execution:** Explicitly out of scope; execution remains research/paper only.

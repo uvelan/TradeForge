@@ -37,7 +37,7 @@ def capture(storage, check_join=False):
 
     start, end = START + 12 * 3600, START + 16 * 3600
     results = []
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         for symbol in SYMBOLS:
             _, _, path, pin = load_provider(storage, symbol)
             result = get_json(client.post("/api/market/import/reviewed", files={"file": (path.name, path.read_bytes())}))

@@ -8,6 +8,7 @@ __pycache__/
 .coverage
 .coverage.*
 htmlcov/
+node_modules/
 frontend/node_modules/
 frontend/dist/
 frontend/test-results/
@@ -34,6 +35,11 @@ storage/
 *.log
 .idea/
 .vscode/
+.codex-attachments/
+undefined/
+evidence/
+frontend/build-*.log
+frontend/debug.log
 .DS_Store
 Thumbs.db
 Desktop.ini

@@ -2,8 +2,8 @@
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
 import os
-from urllib.request import urlopen
 
+import httpx
 import numpy as np
 
 from scripts.midnight_archive import check_terminal
@@ -16,6 +16,7 @@ from .midnight_market import stamp
 from .three_candle_crt import MAX_GAP_MS
 
 DAY = timedelta(days=1)
+MAX_ARCHIVE_BYTES = 100_000_000
 
 
 class Pending(Exception):
@@ -60,9 +61,27 @@ def _metaquotes(mt, day):
 def _month(symbol, month):
     name = f"Exness_{symbol}_{month:%Y_%m}.zip"
     url = f"https://ticks.ex2archive.com/ticks/{symbol}/{month:%Y/%m}/{name}"
-    with urlopen(url, timeout=30) as stream:
-        raw = stream.read(100_000_001)
-    if not 0 < len(raw) <= 100_000_000:
+    raw = bytearray()
+    with httpx.Client(trust_env=False, follow_redirects=False, timeout=30) as client:
+        with client.stream("GET", url, headers={"Accept-Encoding": "identity"}) as response:
+            response.raise_for_status()
+            encodings = [v.strip().lower() for v in response.headers.get_list("content-encoding") if v.strip()]
+            if any(enc != "identity" for enc in encodings):
+                raise ValueError("Unsupported Exness content encoding")
+            lengths = response.headers.get_list("content-length")
+            if len(lengths) > 1:
+                raise ValueError("Invalid monthly archive Content-Length header")
+            if len(lengths) == 1:
+                raw_length = lengths[0].strip()
+                if not raw_length.isascii() or not raw_length.isdigit():
+                    raise ValueError("Invalid monthly archive Content-Length header")
+                if int(raw_length) > MAX_ARCHIVE_BYTES:
+                    raise ValueError("Invalid monthly archive size")
+            for chunk in response.iter_raw():
+                if len(raw) + len(chunk) > MAX_ARCHIVE_BYTES:
+                    raise ValueError("Invalid monthly archive size")
+                raw.extend(chunk)
+    if not 0 < len(raw) <= MAX_ARCHIVE_BYTES:
         raise ValueError("Invalid monthly archive size")
     return month_ticks(BytesIO(raw), symbol, month)
 

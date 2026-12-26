@@ -18,6 +18,7 @@ from pydantic import Field, model_validator
 from .. import db
 from . import providers as p, tape, history
 from .contracts import IST, Input, Venue, canonical, check, digest, timestamp, valid_symbol
+from .filing_import import XMLSecurityError, parse_safe_xml
 
 
 class Fact(Input):
@@ -107,8 +108,11 @@ async def notices():
         async with httpx.AsyncClient(base_url="https://rbi.org.in", timeout=8, trust_env=False) as client:
             for path in ("/pressreleases_rss.xml","/notifications_rss.xml"):
                 data = await p.read(client,path,limit=2000000)
-                check(b"<!DOCTYPE" not in data.upper() and b"<!ENTITY" not in data.upper(), "Invalid RSS")
-                for node in ElementTree.fromstring(data).iter("item"):
+                try:
+                    root = parse_safe_xml(data, max_bytes=2_000_000)
+                except XMLSecurityError:
+                    raise HTTPException(422, "Invalid RSS") from None
+                for node in root.iter("item"):
                     try:
                         dt = parsedate_to_datetime(node.findtext("pubDate",""))
                         if dt.tzinfo is None:

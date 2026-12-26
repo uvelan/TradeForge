@@ -1,7 +1,7 @@
 """Market-specific entry objectives for fixed and protected intraday trades."""
 import numpy as np
 import pandas as pd
-import lightgbm as lgb
+from scripts import boosting
 
 from scripts.ai_features import history
 from scripts.ai_opportunities import CATEGORIES
@@ -95,7 +95,7 @@ def dataset(x,y,minutes,weights,features,mode,reference=None):
             weights=weights[order]
     if mode==GOLD and weights is not None:
         weights=weights*(1+.15*np.clip(-y,0,1))
-    return lgb.Dataset(x,label=y,group=group,weight=weights,feature_name=features,
+    return boosting.Dataset(x,label=y,group=group,weight=weights,feature_name=features,
                        categorical_feature=CATEGORIES,reference=reference)
 
 
@@ -114,12 +114,11 @@ def fit(mode,params,inputs,x,vx,rows,valid,weights,rounds,notify):
         vy=valid[key].to_numpy()
         train=dataset(x,y,rows.minute.to_numpy(),weights,inputs,mode)
         tune=dataset(vx,vy,valid.minute.to_numpy(),None,inputs,mode,train)
-        def progress(env):
-            if env.iteration%10==0:
+        def progress(epoch, loss_value):
+            if epoch%10==0:
                 notify(stage=('Fitting fixed exits' if i==0 else 'Fitting protected exits'),
-                       iteration=env.iteration+1,percent=54+15*i+int(15*env.iteration/rounds))
-        head=lgb.train(settings,train,num_boost_round=rounds,valid_sets=[tune],
-                       callbacks=[progress,lgb.early_stopping(20,verbose=False)])
+                       iteration=epoch+1,percent=54+15*i+int(15*epoch/rounds))
+        head=boosting.train(settings,train,tune,rounds,report=progress)
         raw=head.predict(vx,num_threads=4)
         calibration=mapping(mode,y,vy,raw)
         entry['heads'].append(calibration)

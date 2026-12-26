@@ -68,7 +68,7 @@ def test_confidence_and_direction_metrics_are_distinct():
     assert result['accuracy']==result['baseline']==pytest.approx(2/3)
 
 
-def test_lightgbm_save_and_holdout_predictions(tmp_path,monkeypatch):
+def test_xgboost_save_and_holdout_predictions(tmp_path,monkeypatch):
     monkeypatch.setattr(ai_train,'ROUNDS',8)
     times=np.arange(6000)*15
     signal=np.random.default_rng(77).standard_normal(len(times))
@@ -78,7 +78,7 @@ def test_lightgbm_save_and_holdout_predictions(tmp_path,monkeypatch):
     result=ai_train.fit(tmp_path,[table],['signal'],date(1970,2,1),date(1970,2,15),
                         lambda **kw:progress.append(kw))
     metadata=json.loads((tmp_path/'evaluation.json').read_bytes())
-    assert digest(tmp_path/'model.txt')==metadata['model_sha256']
+    assert digest(tmp_path/'model.ubj')==metadata['model_sha256']
     assert progress[-1]['stage']=='Scoring holdout'
     pred=pq.read_table(tmp_path/'holdout.parquet')
     assert pred.num_rows==result['result']['rows']==1680

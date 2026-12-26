@@ -83,7 +83,7 @@ def benchmark():
             "children":[{**leaf,"id":f"condition-{index}-{i}"} for i in range(amount)]})
     result = validate_definition(data)
     assert result["valid"],result["errors"]
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         strategy = client.post("/api/strategies/v1",json=data)
         assert strategy.status_code==201,strategy.text
         record = strategy.json()

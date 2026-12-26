@@ -6,10 +6,8 @@ from importlib.metadata import version
 
 
 def benchmark(rows):
-    import lightgbm as lgb
     import pandas as pd
-    from qlib.data.dataset import DatasetH
-    from qlib.data.dataset.handler import DataHandlerLP
+    import xgboost as xgb
 
     days = sorted({r["day"] for r in rows})
     if len(days) < 3:
@@ -25,7 +23,6 @@ def benchmark(rows):
     )
     if not index.is_unique or not index.is_monotonic_increasing:
         raise ValueError("Unordered or repeated observations")
-    handler = DataHandlerLP.from_df(frame)
     folds = []
     for day in days[-min(5, len(days) // 2) :]:
         train = [i for i, r in enumerate(rows) if r["day"] < day]
@@ -33,28 +30,17 @@ def benchmark(rows):
         if max(rows[i]["until"] for i in train) >= min(rows[i]["at"] for i in test):
             raise ValueError("Overlapping train and evaluation labels")
 
-        def span(ids):
-            return index[ids[0]][0], index[ids[-1]][0]
-
-        dataset = DatasetH(handler=handler, segments={"train": span(train), "test": span(test)})
-        learned = dataset.prepare("train", col_set=["feature", "label"])
-        x = dataset.prepare("test", col_set="feature")
-        if len(learned) != len(train) or not x.index.equals(index[test]):
-            raise ValueError("Dataset split changed")
+        # Row positions preserve the exact eligible instruments on each date.
+        learned = frame.iloc[train]
+        x = frame.iloc[test]["feature"]
         labels = learned["label"].iloc[:, 0]
-        model = lgb.LGBMRegressor(
-            n_estimators=30,
-            num_leaves=5,
-            min_child_samples=5,
-            learning_rate=0.05,
-            random_state=17,
-            n_jobs=1,
-            verbosity=-1,
-            deterministic=True,
-            force_col_wise=True,
+        model = xgb.train(
+            dict(objective="reg:squarederror", tree_method="hist", grow_policy="lossguide",
+                 max_depth=0, max_leaves=5, min_child_weight=5, learning_rate=.05, seed=17, nthread=1),
+            xgb.DMatrix(learned["feature"], label=labels, nthread=1), num_boost_round=30,
         )
-        model.fit(learned["feature"], labels)
-        predictions = model.predict(x)
+        predictions = model.predict(xgb.DMatrix(x, nthread=1))
+        splits = model.get_score(importance_type="weight")
         truth = [rows[i]["y"] for i in test]
         center = float(labels.mean())
         ranking = sorted(
@@ -67,7 +53,7 @@ def benchmark(rows):
                 "test": len(test),
                 "model_mae_bp": sum(abs(float(p) - v) for p, v in zip(predictions, truth)) / len(test),
                 "baseline_mae_bp": sum(abs(center - v) for v in truth) / len(test),
-                "splits": dict(zip(names, map(int, model.feature_importances_))),
+                "splits": {name: int(splits.get(name, 0)) for name in names},
                 "ranking": [
                     {
                         "at": rows[test[j]]["at"],
@@ -81,8 +67,7 @@ def benchmark(rows):
         )
     return {
         "status": "Diagnostic only",
-        "qlib": version("pyqlib"),
-        "lightgbm": version("lightgbm"),
+        "xgboost": version("xgboost-cpu"),
         "folds": folds,
     }
 

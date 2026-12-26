@@ -376,3 +376,165 @@ def test_comparison_projection_is_private_and_expires(monkeypatch,tmp_path):
     assert len(agent_live_ai.comparison(2000)["rows"]) == 4
     cmp.save(path,dict(data,order_authority=True))
     assert agent_live_ai.comparison(2000) is None
+
+
+def test_report_handles_none_reason_in_events(monkeypatch, tmp_path):
+    sim = prepare(monkeypatch, cmp.LOCAL)
+    session, cfg = cmp.start(sim.now, "test", tmp_path/"book.json")
+    session["books"]["A"]["events"].append(
+        dict(at=sim.now, symbol="EURUSD", status="BLOCKED", reason=None, detail="no reason text"))
+    summary = cmp.report(session)
+    assert any(r["source"] == "A" and r["reason"] is None for r in summary["rejections"])
+
+
+def test_step_does_not_emit_expired_when_same_tick_reserves(monkeypatch, tmp_path):
+    sim = prepare(monkeypatch, cmp.LOCAL)
+    session, cfg = cmp.start(sim.now, "test", tmp_path/"book.json")
+    key = cfg.lanes[0].identity
+    close_ms = sim.now - sim.now % 60000
+    book_data = session["books"]["A"]
+    book_data["slots"][key]["retest"] = dict(side="BUY", low=110000, high=110010, close_ms=close_ms)
+    book_data["results"][key] = dict(status="WAIT_RETEST", close_ms=close_ms)
+    book = cmp.Book(None, close_ms + 60000, "A", book_data, session["reviews"], cfg)
+    monkeypatch.setattr(cmp.cycle, "_advance_views",
+                        lambda *args, **kwargs: {key: dict(status="RESERVED", reservation="r1", close_ms=close_ms)})
+    book.step(cfg, {}, {}, False)
+    statuses = [e["status"] for e in book_data["events"]]
+    assert "RESERVED" in statuses and "EXPIRED" not in statuses
+
+
+@pytest.mark.parametrize("include_row_close", [True, False])
+def test_step_expires_old_gap_and_tags_new_bar_reservation(monkeypatch, tmp_path, include_row_close):
+    sim = prepare(monkeypatch, cmp.LOCAL)
+    session, cfg = cmp.start(sim.now, "test", tmp_path/"book.json")
+    key = cfg.lanes[0].identity
+    old_close = 60_000
+    new_close = 120_000
+    book_data = session["books"]["A"]
+    book_data["slots"][key]["retest"] = dict(side="BUY", low=110000, high=110010, close_ms=old_close)
+    book_data["results"][key] = dict(status="WAIT_RETEST", close_ms=old_close)
+    book = cmp.Book(None, new_close, "A", book_data, session["reviews"], cfg)
+    views = {key: dict(pin=None, assessment=dict(primary=dict(last_close_ms=new_close)))}
+
+    def advance(*args, **kwargs):
+        book_data["actions"].append(
+            dict(at=new_close, action="RESERVE", data={}, result=dict(status="RESERVED", reservation="r2")))
+        row = dict(status="RESERVED", reservation="r2")
+        if include_row_close:
+            row["close_ms"] = new_close
+        return {key: row}
+
+    monkeypatch.setattr(cmp.cycle, "_advance_views", advance)
+    book.step(cfg, views, {}, False)
+    expired = [e for e in book_data["events"] if e["status"] == "EXPIRED"]
+    reserved = [e for e in book_data["events"] if e["status"] == "RESERVED"]
+    assert len(expired) == 1 and expired[0]["close_ms"] == old_close
+    assert len(reserved) == 1
+    assert book_data["actions"][0]["close_ms"] == new_close
+
+
+def test_step_expires_old_gap_when_cross_bar_returns_open(monkeypatch, tmp_path):
+    sim = prepare(monkeypatch, cmp.LOCAL)
+    session, cfg = cmp.start(sim.now, "test", tmp_path/"book.json")
+    key = cfg.lanes[0].identity
+    old_close = 60_000
+    new_close = 120_000
+    book_data = session["books"]["A"]
+    book_data["slots"][key]["retest"] = dict(side="BUY", low=110000, high=110010, close_ms=old_close)
+    book_data["results"][key] = dict(status="WAIT_RETEST", close_ms=old_close)
+    book = cmp.Book(None, new_close, "A", book_data, session["reviews"], cfg)
+    views = {key: dict(pin=None, assessment=dict(primary=dict(last_close_ms=new_close)))}
+    monkeypatch.setattr(cmp.cycle, "_advance_views",
+                        lambda *args, **kwargs: {key: dict(status="OPEN", reservation="r_other")})
+    book.step(cfg, views, {}, False)
+    expired = [e for e in book_data["events"] if e["status"] == "EXPIRED"]
+    assert len(expired) == 1 and expired[0]["close_ms"] == old_close
+
+
+def test_outcomes_matches_signal_close_across_minute_duplicates_and_shared_close():
+    def reserve(res, identity, at, close_ms, side="BUY", strategy=None):
+        row = dict(at=at, action="RESERVE", close_ms=close_ms,
+                   data=dict(quote=dict(identity=identity), side=side),
+                   result=dict(status="RESERVED", reservation=res))
+        if strategy is not None:
+            row["strategy"] = strategy
+        return row
+
+    def opened(res, at):
+        return dict(at=at, action="FILL", data=dict(reservation=res), result=dict(status="OPEN"))
+
+    def empty_book():
+        return dict(state=dict(episodes=[], pending={}, positions={}), actions=[], events=[],
+                    worst_drawdown=0, peak=0)
+
+    books = {arm: empty_book() for arm in cmp.ARMS}
+    # Baseline A has:
+    # - r1: EURUSD BUY at close 60_000 (win +100)
+    # - r2: EURUSD SELL at close 60_000 (loss -40) -- shares close & identity with r1
+    # - r3: GBPUSD BUY at close 120_000 (win +50)
+    # - r4: GBPUSD BUY at close 120_000 (win +30) -- duplicate key with r3
+    books["A"]["actions"] = [
+        reserve("r1", "EURUSD", 60_500, 60_000, side="BUY"),
+        reserve("r2", "EURUSD", 60_600, 60_000, side="SELL"),
+        reserve("r3", "GBPUSD", 120_100, 120_000, side="BUY"),
+        reserve("r4", "GBPUSD", 120_200, 120_000, side="BUY"),
+        opened("r1", 61_000), opened("r2", 61_000), opened("r3", 121_000), opened("r4", 121_000),
+    ]
+    books["A"]["state"]["episodes"] = [
+        dict(reservation="r1", native_net=100),
+        dict(reservation="r2", native_net=-40),
+        dict(reservation="r3", native_net=50),
+        dict(reservation="r4", native_net=30),
+        dict(reservation="r1", native_net=100),  # duplicate episode record ignored
+    ]
+    # Arm B takes r1 delayed across the minute boundary (at 120_500 for close 60_000),
+    # skips r2 (SELL), and has two partial OPEN rows for ONE reservation matching GBPUSD BUY.
+    books["B"]["actions"] = [
+        reserve("b1", "EURUSD", 120_500, 60_000, side="BUY"),
+        reserve("b3", "GBPUSD", 180_500, 120_000, side="BUY"),
+        opened("b1", 121_000),
+        opened("b3", 181_000),
+        opened("b3", 181_100),  # duplicate/partial OPEN for same reservation counts once
+    ]
+    # Arm C takes BUY on a different strategy label so it does not match A's r1.
+    books["C"]["actions"] = [
+        reserve("c1", "EURUSD", 60_500, 60_000, side="BUY", strategy="OTHER"),
+        opened("c1", 61_000),
+    ]
+    session = dict(status="MONITORING", updated_ms=200_000, started_ms=0, end_ms=999_999,
+                   ready=4, closes={}, run="t", order_authority=False, diagnostic_only=True,
+                   version=2, reviews={}, books=books)
+    rows = {r["arm"]: r for r in cmp.outcomes(session)["rows"]}
+    assert (rows["A"]["missed_winners"], rows["A"]["avoided_losses"],
+            rows["A"]["skipped_baseline_net_cents"]) == (0, 0, 0)
+    # B matched r1 (delayed across minute) and ONE of r3/r4; skipped r2 (-40) and r4 (+30).
+    assert (rows["B"]["missed_winners"], rows["B"]["avoided_losses"],
+            rows["B"]["skipped_baseline_net_cents"]) == (1, 1, -10)
+    # C's OTHER strategy did not match any baseline trade.
+    assert (rows["C"]["missed_winners"], rows["C"]["avoided_losses"],
+            rows["C"]["skipped_baseline_net_cents"]) == (3, 1, 140)
+
+
+def test_project_comparison_enforces_strict_top_level_types():
+    base = dict(version=2, order_authority=False, diagnostic_only=True, status="MONITORING",
+                updated_ms=1000, ready=4, setups=0, review_start_ms=1000,
+                reviewers={k:dict(count=0,approvals=0,errors=0,latency_ms=None) for k in cmp.ARMS["D"]},
+                rows=[dict(arm=k,attempts=0,fills=0,open=0,pending=0,closed=0,wins=0,net_cents=0,
+                           drawdown_cents=0,latest=None) for k in cmp.ARMS])
+    assert agent_live_ai.project_comparison(base, 2000) is not None
+    for field, bad_values in (
+        ("version", (True, 1.0, 2.0, "2")),
+        ("order_authority", (0, "false", None)),
+        ("diagnostic_only", (1, "true", None)),
+        ("updated_ms", (True, 1000.0, "1000")),
+        ("ready", (True, 4.0, "4")),
+        ("setups", (False, 0.0, "0")),
+        ("review_start_ms", (True, 1000.0, "1000", None)),
+        ("status", (1, None)),
+    ):
+        for bad in bad_values:
+            assert agent_live_ai.project_comparison(dict(base, **{field: bad}), 2000) is None
+    without_review_start = {k: v for k, v in base.items() if k != "review_start_ms"}
+    for bad in (True, 1000.0, "1000", None):
+        assert agent_live_ai.project_comparison(dict(without_review_start, started_ms=bad), 2000) is None
+    assert agent_live_ai.project_comparison(dict(base, rejections="bad"), 2000) is None

@@ -1,5 +1,5 @@
 import {Input, SelectControl} from './FormControls';
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
 import { isValidIndicatorPeriod, loadIndicatorCatalog, periodBounds, type CatalogParameters } from "./indicatorCatalog";
 import type { Candle, CandleResponse, ChartSource, Timeframe } from "./types";
@@ -209,6 +209,14 @@ function useObservedCandles(inputCandles:Candle[], timeframe:Timeframe, evaluati
   return {observed,cutoff};
 }
 
+function collectionOwner(collection: Collection): string {
+  if (collection === "current_crt" || collection.startsWith("crt_")) return "candle_range_theory";
+  if (collection === "current_pools" || collection === "pools" || collection === "sweeps") return "liquidity_sweeps";
+  if (collection === "current_obs" || collection === "ob_formations" || collection === "ob_revisions") return "order_blocks";
+  if (collection === "current_fvgs" || collection === "formations" || collection === "revisions") return "fair_value_gap";
+  return "market_structure";
+}
+
 function useIndicatorEvaluation(body:string) {
   const [response, setResponse] = useState<{key: string; results?: IndicatorResult[]; error?: string}>();
   useEffect(() => {
@@ -216,11 +224,8 @@ function useIndicatorEvaluation(body:string) {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
-        const result = await fetch("/research/api/indicators/evaluate", {
-          method: "POST", headers: {"Content-Type": "application/json"}, body, signal: controller.signal,
-        });
-        const data = await result.json();
-        if (!result.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Invalid indicator settings");
+        const data = await api.post<{results?: IndicatorResult[]}>('/indicators/evaluate', JSON.parse(body), { signal: controller.signal });
+        if (!Array.isArray(data?.results)) throw new Error('Invalid indicator settings');
         if (!controller.signal.aborted) setResponse({key: body, results: data.results});
       } catch (error) {
         if (!controller.signal.aborted) setResponse({key: body, error: (error as Error).message});
@@ -245,9 +250,10 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
   const [candidates, setCandidates] = useState<string[]>([]);
   const [definitions, setDefinitions] = useState<Definition[]>([]);
   const [libraryError, setLibraryError] = useState("");
-  const [older, setOlder] = useState<OlderPage>();
-  const [pageRequest, setPageRequest] = useState<{key: string; collection: Collection; cursor: string}>();
-  const [pageError, setPageError] = useState("");
+  const [olderByIndicator, setOlderByIndicator] = useState<Partial<Record<string, OlderPage>>>({});
+  const [pageRequestByIndicator, setPageRequestByIndicator] = useState<Partial<Record<string, {key: string; collection: Collection; cursor: string}>>>({});
+  const [pageErrorByIndicator, setPageErrorByIndicator] = useState<Partial<Record<string, string>>>({});
+  const pageControllersRef = useRef<Map<string, AbortController>>(new Map());
   const [selectedCrt,setSelectedCrt]=useState<{key:string;id:string}>();
   const [selectedOb,setSelectedOb]=useState<{key:string;id:string}>();
   const [selectedFvg,setSelectedFvg]=useState<{key:string;id:string}>();
@@ -372,24 +378,45 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
   }, [enabled]);
 
   useEffect(() => {
-    setOlder(undefined);
-    setPageRequest(undefined);
-    setPageError("");
+    for (const controller of pageControllersRef.current.values()) controller.abort();
+    pageControllersRef.current.clear();
+    setOlderByIndicator({});
+    setPageRequestByIndicator({});
+    setPageErrorByIndicator({});
   }, [regularBody,sessionBody]);
 
   useEffect(() => {
-    const body=pageRequest?.key;
-    if (!pageRequest || !body || (body!==regularBody && body!==sessionBody)) return;
+    const controllers = pageControllersRef.current;
+    return () => {
+      for (const controller of controllers.values()) controller.abort();
+      controllers.clear();
+    };
+  }, []);
+
+  function clearIndicatorPage(indicatorId: string) {
+    pageControllersRef.current.get(indicatorId)?.abort();
+    pageControllersRef.current.delete(indicatorId);
+    setPageRequestByIndicator(prev => ({...prev, [indicatorId]: undefined}));
+    setOlderByIndicator(prev => ({...prev, [indicatorId]: undefined}));
+    setPageErrorByIndicator(prev => ({...prev, [indicatorId]: ""}));
+  }
+
+  function requestOlderPage(key: string, collection: Collection, cursor: string) {
+    const indicatorId = collectionOwner(collection);
+    if (!key || (key !== regularBody && key !== sessionBody)) return;
+    pageControllersRef.current.get(indicatorId)?.abort();
     const controller = new AbortController();
-    const {collection, cursor}=pageRequest;
-    const input=JSON.parse(body);
+    pageControllersRef.current.set(indicatorId, controller);
+    setPageErrorByIndicator(prev => ({...prev, [indicatorId]: ""}));
+    setPageRequestByIndicator(prev => ({...prev, [indicatorId]: {key, collection, cursor}}));
+    const input=JSON.parse(key);
     const crt=collection==="current_crt"||collection.startsWith("crt_");
     const crtKind=collection==="current_crt"?"current":collection.slice(4,-1);
     const current=collection==="current_pools"||collection==="current_fvgs"||collection==="current_obs";
     const liquid=collection==="current_pools"||collection==="pools"||collection==="sweeps";
     const ob=collection==="current_obs"||collection==="ob_formations"||collection==="ob_revisions";
     const fvg=collection==="current_fvgs"||collection==="formations"||collection==="revisions";
-    const spec=input.indicators.find((item:{id:string})=>item.id===(liquid?"liquidity_sweeps":fvg?"fair_value_gap":ob?"order_blocks":crt?"candle_range_theory":"market_structure"));
+    const spec=input.indicators.find((item:{id:string})=>item.id===indicatorId);
     const first=liquid?"pool":fvg||ob?"formation":"pivot", second=liquid?"sweep":fvg||ob?"revision":"break";
     const isFirst=collection==="pivots"||collection==="pools"||collection==="formations"||collection==="ob_formations";
     const compatibleContext=spec?.context?.policy==="shared"
@@ -405,12 +432,9 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
     input.indicators.push(...compatibleContext);
     void (async()=>{
       try{
-        const response=await fetch("/research/api/indicators/evaluate",{
-          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input),signal:controller.signal,
-        });
-        const value=await response.json();
-        if(!response.ok)throw Error(typeof value.detail==="string"?value.detail:"Historical event page unavailable");
-        const result=value.results[0] as IndicatorResult;
+        const value=await api.post<{results?: IndicatorResult[]}>('/indicators/evaluate', input, {signal:controller.signal});
+        const result=value?.results?.[0];
+        if(!result)throw Error("Historical event page missing");
         const metadata=collection==="current_crt"?result.current_crt:
           collection==="crt_formations"?result.crt_page?.formations:collection==="crt_sweeps"?result.crt_page?.sweeps:
           collection==="crt_revisions"?result.crt_page?.revisions:collection==="current_obs"?result.current_obs:
@@ -422,15 +446,15 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
         const events=collection==="current_crt"?result.current_crt?.items:collection==="current_obs"?result.current_obs?.items:collection==="current_fvgs"?result.current_fvgs?.items:collection==="current_pools"?result.current_pools?.items.map(pool=>({...pool,id:pool.revision_id})):
           result[collection];
         if(!metadata)throw Error("Historical event page missing");
-        if(!controller.signal.aborted)setOlder({key:body,collection,metadata,events:events??[]});
+        if(!controller.signal.aborted)setOlderByIndicator(prev=>({...prev,[indicatorId]:{key,collection,metadata,events:events??[]}}));
       }catch(error){
-        if(!controller.signal.aborted)setPageError((error as Error).message);
+        if(!controller.signal.aborted)setPageErrorByIndicator(prev=>({...prev,[indicatorId]:(error as Error).message}));
       }finally{
-        if(!controller.signal.aborted)setPageRequest(undefined);
+        if(pageControllersRef.current.get(indicatorId)===controller)pageControllersRef.current.delete(indicatorId);
+        if(!controller.signal.aborted)setPageRequestByIndicator(prev=>({...prev,[indicatorId]:undefined}));
       }
     })();
-    return ()=>controller.abort();
-  },[regularBody,sessionBody,pageRequest]);
+  }
 
   const sessionData=useMemo(()=>{
     if(!sessions?.results || !sessionInput)return emptyResults;
@@ -619,12 +643,16 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
                 {Object.entries(result.continuity.counts).map(([reason,count])=>
                   " · "+reason.toLowerCase().replaceAll("_"," ")+" "+count)}
               </small>}
-              {result?.event_page && <>
+              {result?.event_page && (()=>{
+                const older=olderByIndicator[item.id];
+                const pageRequest=pageRequestByIndicator[item.id];
+                const pageError=pageErrorByIndicator[item.id];
+                return <>
                 {(["pivots","breaks"] as const).map(collection=>{
                   const page=result.event_page![collection];
                   return <button key={collection} type="button" className="small-tool"
                     disabled={Boolean(pageRequest)||!page.next_cursor}
-                    onClick={()=>{setPageError("");setPageRequest({key:body,collection,cursor:page.next_cursor!});}}>
+                    onClick={()=>requestOlderPage(body,collection,page.next_cursor!)}>
                     Older {collection} ({page.total})
                   </button>;
                 })}
@@ -639,10 +667,10 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
                       " · Available "+new Date(event.available_at*1000).toISOString()}
                   </li>)}</ul>
                   <button type="button" className="small-tool" disabled={Boolean(pageRequest)||!older.metadata.next_cursor}
-                    onClick={()=>setPageRequest({key:body,collection:older.collection,cursor:older.metadata.next_cursor!})}>Next older page</button>
-                  <button type="button" className="small-tool" onClick={()=>{setPageRequest(undefined);setOlder(undefined);}}>Close evidence</button>
+                    onClick={()=>requestOlderPage(body,older.collection,older.metadata.next_cursor!)}>Next older page</button>
+                  <button type="button" className="small-tool" onClick={()=>clearIndicatorPage(item.id)}>Close evidence</button>
                 </section>}
-              </>}
+              </>;})()}
               {recent.length>0 && <ul aria-label="Recent structure events">{recent.map(event=><li key={event.id}>
                 {event.type==="PIVOT"?event.classification:event.type.replaceAll("_"," ")} · {event.status} ·{" "}
                 {new Date((event.confirmation_time??event.available_at)*1000).toISOString().slice(0,16).replace("T"," ")} UTC
@@ -654,6 +682,9 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
           {definition.parameters.liquidity && (()=>{
             const rules=item.liquidity??definition.parameters.liquidity;
             const result=data.find(row=>row.id===item.id);
+            const older=olderByIndicator[item.id];
+            const pageRequest=pageRequestByIndicator[item.id];
+            const pageError=pageErrorByIndicator[item.id];
             const history=older?.key===body&&["pools","sweeps","current_pools"].includes(older.collection)?older:undefined;
             const projection=result?.current_pools;
             const crossings=result?.sweeps??[];
@@ -686,22 +717,22 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
                   {projection.truncated&&" · Limited view, confirmed pools nearest price first"}
                   {" · Forming pools are provisional"}</p>}
                 {projection?.next_cursor&&<button type="button" className="small-tool" disabled={Boolean(pageRequest)}
-                  onClick={()=>{setPageError("");setPageRequest({key:body,collection:"current_pools",cursor:projection.next_cursor!});}}>
+                  onClick={()=>requestOlderPage(body,"current_pools",projection.next_cursor!)}>
                   More current pools
                 </button>}
                 <p>{result.liquidity_page.pools.total} pool revisions · {result.liquidity_page.sweeps.total} crossings · {result.provenance?.context_authority?.replaceAll("_"," ")}</p>
                 {(["pools","sweeps"] as const).map(collection=>{
                   const cursor=result.liquidity_page![collection].next_cursor;
                   return <button type="button" key={collection} className="small-tool" disabled={Boolean(pageRequest)||!cursor}
-                    onClick={()=>{setPageError("");if(cursor)setPageRequest({key:body,collection,cursor});}}>Older liquidity {collection}</button>;
+                    onClick={()=>{if(cursor)requestOlderPage(body,collection,cursor);}}>Older liquidity {collection}</button>;
                 })}
                 {pageError && <small role="alert">{pageError}</small>}
                 {history && <>
                   <p>{history.collection==="current_pools"?<>Current pool page · {history.metadata.returned} of {history.metadata.total}</>:
                     <>{history.collection} {history.metadata.start+1}–{history.metadata.end} of {history.metadata.total}</>}</p>
                   <button type="button" className="small-tool" disabled={Boolean(pageRequest)||!history.metadata.next_cursor}
-                    onClick={()=>{const cursor=history.metadata.next_cursor;if(cursor)setPageRequest({key:body,collection:history.collection,cursor});}}>{history.collection==="current_pools"?"Next current pool page":"Next older liquidity page"}</button>
-                  <button type="button" className="small-tool" onClick={()=>{setPageRequest(undefined);setOlder(undefined);}}>Latest liquidity evidence</button>
+                    onClick={()=>{const cursor=history.metadata.next_cursor;if(cursor)requestOlderPage(body,history.collection,cursor);}}>{history.collection==="current_pools"?"Next current pool page":"Next older liquidity page"}</button>
+                  <button type="button" className="small-tool" onClick={()=>clearIndicatorPage(item.id)}>Latest liquidity evidence</button>
                 </>}
                 {[...new Map(rows.map(event=>[event.id,event])).values()].map(event=><button type="button" className="small-tool" key={event.id}
                   onClick={()=>setSelectedLiquidity({key:body,id:event.id})}>
@@ -728,6 +759,9 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
             const patch=(value:Partial<CrtRules>)=>update(item.id,{crt:{...rules,...value}});
             const setSchedule=(value:Partial<Schedule>)=>update(item.id,
               {schedules:{...item.schedules,[scheduleScope]:{...schedule,...value}}});
+            const older=olderByIndicator[item.id];
+            const pageRequest=pageRequestByIndicator[item.id];
+            const pageError=pageErrorByIndicator[item.id];
             const history=older?.key===body&&(older.collection.startsWith("crt_")||older.collection==="current_crt")?older:undefined;
             const rows=history?history.events as CrtEvent[]:[...(result?.current_crt?.items??[]),
               ...(result?.crt_sweeps??[]).slice(-6).reverse(),...(result?.crt_revisions??[]).slice(-6).reverse(),
@@ -735,7 +769,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
             const event=selectedCrt?.key===fvgSelectionScope?rows.find(row=>row.id===selectedCrt.id):undefined;
             const utc=(stamp:number)=>new Date(stamp*1000).toISOString();
             const page=(collection:Collection,cursor:string|null|undefined)=>{
-              if(cursor){setPageError("");setPageRequest({key:body,collection,cursor});}
+              if(cursor)requestOlderPage(body,collection,cursor);
             };
             const nums:[keyof Pick<CrtRules,"max_ranges"|"max_age"|"candidate_age"|"min_penetration"|"min_reclaim">,
               string,number,number,boolean][]=[
@@ -787,7 +821,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
                   onClick={()=>page(("crt_"+key) as Collection,result.crt_page?.[key].next_cursor)}>Older CRT {key}</button>)}
                 {history&&<><button type="button" className="small-tool" disabled={!history.metadata.next_cursor||Boolean(pageRequest)}
                   onClick={()=>page(history.collection,history.metadata.next_cursor)}>Next CRT page</button>
-                  <button type="button" className="small-tool" onClick={()=>{setPageRequest(undefined);setOlder(undefined);}}>Latest CRT evidence</button></>}
+                  <button type="button" className="small-tool" onClick={()=>clearIndicatorPage(item.id)}>Latest CRT evidence</button></>}
                 {pageError&&<small role="alert">{pageError}</small>}
                 {[...new Map(rows.map(row=>[row.id,row])).values()].map(row=><button key={row.id} type="button" className="small-tool"
                   onClick={()=>setSelectedCrt({key:fvgSelectionScope,id:row.id})}>{row.state.replaceAll("_"," ")} · {utc(row.available_at)}</button>)}
@@ -811,6 +845,9 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
           {definition.parameters.ob && (() => {
             const rules=item.ob??definition.parameters.ob;
             const result=data.find(row=>row.id===item.id);
+            const older=olderByIndicator[item.id];
+            const pageRequest=pageRequestByIndicator[item.id];
+            const pageError=pageErrorByIndicator[item.id];
             const history=older?.key===body&&["current_obs","ob_formations","ob_revisions"].includes(older.collection)?older:undefined;
             const rows=history?history.events as ObEvent[]:[...(result?.current_obs?.items??[]),
               ...(result?.ob_revisions??[]).slice(-6).reverse(),...(result?.ob_formations??[]).slice(-6).reverse()];
@@ -824,7 +861,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
               ["max_age_bars","OB maximum age",1,500,1],
             ];
             const page=(collection:Collection,cursor:string|null|undefined)=>{
-              if(cursor){setPageError("");setPageRequest({key:body,collection,cursor});}
+              if(cursor)requestOlderPage(body,collection,cursor);
             };
             const utc=(time:number)=>new Date(time*1000).toISOString();
             return <>
@@ -857,7 +894,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
                 {history&&<>
                   <button type="button" className="small-tool" disabled={!history.metadata.next_cursor||Boolean(pageRequest)}
                     onClick={()=>page(history.collection,history.metadata.next_cursor)}>Next OB page</button>
-                  <button type="button" className="small-tool" onClick={()=>{setPageRequest(undefined);setOlder(undefined);}}>Latest OB evidence</button>
+                  <button type="button" className="small-tool" onClick={()=>clearIndicatorPage(item.id)}>Latest OB evidence</button>
                 </>}
                 {pageError&&<small role="alert">{pageError}</small>}
                 {!!Object.keys(result.rejections??{}).length&&<p>{Object.entries(result.rejections??{}).map(
@@ -888,6 +925,9 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
             const change=(value:Partial<FvgRules>)=>update(item.id,{fvg:{...rules,...value}});
             const setSchedule=(value:Partial<Schedule>)=>update(item.id,
               {schedules:{...item.schedules,[scheduleScope]:{...schedule,...value}}});
+            const older=olderByIndicator[item.id];
+            const pageRequest=pageRequestByIndicator[item.id];
+            const pageError=pageErrorByIndicator[item.id];
             const history=older?.key===body&&["current_fvgs","formations","revisions"].includes(older.collection)?older:undefined;
             const zoneRows=history?history.events as FvgEvent[]:[...(gap?.current_fvgs?.items??[]),
               ...(gap?.revisions??[]).slice(-6).reverse(),...(gap?.formations??[]).slice(-6).reverse()];
@@ -899,7 +939,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
               ...(rules.displacement!=="none"?[["min_body_bps","Middle body (bps)",0,10000,.1] as ["min_body_bps",string,number,number,number]]:[]),
             ];
             const page=(collection:Collection,cursor:string|null|undefined)=>{
-              if(cursor){setPageError("");setPageRequest({key:body,collection,cursor});}
+              if(cursor)requestOlderPage(body,collection,cursor);
             };
             const utc=(time:number)=>new Date(time*1000).toISOString();
             return <>
@@ -942,7 +982,7 @@ export function useChartIndicator(enabled: boolean, candles: Candle[], source: C
                   disabled={!gap.fvg_page?.[key].next_cursor||Boolean(pageRequest)} onClick={()=>page(key,gap.fvg_page?.[key].next_cursor)}>Older FVG {key}</button>)}
                 {history&&<><button type="button" className="small-tool" disabled={!history.metadata.next_cursor||Boolean(pageRequest)}
                   onClick={()=>page(history.collection,history.metadata.next_cursor)}>Next FVG page</button>
-                  <button type="button" className="small-tool" onClick={()=>{setPageRequest(undefined);setOlder(undefined);}}>Latest FVG evidence</button></>}
+                  <button type="button" className="small-tool" onClick={()=>clearIndicatorPage(item.id)}>Latest FVG evidence</button></>}
                 {!!gap.warnings.length&&<p>{gap.warnings.join(" · ")}</p>}
                 {pageError&&<small role="alert">{pageError}</small>}
                 {[...new Map(zoneRows.map(event=>[event.id,event])).values()].map(event=><button key={event.id} type="button" className="small-tool"

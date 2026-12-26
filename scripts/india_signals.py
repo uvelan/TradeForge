@@ -2,11 +2,10 @@
 import asyncio
 from collections import Counter
 from datetime import datetime, time
-import hashlib
 import json
 from urllib.parse import quote
 
-import lightgbm as lgb
+from scripts import boosting
 import numpy as np
 
 from research_backend.app.markets import sources
@@ -45,11 +44,8 @@ class Candidate:
                 or datetime.strptime(fold, "%Y-%m-%d").date().isoformat() != fold
                 or not last["train_end"] < last["valid_start"] <= last["valid_end"] < fold <= last["test_end"]):
             raise ValueError("Incompatible research manifest")
-        raw = (folder / (fold + ".txt")).read_bytes()
-        self.sha = hashlib.sha256(raw).hexdigest()
-        if self.sha != last["model_sha256"]:
-            raise ValueError("Model checksum mismatch")
-        self.model = lgb.Booster(model_str=raw.decode("utf8"))
+        self.sha = last["model_sha256"]
+        self.model = boosting.load(folder / (fold + ".ubj"), self.sha, scope=venue)
         self.venue, self.through = venue, last["test_end"]
         self.threshold, self.name = last["candidate"]["threshold"], last["config_id"]
         # Both classifier and smooth train binary objectives. Derive units from the
@@ -64,10 +60,10 @@ class Candidate:
             raise ValueError("Invalid candidate configuration")
         self.unit = "probability" if objective == "binary" else "bps"
         if (self.model.feature_name() != report["features"] or not np.isfinite(self.threshold)
-                or self.model.dump_model()["objective"].split()[0] != objective
+                or self.model.objective != objective
                 or self.model.current_iteration() != last["candidate"]["rounds"]):
             raise ValueError("Incompatible model")
-        self.info = dict(id=self.name, sha256=self.sha, threshold=self.threshold, unit=self.unit,
+        self.info = dict(model_format=boosting.FORMAT, id=self.name, sha256=self.sha, threshold=self.threshold, unit=self.unit,
                          audit_end=self.through, audit_bps=last["candidate"]["mean_net_bps"])
 
     def score(self, symbol, bars, indices, end):

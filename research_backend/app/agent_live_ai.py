@@ -293,6 +293,8 @@ def project_comparison(data, now, *, overnight=False):
         if (type(data["version"]) is not int or data["version"] not in ((3,) if overnight else (1, 2))
                 or data["order_authority"] is not False or data["diagnostic_only"] is not True):
             return None
+        if not isinstance(data.get("rejections", []), list):
+            return None
         arms = {1: "ABCD", 2: "ABCDEF", 3: "ABCDEFGHIJKL"}[data["version"]]
         names = ("ml", "gemma", "bonsai", "quant") if overnight else ("ml", "gemma", "bonsai")
         # Whitelist the reviewer names and drop all other worker metadata.

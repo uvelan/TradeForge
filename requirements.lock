@@ -15,7 +15,6 @@ httpcore==1.0.9
 httpx==0.28.1
 idna==3.20
 iniconfig==2.3.1
-lightgbm==4.6.0
 lxml==6.2.1
 Mako==1.4.3
 MarkupSafe==3.0.4
@@ -52,4 +51,5 @@ tzdata==2025.2
 urllib3==2.8.1
 uvicorn==0.54.0
 websockets==17.4
+xgboost-cpu==3.5.0
 yfinance==1.8.0

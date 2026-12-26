@@ -65,7 +65,7 @@ def worker(stage):
     from fastapi.testclient import TestClient
     from research_backend.app.main import app
     file=Path(os.environ["TRADEFORGE_STORAGE"])/"old-reviews.json"
-    with TestClient(app) as c:
+    with TestClient(app, base_url="http://127.0.0.1") as c:
         if stage in ("old","fresh"):
             review=setup(c)
             results={}
@@ -137,6 +137,11 @@ def run(output,baseline):
         checkout=work/"writer"
         with zipfile.ZipFile(io.BytesIO(subprocess.check_output(["git","archive","--format=zip",OLD,"research_backend/app","tradeforge","scripts"],cwd=ROOT))) as z:
             z.extractall(checkout)
+        # Keep archived namespace packages ahead of current regular packages.
+        for package in ("research_backend", "scripts"):
+            marker = checkout/package/"__init__.py"
+            if marker.parent.is_dir() and not marker.exists():
+                marker.touch()
         def env(location):
             return os.environ|dict(TRADEFORGE_STORAGE=str(location),TRADEFORGE_DATA_DIR=str(location/"research"),
                                    TRADEFORGE_PAPER_STORAGE=str(location),TRADEFORGE_PAPER_PHASE="integrity",

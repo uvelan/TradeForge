@@ -51,7 +51,7 @@ export function ReplayModel({scope,query,rows,truncated,result,set,back,active}:
       </div>
     </div>
     {incomplete&&<p>{truncated?'Choose a narrower market for model replay.':'Model replay requires five timeframe pairs and participation history for every selected listing.'}</p>}
-    {cloud&&<p>{!providerReady&&'Set OPENAI_API_KEY on the backend and restart it. '}Running GPT sends normalized signal features to OpenAI for up to {status?.data?.limit??20} paid requests. Account details and symbols stay local.</p>}
+    {cloud&&<p>{!providerReady&&'Set TRADEFORGE_OPENAI_API_KEY on the backend and restart it. '}Running GPT sends normalized signal features to OpenAI for up to {status?.data?.limit??20} paid requests. Account details and symbols stay local.</p>}
     {active&&running?<p role="status">Running {result.name} on completed candles. Waiting for decisions…</p>:
       active&&result?.error?<p role="alert">{result.error}</p>:
       active&&result?.data?<p>Decision policy v{result.data.version??1} · Saved locally {new Date(result.data.saved_at).toLocaleString()} · {count?count+' model decisions · Quick takes a smaller gain. Range aims for a wider move. Skip declines entry.':'No setup passed the risk checks. No model calls were made.'} Risk limits and fills remain deterministic.</p>:

@@ -181,7 +181,7 @@ def worker(operation, session_id, storage):
     from research_backend.app import db
     from research_backend.app.main import app
 
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         if operation == "prepare":
             return replay(client, storage)
         counts = install_counters()

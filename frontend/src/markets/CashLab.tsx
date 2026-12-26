@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { api } from '../api';
 import { useData } from '../useResearchData';
 import { root, useAction } from './model';
-import type { Scope } from './model';
 
 export type Gate={pattern:string;minutes:number;lookback:number;comparison:string};
 type Branch={op:'AND'|'OR';children:(Gate|Branch)[]};

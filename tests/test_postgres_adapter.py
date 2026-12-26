@@ -128,3 +128,340 @@ def test_fresh_registry_and_reject_missing_evidence_trigger():
         db.execute("DROP TRIGGER protect_paper_events_update")
         with pytest.raises(ValueError,match="protections"):
             source_spec(db,"research")
+
+
+def test_write_sql_case_when_and_case_insensitive_arrival_insert():
+    rewritten = write_sql(
+        "UPDATE historical_worker_state SET owner=CASE WHEN ? THEN NULL WHEN :alt THEN 'x' ELSE owner END, "
+        "note='CASE WHEN ? THEN END', -- don't desync ' CASE WHEN ? THEN\n"
+        "flag=CASE WHEN ? THEN /* can't touch ? */ CASE WHEN :done THEN 1 ELSE 0 END ELSE 2 END"
+    )
+    assert "CASE WHEN (? <> 0) THEN NULL WHEN (:alt <> 0) THEN 'x' ELSE owner END" in rewritten
+    assert "note='CASE WHEN ? THEN END'" in rewritten
+    assert "-- don't desync ' CASE WHEN ? THEN" in rewritten
+    assert "CASE WHEN (? <> 0) THEN /* can't touch ? */ CASE WHEN (:done <> 0) THEN 1 ELSE 0 END ELSE 2 END" in rewritten
+    assert write_sql("insert into arrival_observations(x) values(?)").endswith("RETURNING sequence")
+    assert write_sql("INSERT OR IGNORE INTO arrival_observations(x) VALUES(?)").endswith(
+        "ON CONFLICT DO NOTHING RETURNING sequence"
+    )
+    assert write_sql("Insert  Into arrival_observations(x) Values(?) RETURNING sequence").count("RETURNING") == 1
+    assert "RETURNING" not in write_sql("insert into arrival_observations_other(x) values(?)")
+
+    # Comment containing an apostrophe must not desync parameter binding.
+    bound_sql, bound_args = bind("SELECT ? -- don't touch ?\n/* won't touch :x */ , ?", (1, 2))
+    assert bound_sql == "SELECT %s -- don't touch ?\n/* won't touch :x */ , %s"
+    assert bound_args == (1, 2)
+
+
+def test_cursor_arrival_insert_case_insensitive_sets_lastrowid():
+    from tradeforge.pg_research import Cursor
+
+    class FakeResult:
+        def __init__(self, row):
+            self._row = row
+
+        def fetchone(self):
+            return self._row
+
+    class FakeConn:
+        def __init__(self, row):
+            self._row = row
+
+        def _run(self, sql, args):
+            return FakeResult(self._row)
+
+    cur = Cursor(FakeConn((42,)))
+    cur.execute("insert into arrival_observations(x) values(?)", (1,))
+    assert cur.lastrowid == 42
+
+    cur_ignore = Cursor(FakeConn((77,)))
+    cur_ignore.execute("insert or ignore into arrival_observations(x) values(?)", (1,))
+    assert cur_ignore.lastrowid == 77
+
+    cur_empty = Cursor(FakeConn(None))
+    cur_empty.execute("INSERT OR IGNORE INTO arrival_observations(x) VALUES(?)", (1,))
+    assert cur_empty.lastrowid is None
+
+
+def test_research_close_invalidates_pool_handle_when_rollback_raises():
+    from unittest.mock import Mock
+    from tradeforge import pg_research
+
+    conn = pg_research.Research.__new__(pg_research.Research)
+    conn.pg = SimpleNamespace(
+        closed=False,
+        info=SimpleNamespace(transaction_status=pg_research.TransactionStatus.INTRANS),
+        execute=Mock(side_effect=RuntimeError("rollback boom")),
+        close=Mock(),
+    )
+    conn.handle = Mock()
+    conn.locked = True
+    with pytest.raises(RuntimeError, match="rollback boom"):
+        conn.close()
+    conn.handle.invalidate.assert_called_once_with()
+    conn.handle.close.assert_called_once_with()
+
+
+def test_research_executemany_closes_cursor_on_success_and_error():
+    from contextlib import contextmanager
+    import psycopg
+    from tradeforge import pg_research
+
+    events = []
+
+    class FakeCursor:
+        def __init__(self, rowcount, statusmessage="", error=None):
+            self.rowcount = rowcount
+            self.statusmessage = statusmessage
+            self._error = error
+            self.closed = False
+
+        def executemany(self, sql, rows):
+            events.append(("executemany", sql, list(rows)))
+            if self._error is not None:
+                raise self._error
+
+    def make_pg(cursor):
+        @contextmanager
+        def open_cursor():
+            try:
+                yield cursor
+            finally:
+                # Mirror psycopg.Cursor.__exit__ calling _reset(), which clears rowcount to -1.
+                cursor.closed = True
+                cursor.rowcount = -1
+                events.append(("closed",))
+
+        return SimpleNamespace(cursor=open_cursor)
+
+    conn = pg_research.Research.__new__(pg_research.Research)
+    conn.total_changes = 0
+    conn._write = lambda: None
+    ok_cur = FakeCursor(rowcount=2, statusmessage="INSERT 0 2")
+    conn.pg = make_pg(ok_cur)
+    result = conn.executemany("INSERT INTO t VALUES(?)", [(1,), (2,)])
+    assert result.closed is True
+    assert result.rowcount == 2
+    assert result.statusmessage == "INSERT 0 2"
+    assert ok_cur.closed is True and ok_cur.rowcount == -1
+    assert conn.total_changes == 2
+    assert ("closed",) in events
+
+    err_cur = FakeCursor(rowcount=0, error=psycopg.OperationalError("boom"))
+    conn.pg = make_pg(err_cur)
+    with pytest.raises(sqlite3.OperationalError):
+        conn.executemany("INSERT INTO t VALUES(?)", [(1,)])
+    assert err_cur.closed
+
+
+def test_busy_timeout_zero_maps_to_1ms_and_reemits_in_transaction():
+    from tradeforge import pg_research
+
+    executed = []
+
+    def make_conn(status):
+        conn = pg_research.Research.__new__(pg_research.Research)
+        conn.lock_ms = 10000
+        conn.locked = False
+        conn.functions = []
+        conn.total_changes = 0
+        conn.pg = SimpleNamespace(
+            info=SimpleNamespace(transaction_status=status),
+            execute=lambda sql, args=(): executed.append(sql) or SimpleNamespace(),
+        )
+        return conn
+
+    idle = make_conn(pg_research.TransactionStatus.IDLE)
+    idle._run("PRAGMA busy_timeout=0", ())
+    assert idle.lock_ms == 1
+    assert executed == ["SELECT 1"]
+
+    executed.clear()
+    active = make_conn(pg_research.TransactionStatus.INTRANS)
+    active._run("PRAGMA busy_timeout=0", ())
+    assert active.lock_ms == 1
+    assert executed == ["SET LOCAL lock_timeout = '1ms'", "SELECT 1"]
+
+    executed.clear()
+    active._run("PRAGMA busy_timeout = 250", ())
+    assert active.lock_ms == 250
+    assert executed == ["SET LOCAL lock_timeout = '250ms'", "SELECT 1"]
+
+
+def test_legacy_read_closes_memory_sqlite_connection_and_spec_lock(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    import threading
+    import time
+    from tradeforge import pg_research
+
+    closed = []
+    real_connect = sqlite3.connect
+
+    class SpyConnection:
+        def __init__(self, inner):
+            object.__setattr__(self, "_inner", inner)
+
+        def close(self):
+            closed.append(True)
+            return self._inner.close()
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+        def __setattr__(self, name, value):
+            setattr(self._inner, name, value)
+
+    spec = {"tables": {"items": {"ddl": "CREATE TABLE items(id INTEGER PRIMARY KEY, val TEXT)", "columns": ["id", "val"], "rowid": False, "pk": ["id"]}}, "views": []}
+
+    def fake_copy(pg, schema, local, name, table):
+        local.execute("INSERT INTO items VALUES(1, 'hello')")
+
+    rollbacks = []
+    conn = pg_research.Research.__new__(pg_research.Research)
+    conn.functions = []
+    conn.pg = SimpleNamespace(
+        info=SimpleNamespace(transaction_status=pg_research.TransactionStatus.IDLE),
+        execute=lambda sql, args=(): None,
+    )
+    conn.rollback = lambda: rollbacks.append(True)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(pg_research.sqlite3, "connect", lambda *a, **kw: SpyConnection(real_connect(*a, **kw)))
+        patch.setattr(pg_research, "schema_spec", lambda pg: spec)
+        patch.setattr(pg_research, "copy_rows", fake_copy)
+
+        cur = conn._legacy_read("SELECT id, val FROM items", ())
+        assert len(closed) == 1
+        assert rollbacks == [True]
+        row = cur.fetchone()
+        assert dict(row) == {"id": 1, "val": "hello"}
+        assert cur.fetchone() is None
+        cur.close()
+
+        closed.clear()
+        rollbacks.clear()
+        with pytest.raises(sqlite3.OperationalError):
+            conn._legacy_read("SELECT missing_col FROM items", ())
+        assert len(closed) == 1
+        assert rollbacks == [True]
+
+    # Verify schema_spec initializes once under concurrent callers.
+    calls = []
+    barrier = threading.Barrier(4)
+
+    def slow_metadata(pg, schema):
+        calls.append(schema)
+        time.sleep(0.02)
+        return (spec, {})
+
+    monkeypatch.setattr(pg_research, "_spec", None)
+    monkeypatch.setattr(pg_research, "metadata", slow_metadata)
+
+    def call_spec(_):
+        barrier.wait()
+        return pg_research.schema_spec(object())
+
+    with ThreadPoolExecutor(4) as pool:
+        results = list(pool.map(call_spec, range(4)))
+    assert len(calls) == 1
+    assert all(r is results[0] for r in results)
+
+
+def test_hot_queries_bypass_legacy_read(monkeypatch, tmp_path):
+    from contextlib import contextmanager
+    from research_backend.app import automation_routes, db, lab_worker, operations, recording_hub
+    from tradeforge import pg_research
+
+    executed = []
+    via_conn = []
+
+    class FakePGCur:
+        def __init__(self, rows):
+            self._rows = rows
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def execute(self, sql, args=()):
+            executed.append(sql)
+
+        def fetchall(self):
+            return self._rows
+
+    class FakePG:
+        def cursor(self):
+            return FakePGCur([])
+
+        def execute(self, sql, args=()):
+            executed.append(sql)
+            return SimpleNamespace(fetchone=lambda: (123,))
+
+    class FakeResearch(pg_research.Research):
+        def __init__(self):
+            self.pg = FakePG()
+            self.functions = []
+            self.total_changes = 0
+            self.lock_ms = 10000
+            self.locked = False
+
+        def _legacy_read(self, query, args):
+            raise AssertionError(f"Hot query unexpectedly hit _legacy_read: {query}")
+
+        def execute(self, sql, args=()):
+            executed.append(sql)
+            via_conn.append(sql)
+            return self._result(sql)
+
+        def _result(self, sql):
+            if "FROM lab_watches" in sql:
+                row = {"revision": 1, "config": '{"name":"x"}', "after_session": 0, "daily_utc": None}
+                return SimpleNamespace(fetchone=lambda: row)
+            if "FROM quote_recordings" in sql and "AS cursor" in sql:
+                return iter([])
+            if "FROM quote_recordings" in sql:
+                return SimpleNamespace(fetchone=lambda: None)
+            if "SELECT count(*)" in sql:
+                return SimpleNamespace(fetchone=lambda: (0,))
+            return SimpleNamespace(fetchone=lambda: None)
+
+    fake = FakeResearch()
+
+    @contextmanager
+    def fake_tx():
+        yield fake
+
+    monkeypatch.setattr(db, "transaction", fake_tx)
+    marker = tmp_path / "tradeforge.sqlite3"
+    marker.write_bytes(b"x")
+    monkeypatch.setattr(db, "DATABASE", marker)
+    monkeypatch.setattr("tradeforge.postgres.active", lambda path, schema: False)
+    monkeypatch.setattr(automation_routes, "latest", lambda conn: {"enabled": False})
+    monkeypatch.setattr(recording_hub, "snapshot", lambda clock: fake_tx())
+
+    lab_worker.discover()
+    operations.feed(fake, 1000)
+    operations.health()
+    recording_hub.sessions(before=None, archived=False)
+    recording_hub.sessions(before=None, archived=True)
+
+    assert any("s._tf_rowid" in q for q in executed)
+    assert any("r._tf_rowid" in q for q in executed)
+    assert any("a.recording_id IS NULL" in q for q in executed)
+    assert any("a.recording_id IS NOT NULL" in q for q in executed)
+    assert not any("=?" in q and "a.recording_id IS NOT NULL" in q for q in executed)
+    assert any("GROUP BY status" in q for q in executed)
+    assert any("jsonb_typeof" in q for q in executed)
+    assert all("ROWID" not in q.upper().replace("_TF_ROWID", "") for q in executed)
+    assert all(not pg_research.SPECIAL.search(q) for q in via_conn if q.upper().startswith(("SELECT", "WITH")))
+
+
+def test_case_literal_and_commented_predicate_translation():
+    simple = "SELECT CASE 'x' WHEN ? THEN 1 ELSE 0 END"
+    assert write_sql(simple) == simple
+    searched = "SELECT CASE WHEN /* genuine comment */ ? THEN 1 ELSE 0 END"
+    assert write_sql(searched) == searched.replace("?", "(? <> 0)")
+    nested = "SELECT CASE WHEN ? THEN CASE 'x' WHEN ? THEN 1 END ELSE 0 END"
+    assert write_sql(nested) == nested.replace("?", "(? <> 0)", 1)

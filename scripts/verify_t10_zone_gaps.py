@@ -255,7 +255,7 @@ def run(case, repo, phase):
     from research_backend.app.main import app
 
     manifest = write_fixtures(case)
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         session = replay(client, manifest)
         observed = {
             symbol: {mode: view_receipts(client, session, view, mode, manifest["symbols"][symbol], manifest["end"], phase)

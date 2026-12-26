@@ -2,12 +2,9 @@
 
 import argparse
 from collections import Counter
-from contextlib import contextmanager
 from datetime import UTC, datetime
 from decimal import Decimal
-from hashlib import sha256
 from itertools import groupby
-import json
 from operator import itemgetter
 import os
 from pathlib import Path
@@ -16,6 +13,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 
+from scripts.t10_harness import digest, private_case as _private_case
 from scripts.verify_t10_structure_liquidity import (
     DAY, END, PRICE_FIELDS, PROFILE, START, STEP, SYMBOLS, load_provider,
     make_session, output_json, structure_reference, utc,
@@ -386,9 +384,7 @@ def counts(keys, values):
     return {key: frequency[key] for key in keys}
 
 
-def digest(value):
-    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode()
-    return sha256(encoded).hexdigest()
+# digest imported from scripts.t10_harness
 
 
 def boundary_witness(chain):
@@ -510,17 +506,8 @@ def verify_lane(client, session, view, mode, end, lane, *, basis, canonical_ids=
     }
 
 
-@contextmanager
 def private_case(directory, db, storage):
-    original = db.DATABASE, storage.MARKET_DIR
-    db.DATABASE = directory / "tradeforge.sqlite3"
-    storage.MARKET_DIR = directory / "market"
-    directory.mkdir()
-    try:
-        db.initialize()
-        yield
-    finally:
-        db.DATABASE, storage.MARKET_DIR = original
+    return _private_case(directory, db, storage, initialize=True)
 
 
 def run_api(source, target, reference, repo):
@@ -536,7 +523,7 @@ def run_api(source, target, reference, repo):
         from research_backend.app import db, storage
         from research_backend.app.main import app
 
-        with TestClient(app) as client:
+        with TestClient(app, base_url="http://127.0.0.1") as client:
             for symbol in SYMBOLS:
                 _, _, path, pin = load_provider(source, symbol)
                 response = client.post("/api/market/import/reviewed", files={"file": (path.name, path.read_bytes())})
@@ -575,7 +562,7 @@ def run_api(source, target, reference, repo):
 
         controlled = {}
         for label, lane in reference["controlled"].items():
-            with private_case(workspace / label, db, storage), TestClient(app) as client:
+            with private_case(workspace / label, db, storage), TestClient(app, base_url="http://127.0.0.1") as client:
                 print(f"Verifying disposable {label}", flush=True)
                 bars = lane["bars"]
                 rows = [{key: float(item) if isinstance(item, Decimal) else item for key, item in bar.items()}

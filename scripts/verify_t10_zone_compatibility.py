@@ -30,7 +30,7 @@ def fingerprint(source_storage, suite="zones"):
         }]
         cutoffs = (START + 3599, START + 3600, START + 12 * 3600, END)
     receipts = []
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         session_id = replay(client, source_storage)
         session = checked(client.get(f"{SESSIONS}/{session_id}"))
         for pane in panes(session):

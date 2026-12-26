@@ -534,7 +534,7 @@
   .app-shell .topbar button, .terminal-suite .terminal-action-strip button { min-width: 44px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-shell :is(.sidebar, .nav-item, button, .drawer, .metric) { transition: none; }
+  .app-shell, .app-shell *, .app-shell *::before, .app-shell *::after { transition: none !important; scroll-behavior: auto !important; }
   .app-shell :is(.skeleton-line, .spinning, .obsidian-pill-dot) { animation: none; }
 }
 

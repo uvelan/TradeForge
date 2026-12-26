@@ -16,9 +16,12 @@ from .contracts import IST, check, timestamp, units
 router = APIRouter(prefix="/kite")
 VENUES = ("NSE", "BSE")
 COOKIE = "tf_kite_browser"
-COOKIE_PATH = "/research/api/markets/kite"
 TTL = 300
 CHECK_TTL_MS = 5 * 60 * 1000
+
+
+def cookie_path(request: Request) -> str:
+    return (request.scope.get("root_path") or "").rstrip("/") + "/api/markets/kite"
 
 
 def editable():
@@ -133,7 +136,7 @@ async def begin(request: Request, response: Response):
     check(status(request)["can_login"], "Configure the API key, secret and Zerodha client ID first.", 409)
     state, browser = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
     request.app.state.kite_attempt = (state, browser, p.now() + TTL * 1000)
-    response.set_cookie(COOKIE, browser, max_age=TTL, httponly=True, samesite="lax", path=COOKIE_PATH)
+    response.set_cookie(COOKIE, browser, max_age=TTL, httponly=True, samesite="lax", path=cookie_path(request))
     return {"url": "https://kite.zerodha.com/connect/login?" + urlencode({
         "v": 3, "api_key": p.env("KITE_API_KEY"), "redirect_params": urlencode({"tf_kite": state})
     })}
@@ -169,7 +172,7 @@ async def finish(request: Request, response: Response):
     # Consume before network I/O. A new login or credential change also cancels this exchange.
     pending = object()
     request.app.state.kite_attempt = pending
-    response.delete_cookie(COOKIE, path=COOKIE_PATH, httponly=True)
+    response.delete_cookie(COOKIE, path=cookie_path(request), httponly=True, samesite="lax")
     token = values.get("request_token")
     check(isinstance(token, str) and re.fullmatch(r"[a-zA-Z0-9_-]{6,180}", token),
           "Kite sign-in was cancelled or the request token is missing.", 400)

@@ -1,0 +1,7 @@
+# Development and CI verification tools (kept separate from runtime inputs).
+# Offline note: regenerate hashed requirements-dev.lock when pip-tools/network is available.
+pytest==9.2.0
+pytest-cov>=6.0,<8.0
+ruff>=0.11,<1.0
+mypy>=1.15,<2.0
+pip-audit>=2.9,<3.0

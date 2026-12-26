@@ -29,7 +29,7 @@ def verify_racing_submissions():
     review=dict(receipts["exported"][1]["template"],assessment="CONDITIONAL",comment="Independent second assessment")
     variants=[json.dumps(review,indent=2).encode()+b"\r\n",json.dumps(review,separators=(",",":")).encode()]
     gate=Barrier(2)
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://127.0.0.1") as client:
         def upload(body):
             gate.wait(timeout=15)
             response=client.post("/api/ai/reviews",content=body,headers={"Content-Type":"application/json"})

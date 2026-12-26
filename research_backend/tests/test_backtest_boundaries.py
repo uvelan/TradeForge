@@ -80,3 +80,50 @@ def test_new_snapshot_uses_corrected_engine_without_rewriting_legacy_runs(client
         "id": legacy_id, "created_at": "2025-01-01T00:00:00Z", **previous,
     }
 
+
+def _repeating_one_third_r_candles(count, *, include_ambiguous=False):
+    candles = []
+    for k in range(count):
+        base = k * 3
+        candles.append({"time": base * 60, "open": 100.0, "high": 100.5, "low": 97.0, "close": 100.0})
+        candles.append({"time": (base + 1) * 60, "open": 100.0, "high": 101.0, "low": 97.0, "close": 101.0})
+        candles.append({"time": (base + 2) * 60, "open": 100.0, "high": 101.5, "low": 98.0, "close": 101.0})
+    if include_ambiguous:
+        base = count * 3
+        candles.append({"time": base * 60, "open": 100.0, "high": 100.5, "low": 97.0, "close": 100.0})
+        candles.append({"time": (base + 1) * 60, "open": 100.0, "high": 101.0, "low": 97.0, "close": 101.0})
+        candles.append({"time": (base + 2) * 60, "open": 100.0, "high": 107.0, "low": 96.0, "close": 101.0})
+    return candles
+
+
+def test_backtest_accumulates_unrounded_results_before_rounding():
+    # 10 trades each with raw result 1/3 R (rounded individually to 0.3333; sum of rounded = 3.333).
+    clean = breakout_backtest(_repeating_one_third_r_candles(10), target_r=2.0, max_bars=1)
+    assert clean["count"] == 10 and clean["ambiguous_excluded"] == 0
+    assert all(t["result_r"] == 0.3333 for t in clean["trades"])
+    assert clean["total_r"] == 3.3333
+    assert clean["expectancy_r"] == 0.3333
+    assert clean["expectancy_bounds_r"] == {"worst": 0.3333, "best": 0.3333}
+
+    # With 1 ambiguous trade: eligible=11, total=10/3.
+    ambig = breakout_backtest(_repeating_one_third_r_candles(10, include_ambiguous=True), target_r=2.0, max_bars=1)
+    assert ambig["eligible_signals"] == 11 and ambig["ambiguous_excluded"] == 1
+    assert ambig["total_r"] is None and ambig["expectancy_r"] is None
+    assert ambig["expectancy_bounds_r"] == {
+        "worst": round((10 / 3 - 1) / 11, 4),
+        "best": round((10 / 3 + 2) / 11, 4),
+    }
+
+    # Tiny positive trades rounding individually to 0.0 R must still accumulate raw total and win count.
+    tiny = []
+    for k in range(10):
+        base = k * 3
+        tiny.append({"time": base * 60, "open": 10000.0, "high": 10000.5, "low": 7500.0, "close": 10000.0})
+        tiny.append({"time": (base + 1) * 60, "open": 10000.0, "high": 10001.0, "low": 7500.0, "close": 10001.0})
+        tiny.append({"time": (base + 2) * 60, "open": 10000.0, "high": 10001.5, "low": 9999.0, "close": 10000.1})
+    result = breakout_backtest(tiny, target_r=2.0, max_bars=1)
+    assert result["count"] == 10
+    assert all(t["result_r"] == 0.0 for t in result["trades"])
+    assert result["win_rate"] == 100.0
+    assert result["total_r"] == 0.0004
+

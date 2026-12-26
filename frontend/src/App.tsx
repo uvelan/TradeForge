@@ -1,6 +1,7 @@
 import {Agents} from './Agents';
 import {clearAgentParams,indiaAgentExchange,pushWorkspace,readAgentTab,useAgentHistory,useWorkspaceEntry,workspaceEntry} from './agentNavigation';
 import {DataCenter} from './DataCenter';
+import {ErrorBoundary} from './ErrorBoundary';
 import {useWorkspaceNavigation} from './useWorkspaceNavigation';
 import {policy} from './markets/providerPolicy';
 import {EventInbox} from './EventInbox';
@@ -29,8 +30,8 @@ import {type DecisionLocation,SnapshotDetails,ReopenCapture,useCaptureSelection}
 import LearningCoach from './LearningCoach';
 import LearningDrill from './LearningDrill';
 import {lazy,Suspense,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import { Crosshair, Eraser,   ListFilter,  Minus,  Activity,Archive,ArrowDownToLine,ArrowRight,ArrowUpRight,BarChart3,BookOpen,BrainCircuit,CalendarClock,CheckCircle2,ChevronRight,Clock3,CloudOff,Database,Download,ExternalLink,FileCheck2,FileText,FlaskConical,FolderOpen,Layers,LayoutDashboard,Menu,Plus,Radio,RefreshCw,Settings,ChevronDown,ShieldCheck,ShieldAlert,Target,TrendingUp,Upload, X, Zap} from 'lucide-react';
-import {api,ApiError} from './api';
+import { Crosshair, Eraser,   ListFilter,  Minus,  Activity,Archive,ArrowDownToLine,ArrowRight,ArrowUpRight,BarChart3,BookOpen,BrainCircuit,CalendarClock,CheckCircle2,ChevronRight,Clock3,CloudOff,Database,Download,ExternalLink,FileCheck2,FileText,FlaskConical,FolderOpen,Layers,Menu,Plus,Radio,RefreshCw,ChevronDown,ShieldCheck,ShieldAlert,Target,TrendingUp,Upload, X, Zap} from 'lucide-react';
+import {api,ApiError,isSafeResearchApiUrl} from './api';
 import {type ComparisonPlacement,Badge,CandleChart,Card,Empty,Metric,Notice,PriceChange,SectionTitle,Select,Spinner,Success,TextArea,TextField} from './components';
 import type {BacktestResult,BacktestRun,BacktestRunSummary,ReplaySelection,ReplaySession,ReplayViewRequest,BrokerSymbol,CandleRange,CandleResponse,ChartSource,Dataset,JournalEntry,JournalContext,Overview,Package,Plan,Review,SourceName,SymbolName,Timeframe,Trade} from './types';
 import {SavedRange} from './SavedRange';
@@ -46,7 +47,7 @@ import {MarketSwitch, MarketWorkspace, type Market} from './markets/MarketWorksp
 import {TerminalSurface, ChartJournal, ChartPassEditor, DecisionTags} from './TerminalSurface';
 import {InspectorSettingsRow} from './IndicatorPanel';
 import {useStableCandles} from './candleSeriesSync';
-import {TERMINAL_DRAWING_SHORTCUTS,TERMINAL_SHORTCUT_GUIDE,isEditableOrModalElement,resolveTerminalShortcut} from './terminalKeyboard';
+import {TERMINAL_SHORTCUT_GUIDE,isEditableOrModalElement,resolveTerminalShortcut} from './terminalKeyboard';
 import {mergeMt5Candles,subscribeMt5Live,type Mt5TransportMode} from './mt5Stream';
 import {TimezonePicker,useTimestampFormat,useTimezone} from './timezone';
 import {CandleColorSettings} from './candleColors';
@@ -150,11 +151,10 @@ function Workspace({restore}:{restore:()=>void}){
   const [market,select]=useWorkspacePreference<Market>('market','forex',['forex','india'],
     kiteReturn||indiaAgentExchange()?'india':entry?(entry.venue==='FX'?'forex':'india'):undefined);
   const [link,setLink]=useState(readForexLink);
-  // The India shell loads asynchronously. Back must work even before its providers arrive.
   useAgentHistory(market==='india'&&!link,restore);
   const decision=readDecisionLink();
-  if(decision&&!kiteReturn&&!link)return <DecisionPage scope={{venue:decision.venue,symbol:decision.symbol}} plan={decision.plan}/>;
-  if(market==='india'&&!link)return <MarketWorkspace market="india" select={switchMarket}/>;
+  if(decision&&!kiteReturn&&!link)return <ErrorBoundary label="decision view"><DecisionPage scope={{venue:decision.venue,symbol:decision.symbol}} plan={decision.plan}/></ErrorBoundary>;
+  if(market==='india'&&!link)return <ErrorBoundary label="India market workspace" resetKey={market}><MarketWorkspace market="india" select={switchMarket}/></ErrorBoundary>;
   function switchMarket(next:Market) {
     if(next===(link?'forex':market))return;
     clearForexLink();
@@ -197,9 +197,9 @@ function ForexWorkspace({select,initialLink,restore}:{select:(market:Market)=>vo
   const [chartLocation,setChartLocation]=useState<ChartLocation>();
   const [indicatorCommands,setIndicatorCommands]=useState<{id:string;label:string}[]>([]);
   useEffect(()=>{
-    let active=true;
-    api.get<{id:string;label:string}[]>('/indicators').then(values=>{if(active)setIndicatorCommands(values);}).catch(()=>{});
-    return()=>{active=false;};
+    const controller=new AbortController();
+    api.get<{id:string;label:string}[]>('/indicators',{signal:controller.signal}).then(values=>{if(!controller.signal.aborted)setIndicatorCommands(values);}).catch(()=>{});
+    return()=>{controller.abort();};
   },[]);
   const openChart=(location:Omit<ChartLocation,'sequence'>)=>{
     setChartLocation(previous=>({...location,sequence:(previous?.sequence??0)+1}));setTerminalTab('chart');go('terminal');
@@ -207,7 +207,7 @@ function ForexWorkspace({select,initialLink,restore}:{select:(market:Market)=>vo
 
   const [overview,setOverview]=useState<Overview|null>(null);const [overviewLoading,setOverviewLoading]=useState(true);const [backendError,setBackendError]=useState('');
   const refresh=useCallback(()=>setReload(v=>v+1),[]);
-  useEffect(()=>{let mounted=true;setOverviewLoading(true);api.overview().then(x=>{if(mounted){setOverview(x);setBackendError('')}}).catch(e=>{if(mounted)setBackendError(e.message)}).finally(()=>{if(mounted)setOverviewLoading(false)});return()=>{mounted=false}},[reload]);
+  useEffect(()=>{const controller=new AbortController();setOverviewLoading(true);api.overview({signal:controller.signal}).then(x=>{if(!controller.signal.aborted){setOverview(x);setBackendError('')}}).catch(e=>{if(!controller.signal.aborted)setBackendError(e.message)}).finally(()=>{if(!controller.signal.aborted)setOverviewLoading(false)});return()=>{controller.abort()}},[reload]);
   const signalRequest=useRef(0);
   useLayoutEffect(()=>()=>{signalRequest.current++;},[]);
   const go=(s:Section)=>{
@@ -226,7 +226,7 @@ function ForexWorkspace({select,initialLink,restore}:{select:(market:Market)=>vo
   }
   async function openSignal(reference:import('./types').SignalReference) {
     const request=++signalRequest.current;
-    const record=await api.get<SignalRecord>(`/indicators/signals/${reference.event_key}?status=${reference.status}`);
+    const record=await api.get<SignalRecord>(`/indicators/signals/${encodeURIComponent(reference.event_key)}?status=${encodeURIComponent(reference.status)}`);
     if(request!==signalRequest.current)return;
     clearForexLink();
     const url=new URL(location.href);url.searchParams.set('scan.event',record.event_key);url.searchParams.set('scan.revision',record.status);
@@ -270,6 +270,7 @@ function ForexWorkspace({select,initialLink,restore}:{select:(market:Market)=>vo
       {backendError&&<div className="error-banner" role="alert"><CloudOff size={18}/><span>API offline: {backendError}. Start the API using <code>start-api.ps1</code>.</span><button type="button" className="small-tool" onClick={refresh}>Retry</button></div>}
       <DesktopAlerts/>
       <div className="page-content" id="workspace-content" tabIndex={-1} key={section}>
+      <ErrorBoundary label="workspace section" resetKey={section}>
       {section==='overview'&&<Dashboard onReplay={openChart} overview={overview} loading={overviewLoading} error={backendError} onRetry={refresh} go={go}/>}
       {section==='terminal'&&(
         <>
@@ -289,16 +290,17 @@ function ForexWorkspace({select,initialLink,restore}:{select:(market:Market)=>vo
             rightSlot={<>{terminalTab==='chart'&&<ChartButton/>}<span>{terminalTab==='markets'?'EXPLICIT CONNECTIONS':mt5Disabled?'OFFLINE · MT5 DISABLED':'RESEARCH ONLY'}</span></>}
           />
           <div id="terminal-tab-content" role="tabpanel" aria-labelledby={`terminal-tab-${terminalTab}`}>
-            {['recordings','paper','lab','markets'].includes(terminalTab)&&
-              <h1 className="obsidian-visually-hidden" aria-labelledby={`terminal-tab-${terminalTab}`}/>}
+            <ErrorBoundary label="terminal tab" resetKey={terminalTab}>
+            {({recordings:'Recordings',paper:'Paper trading',lab:'Forex Lab',markets:'Connected markets'} as Partial<Record<typeof terminalTab,string>>)[terminalTab]&&
+              <h1 className="obsidian-visually-hidden">{({recordings:'Recordings',paper:'Paper trading',lab:'Forex Lab',markets:'Connected markets'} as Partial<Record<typeof terminalTab,string>>)[terminalTab]}</h1>}
 
             <ChartTabPanel active={terminalTab==='chart'}>
               {midnight?<MidnightReplay onClose={()=>{clearForexLink(true);setMidnight(false);}}/>:<><div className="chart-resources"><button className="text-button" onClick={()=>setMidnight(true)}>Midnight FVG playbook</button> <a className="text-button" href="/?midnight-study=gbp-short" target="_blank" rel="noopener">June 12 annotated charts <ArrowUpRight size={14} aria-hidden/></a></div><Terminal expanded active={terminalTab==='chart'} onJournalReturn={openChart} onLeaveDecision={()=>setChartLocation(undefined)} onPlan={planFromChart} onSignal={openSignal} onChartLesson={snapshot_id=>journalFrom({snapshot_id})} initialLocation={chartLocation}/></>}
             </ChartTabPanel>
-            {terminalTab==='markets'&&<Suspense fallback={<p role="status">Loading market desk…</p>}><JournalNavigation.Provider value={async id=>{
+            {terminalTab==='markets'&&<ErrorBoundary label="market desk" resetKey={terminalTab}><Suspense fallback={<p role="status">Loading market desk…</p>}><JournalNavigation.Provider value={async id=>{
               const entry=await api.get<JournalEntry>('/journal/entries/'+encodeURIComponent(id));
               setJournalSignal(undefined);setJournalContext(undefined);setJournalLocation(entry);go('journal');
-            }}><MarketDesk market="forex"/></JournalNavigation.Provider></Suspense>}
+            }}><MarketDesk market="forex"/></JournalNavigation.Provider></Suspense></ErrorBoundary>}
             {terminalTab==='lab'&&<ForexLab paper={()=>setTerminalTab('paper')}/>}
             {terminalTab==='paper'&&<PaperWorkspace/>}
             {terminalTab==='recordings'&&<RecordingHub selected={recording} select={setRecording} library={()=>go('data')}/>}
@@ -323,6 +325,7 @@ function ForexWorkspace({select,initialLink,restore}:{select:(market:Market)=>vo
                 onOpenChart={loc=>openChart(loc)}
               />
             )}
+            </ErrorBoundary>
           </div>
         </>
       )}
@@ -355,6 +358,7 @@ function ForexWorkspace({select,initialLink,restore}:{select:(market:Market)=>vo
         openSignal={openSignal}/>}
       {section==='data'&&<><DataLibrary onRecording={key=>{setRecording(key);setTerminalTab('recordings');go('terminal');}} refresh={refresh} initialDataset={dataLocation} openReplay={range=>openChart({symbol:'EURUSD',timeframe:'M5',source:'DUKASCOPY_SAVED',range,pairedCoverage:true})}/><StatementReconciliation/></>}
       {section==='settings'&&<SettingsPage density={density} onDensity={setDensity}/>}
+      </ErrorBoundary>
       </div>
       <footer className="footer"><span>TRADEFORGE • RESEARCH ENVIRONMENT • SINGLE USER</span><span>Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a> · UTC storage · {zone}</span></footer>
     </main>
@@ -520,6 +524,8 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
   },[]);
   const digits=instruments.find(item=>item.name===symbol)?.digits ?? (isBinance?2:symbol==='EURUSD'||symbol==='GBPUSD'?5:3);
   const [data,setData]=useState<CandleResponse|null>(null);
+  const dataRef=useRef<CandleResponse|null>(null);
+  useLayoutEffect(()=>{dataRef.current=data;},[data]);
   const [error,setError]=useState('');const [busy,setBusy]=useState(true);
   const [refreshCount,setRefreshCount]=useState(0);
   const [link]=useState(()=>new ChartLink());
@@ -706,7 +712,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
       setMt5Transport('idle');
       return;
     }
-    let active=true;
+    let subscribed=true;
     const stop=subscribeMt5Live({
       symbol,
       timeframe,
@@ -714,9 +720,9 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
       includeLatest:true,
       quoteSymbols:expanded?watchSymbols:[],
       onCandles:update=>{
-        if(!active||replayActiveRef.current)return;
+        if(!subscribed||replayActiveRef.current)return;
         if(!validLiveResponse(update,symbol,timeframe)){
-          disconnected('No usable MT5 candles received.',data);return;
+          disconnected('No usable MT5 candles received.',dataRef.current);return;
         }
         setPollError('');
         setData(current=>{
@@ -725,18 +731,18 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
         });
       },
       onQuotes:next=>{
-        if(!active||replayActiveRef.current)return;
+        if(!subscribed||replayActiveRef.current)return;
         setQuotes(next);
       },
       onError:message=>{
-        if(!active||replayActiveRef.current)return;
-        disconnected(message,data);
+        if(!subscribed||replayActiveRef.current)return;
+        disconnected(message,dataRef.current);
       },
       onTransportChange:mode=>{
-        if(active)setMt5Transport(mode);
+        if(subscribed)setMt5Transport(mode);
       },
     });
-    return()=>{active=false;stop();};
+    return()=>{subscribed=false;stop();};
   },[source,symbol,timeframe,busy,error,replayIndex,expanded,issued,disconnected,exactEvidence,loadedPrimaryGeneration,primaryLoadGeneration]);
   useEffect(()=>{
     if(!expanded){setQuotes({});return;}
@@ -941,32 +947,77 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
     initialLocation.decision.comparison_placement:undefined;
   const displayedPlacement=frozenPlacement??placement;
   const decisionTime=inspectedTime===undefined?inspectionCandles.at(-1)?.time:selectedVisibleTime;
-  const bookmarkIdentity=evidenceBookmarks.map(item=>item.id).join('|');
+  const replayCacheRef=useRef<Map<string,ReplaySession>>(new Map());
+  const bookmarkIdentity=evidenceBookmarks.map(item=>`${item.id}:${item.utc_time==null?'n':'y'}`).join('|');
   useEffect(()=>{
-    let current=true;
-    const pending=new Map<string,Promise<ReplaySession>>();
-    const resolve=(id:string)=>{
-      if(replaySession?.id===id)return Promise.resolve(replaySession);
-      if(!pending.has(id))pending.set(id,api.replay(id));
-      return pending.get(id)!;
+    const unresolved=evidenceBookmarks.filter(item=>(item.source==='MT5'||item.source==='MT5_SAVED')&&item.utc_time==null);
+    if(!unresolved.length)return;
+    const controller=new AbortController();
+    const cache=replayCacheRef.current;
+    const fetched=new Map<string,ReplaySession>();
+    const cacheSession=(id:string,session:ReplaySession)=>{
+      if(cache.has(id))cache.delete(id);
+      cache.set(id,session);
+      while(cache.size>30){
+        const oldest=cache.keys().next().value;
+        if(oldest===undefined)break;
+        cache.delete(oldest);
+      }
     };
-    void Promise.all(evidenceBookmarks.map(async item=>{
-      if(item.source!=='MT5'&&item.source!=='MT5_SAVED')return item;
-      try{
-        const session=await resolve(item.session_id);
+    const readCached=(id:string)=>{
+      const hit=cache.get(id);
+      if(!hit)return undefined;
+      cache.delete(id);
+      cache.set(id,hit);
+      return hit;
+    };
+    if(replaySession){
+      cacheSession(replaySession.id,replaySession);
+      fetched.set(replaySession.id,replaySession);
+    }
+    const uniqueIds=[...new Set(unresolved.map(item=>item.session_id))];
+    const missingIds:string[]=[];
+    for(const id of uniqueIds){
+      const hit=fetched.get(id)??readCached(id);
+      if(hit)fetched.set(id,hit);
+      else missingIds.push(id);
+    }
+    let nextIndex=0;
+    const runWorker=async()=>{
+      while(!controller.signal.aborted&&nextIndex<missingIds.length){
+        const id=missingIds[nextIndex++];
+        try{
+          const session=await api.replay(id,{signal:controller.signal});
+          if(!controller.signal.aborted){
+            fetched.set(id,session);
+            cacheSession(id,session);
+          }
+        }catch{
+          if(controller.signal.aborted)return;
+          // Missing sessions stay unresolved. Retry on a later bookmark/replay change:
+          // transient network or server failures must not become permanent cache entries.
+        }
+      }
+    };
+    const workers=Array.from({length:Math.min(4,missingIds.length)},()=>runWorker());
+    void Promise.all(workers).then(()=>{
+      if(controller.signal.aborted)return;
+      const items=evidenceBookmarks.map(item=>{
+        if((item.source!=='MT5'&&item.source!=='MT5_SAVED')||item.utc_time!=null)return item;
+        const session=fetched.get(item.session_id);
+        if(!session)return item;
         const pane=item.view==='primary'?session.market:session.views[item.view];
         const context=item.view==='primary'?{symbol:session.request?.symbol??session.market.symbol,
           timeframe:session.request?.timeframe??session.market.timeframe}:session.views[item.view];
         const bar=pane&&context&&'candles' in pane&&context.symbol===item.instrument&&context.timeframe===item.candle_timeframe
           ?pane.candles.find(b=>b.time===item.time):undefined;
         return {...item,utc_time:bar?.session_utc_open??null};
-      }catch{return {...item,utc_time:null};}
-    })).then(items=>{
-      if(!current)return;
+      });
+      if(!items.some((item,i)=>item.utc_time!==evidenceBookmarks[i]?.utc_time))return;
       setEvidenceBookmarks(items);
       try{localStorage.setItem(evidenceBookmarksKey,JSON.stringify(items));}catch{}
     });
-    return ()=>{current=false;};
+    return ()=>{controller.abort();};
   },[bookmarkIdentity,replaySession]);
   const decisionReplay=replayArchive&&replaySession&&replayIndex!==null&&inspectedPane&&decisionTime!==undefined?
     {session_id:replaySession.id,position:replayIndex,view:inspectedPane.view,time:decisionTime,...(compare?{comparison_placement:displayedPlacement}:{})}:undefined;
@@ -1021,32 +1072,36 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
       replayOptions();
     } finally {checkpointPending.current=false;}
   }
-  async function bookmarkEvidence(){
-    if(!replayActive||!replaySession||replayIndex===null)return;
-    const targetView=inspectedPane?.view??'primary';
-    const targetInstrument=inspectedPane?.data.symbol??symbol;
-    const targetFrame=inspectedPane?.data.timeframe??timeframe;
-    const targetTime=replayArchive?decisionTime:visibleCandles.at(-1)?.time;
-    const targetCutoff=cutoff??(targetTime!==undefined?targetTime+frameMinutes[targetFrame]*60:undefined);
-    if(targetTime===undefined||targetCutoff===undefined){
-      setBookmarkStatus('Choose a candle visible at this replay cutoff.');return;
-    }
-    const nextSelection=replayArchive?{view:targetView,time:targetTime}:undefined;
-    const entry:EvidenceBookmark={
-      id:`${replaySession.id}:${replayIndex}:${targetView}:${targetTime}`,
-      session_id:replaySession.id,source,symbol,timeframe,position:replayIndex,
-      view:targetView,instrument:targetInstrument,candle_timeframe:targetFrame,
-      time:targetTime,cutoff:targetCutoff,...(brokerReplay?{utc_time:(replayArchive?inspectionCandles:visibleCandles).find(bar=>bar.time===targetTime)?.session_utc_open??null}:{}),created_at:new Date().toISOString(),
+  const bookmarkEvidenceRef=useRef<()=>Promise<void>>(async()=>{});
+  useLayoutEffect(()=>{
+    bookmarkEvidenceRef.current=async()=>{
+      if(!replayActive||!replaySession||replayIndex===null)return;
+      const targetView=inspectedPane?.view??'primary';
+      const targetInstrument=inspectedPane?.data.symbol??symbol;
+      const targetFrame=inspectedPane?.data.timeframe??timeframe;
+      const targetTime=replayArchive?decisionTime:visibleCandles.at(-1)?.time;
+      const targetCutoff=cutoff??(targetTime!==undefined?targetTime+frameMinutes[targetFrame]*60:undefined);
+      if(targetTime===undefined||targetCutoff===undefined){
+        setBookmarkStatus('Choose a candle visible at this replay cutoff.');return;
+      }
+      const nextSelection=replayArchive?{view:targetView,time:targetTime}:undefined;
+      const entry:EvidenceBookmark={
+        id:`${replaySession.id}:${replayIndex}:${targetView}:${targetTime}`,
+        session_id:replaySession.id,source,symbol,timeframe,position:replayIndex,
+        view:targetView,instrument:targetInstrument,candle_timeframe:targetFrame,
+        time:targetTime,cutoff:targetCutoff,...(brokerReplay?{utc_time:(replayArchive?inspectionCandles:visibleCandles).find(bar=>bar.time===targetTime)?.session_utc_open??null}:{}),created_at:new Date().toISOString(),
+      };
+      try {await storeCheckpoint(replaySession,replayIndex,[replayIndex],nextSelection);}
+      catch(reason){setBookmarkStatus(reason instanceof Error?reason.message:'Bookmark could not be saved');return;}
+      setEvidenceBookmarks(prev=>{
+        const updated=[entry,...prev.filter(item=>item.id!==entry.id)].slice(0,25);
+        try{localStorage.setItem(evidenceBookmarksKey,JSON.stringify(updated));}catch{}
+        return updated;
+      });
+      setBookmarkStatus(`Bookmarked ${targetInstrument} ${targetFrame} (${replayPaneName(targetView)}) · candle ${brokerReplay?replayTime((replayArchive?inspectionCandles:visibleCandles).find(bar=>bar.time===targetTime),targetTime,true):terminalClock(targetTime*1000)} · cutoff ${cutoffLabel}`);
     };
-    try {await storeCheckpoint(replaySession,replayIndex,[replayIndex],nextSelection);}
-    catch(reason){setBookmarkStatus(reason instanceof Error?reason.message:'Bookmark could not be saved');return;}
-    setEvidenceBookmarks(prev=>{
-      const updated=[entry,...prev.filter(item=>item.id!==entry.id)].slice(0,25);
-      try{localStorage.setItem(evidenceBookmarksKey,JSON.stringify(updated));}catch{}
-      return updated;
-    });
-    setBookmarkStatus(`Bookmarked ${targetInstrument} ${targetFrame} (${replayPaneName(targetView)}) · candle ${brokerReplay?replayTime((replayArchive?inspectionCandles:visibleCandles).find(bar=>bar.time===targetTime),targetTime,true):terminalClock(targetTime*1000)} · cutoff ${cutoffLabel}`);
-  }
+  });
+  const bookmarkEvidence=useCallback(()=>{void bookmarkEvidenceRef.current();},[]);
   useEffect(()=>{
     if(!expanded||!active)return;
     const onKey=(e:KeyboardEvent)=>{
@@ -1189,20 +1244,20 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
   </div>;
   const extraCharts=archiveViewIds.slice(1,chartViewCount).map(view=>{
     const inspecting=inspectedPane?.view===view;
-    return <ChartView key={view} active={active} number={Number(view)}
+    return <ErrorBoundary key={view} label={`chart pane ${view}`} resetKey={`${source}-${view}-${chartViewCount}`}><ChartView active={active} number={Number(view)}
       mainSymbol={symbol} source={source} options={options} refresh={refreshCount} cutoff={replayLinked?cutoff:undefined} precision={precisionFor} range={range}
       frozen={replayActive&&replayLinked?(replaySession?.views[view]??
         {symbol,timeframe,error:'This pane was not captured in the replay snapshot'}):undefined}
       link={link} linkedFrame={linkTimeframe==='on'?timeframe:undefined} linkedSymbol={linkInstrument==='on'?symbol:undefined}
       armedDrawing={replayArchive?paneTool(view):undefined} drawingBook={replayArchive?drawingBooks[view]:undefined} inspecting={inspecting} selectedCandle={inspecting?selectedVisibleTime:undefined}
-      onCandleSelect={replayArchive?time=>inspectPlot(view,time):undefined} onConfigurationChange={invalidateReplayLoad}/>;
+      onCandleSelect={replayArchive?time=>inspectPlot(view,time):undefined} onConfigurationChange={invalidateReplayLoad}/></ErrorBoundary>;
   });
   if(!expanded)return <Card className="market-card">
     <div className="market-header"><div className="market-title"><div className="pair-icon"><Activity size={19}/></div><div><div className="market-pair-row"><h3>{pairText}</h3><Badge tone={source==='DEMO'?'amber':'blue'}>{source==='DEMO'?'SIMULATED':source}</Badge></div><p>Market context · research environment</p></div></div><div className="price-head">{last?<><strong>{last.close.toFixed(digits)}</strong><PriceChange value={change}/></>:<strong>—</strong>}</div></div>
     <div className="chart-toolbar"><div className="timeframe-buttons">{(['M1','M3','M5','M15','M30','H1','H4','D1'] as Timeframe[]).map(t=><button key={t} aria-pressed={timeframe===t} className={timeframe===t?'on':''} onClick={()=>setTimeframe(t)}>{t}</button>)}</div><div className="chart-actions">{!isBinance&&source!=='MT5'&&<Select label="Chart instrument" value={forexSymbol} options={watchSymbols} onChange={s=>setSymbol(s as SymbolName)}/>}{sourcePicker(symbol)}</div>{brokerPicker}</div>
     {panePicker}
     <PaneGrid className="overview-chart-grid" scope="forex-overview" count={chartViewCount}>
-      <div className="chart-frame"><div className="pane-label view-controls">{primaryControls||<span>{symbol} · {timeframe}</span>}<MaximizePane/></div>{busy?<div className="chart-loading"><Spinner/> Loading candles</div>:error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:candles.length?<CandleChart unconfirmed={Boolean(latestNotice)} candles={candles} height={300} symbol={symbol} precision={digits} link={link} linkId="primary"/>:<Empty title="No candles" body="Connect MT5 or import a validated dataset."/>}</div>
+      <div className="chart-frame"><div className="pane-label view-controls">{primaryControls||<span>{symbol} · {timeframe}</span>}<MaximizePane/></div>{busy?<div className="chart-loading"><Spinner/> Loading candles</div>:error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:candles.length?<ErrorBoundary label="chart pane" resetKey={`${symbol}-${timeframe}-${source}`}><CandleChart unconfirmed={Boolean(latestNotice)} candles={candles} height={300} symbol={symbol} precision={digits} link={link} linkId="primary"/></ErrorBoundary>:<Empty title="No candles" body="Connect MT5 or import a validated dataset."/>}</div>
       {extraCharts}
     </PaneGrid>
     <div className="chart-footer"><span>{label} {latestNotice} {pollError}</span><span>{candles.length} candles · {zone}</span></div>
@@ -1343,7 +1398,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
           <div className="primary-chart" role="region" aria-label="Primary chart" data-inspecting={inspectedPane?.view==='primary'||undefined}><div className="pane-label view-controls">
             {primaryControls||<><span className="dot green"/>{symbol} · {timeframe}</>}
             <MaximizePane/>
-            <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span><span className="muted">{source}{visibleCandles.length?' · '+new Date(visibleCandles.at(-1)!.time*1000).toISOString().slice(0,16).replace('T',' '):''}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<CandleChart key={`${symbol}-${timeframe}-${source}`} active={active} brokerClock={brokerReplay} unconfirmed={Boolean(latestNotice)} candles={primaryPlotCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
+            <span className="muted">{replayActive?'REPLAY':exactEvidence?'FROZEN STRATEGY EVIDENCE':'PRICE'}</span><span className="muted">{source}{visibleCandles.length?' · '+new Date(visibleCandles.at(-1)!.time*1000).toISOString().slice(0,16).replace('T',' '):''}</span></div>{!replayActive&&busy?<div className="chart-loading"><Spinner/> Loading candles</div>:!replayActive&&error?<div className="chart-loading error-text"><CloudOff/> {error}</div>:visibleCandles.length?<ErrorBoundary label="chart pane" resetKey={`${symbol}-${timeframe}-${source}`}><CandleChart key={`${symbol}-${timeframe}-${source}`} active={active} brokerClock={brokerReplay} unconfirmed={Boolean(latestNotice)} candles={primaryPlotCandles} focus={exactEvidence&&!replayArchive&&initialLocation?.timestamp!==undefined?
             {epoch:initialLocation.timestamp,sequence:initialLocation.sequence}:undefined} link={link} linkId="primary" height={chartViewCount>1?360:510} onSetTimeframe={replayActive?undefined:setTimeframe}
             replayCandleTime={inspectedPane?.view==='primary'||inspectedPane?.view==='comparison'?selectedVisibleTime:undefined}
             onReplayCandleSelect={replayArchive?time=>inspectPlot('primary',time):undefined} timeframe={timeframe} comparison={compare&&comparisonPlotCandles?.length?{symbol:compare,candles:comparisonPlotCandles,precision:precisionFor(compare),placement:displayedPlacement,fixedPlacement:Boolean(frozenPlacement),onPlacementChange:setPlacement,smt:smt.events,smtMode:rules.relationship?'Manual':'Auto',smtWindowOnly:savedSource&&replayActive}:undefined} symbol={symbol} precision={digits} indicators={indicator.chartData} levels={levels} drawings={primaryDrawings}
@@ -1356,7 +1411,7 @@ function TerminalChart({expanded=false,active=true,onPlan,onSignal,initialLocati
               const prices=[...interaction.prices,price.toFixed(digits)];
               if(prices.length===3){setPlanPrices(prices);setInteraction({mode:'navigate'});}
               else setInteraction({mode:'plan',prices});
-            }:interaction.mode==='level'?addLevel:undefined} showSnapshot showDataLegend startLegendCollapsed={chartViewCount>1}/>:<Empty title="Market data unavailable" body="Connect MetaTrader 5 or import saved MT5 / Dukascopy candles."/>}</div>
+            }:interaction.mode==='level'?addLevel:undefined} showSnapshot showDataLegend startLegendCollapsed={chartViewCount>1}/></ErrorBoundary>:<Empty title="Market data unavailable" body="Connect MetaTrader 5 or import saved MT5 / Dukascopy candles."/>}</div>
           {extraCharts}
         </PaneGrid></div></>}
         </div>
@@ -1707,7 +1762,7 @@ function Planner({embedded,refresh,incoming,onConsume,onReview,initialLocation,o
     <section hidden={guided&&step!==0}>
     <div className="form-subtitle">Market parameters</div><div className="form-grid three"><label className="field"><span>Instrument</span><Select value={plan.symbol} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('symbol',v as SymbolName)} options={plan.strategy_reference?[plan.symbol]:['EURUSD','GBPUSD','USDJPY','XAUUSD']}/></label><label className="field"><span>Direction</span><Select value={plan.direction} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('direction',v as 'BUY'|'SELL')} options={['BUY','SELL']}/></label><label className="field"><span>Timeframe</span><Select value={plan.timeframe} disabled={Boolean(plan.strategy_reference)} onChange={v=>modify('timeframe',v as Timeframe)} options={['M1','M3','M5','M15','M30','H1','H4','D1']}/></label></div>
     <div className="form-grid"><TextField label="Strategy / model" value={plan.strategy} onChange={v=>modify('strategy',v)}/><label className="field"><span>Session</span><Select value={plan.session} onChange={v=>modify('session',v as Plan['session'])} options={['ASIA','LONDON','NEW_YORK','OTHER']}/></label></div>
-    {plan.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${plan.snapshot_id}/image`} target="_blank" rel="noreferrer">Open linked chart capture</a>
+    {plan.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${encodeURIComponent(plan.snapshot_id)}/image`} target="_blank" rel="noreferrer">Open linked chart capture</a>
       <button className="text-button" onClick={()=>modify('snapshot_id',undefined)}>Remove chart capture</button></p>}
     {plan.snapshot_id&&!revision&&<details><summary>Pass on this setup</summary>
       <TextArea label="Reason to pass" value={reason} onChange={setReason}/>
@@ -1753,8 +1808,13 @@ function AIPage({refresh,initialTrade}:{refresh:()=>void;initialTrade:string}){
    setBusy(true);setError('');setResult('');
    try{
      const item=await api.createExport(selectedTrade.id,selectedTrade.version);
-     setResult(`Package ${item.package_id} created. Ready for download.`);
-     window.open(item.download_url,'_blank');await load();refresh();
+     if(isSafeResearchApiUrl(item.download_url)){
+       setResult(`Package ${item.package_id} created. Ready for download.`);
+       window.open(item.download_url,'_blank','noopener,noreferrer');
+     }else{
+       setError(`Package ${item.package_id} was created, but its download URL was blocked for safety.`);
+     }
+     await load();refresh();
    }catch(e){
      setError((e as Error).message);
      try{await load()}catch{setTrades([]);setChosen('')}
@@ -1767,8 +1827,8 @@ function AIPage({refresh,initialTrade}:{refresh:()=>void;initialTrade:string}){
   {error&&<Notice tone="red">{error}</Notice>}{result&&<Success>{result}</Success>}
   <div className="two-column"><Card><SectionTitle eyebrow="STEP 01" title="Generate review package"/><p className="muted">Open plans without paper fills are eligible. Each export freezes the selected version.</p><label className="field"><span>Trade decision</span><div className="select-wrap"><SelectControl value={chosen} onChange={e=>setChosen(e.target.value)}><option value="">{trades.length?'Select trade plan':'No eligible trade plans'}</option>{trades.map(t=><option key={t.id} value={t.id}>{t.id} · {t.symbol} {t.direction} · v{t.version}</option>)}</SelectControl></div></label><div className="export-checks"><div><CheckCircle2 size={17}/> Immutable plan snapshot</div><div><CheckCircle2 size={17}/> Local risk calculation</div><div><CheckCircle2 size={17}/> Cutoff-filtered event timeline</div><div><CheckCircle2 size={17}/> Versioned response template</div></div><button className="btn btn-primary full" disabled={!selectedTrade||busy} onClick={()=>void exportPackage()}><Download size={17}/> Generate & Download ZIP</button><Notice tone="blue">Current exports include local plans and risk evidence. Historical analogs are not invented or automatically attached.</Notice></Card>
   <Card><SectionTitle eyebrow="STEP 02 + 03" title="Import frontier AI review"/><p className="muted">Upload the package manually to a chat AI. Paste its structured JSON response here.</p><label className="field"><span>AI response (JSON)</span><Textarea className="json-area" value={input} onChange={e=>setInput(e.target.value)} placeholder={'{\n  "package_id": "PKG-...",\n  "assessment": "INSUFFICIENT_DATA",\n  "findings": []\n}'} rows={10}/></label><div className="split-buttons"><button className="btn btn-outline" disabled={!packages.length} onClick={()=>example()}>Load example template</button><button className="btn btn-primary" disabled={!input.trim()||busy} onClick={()=>void importResponse()}><Upload size={16}/> Validate & Import</button></div><small className="muted">The importer checks IDs, schema and evidence references, but cannot independently verify free-text claims.</small></Card></div>
-  <Card><SectionTitle eyebrow="HISTORY" title="Review packages"/><div className="table-scroll"><table><thead><tr><th>PACKAGE</th><th>TRADE DECISION</th><th>PLAN</th><th>CREATED</th><th>ACTION</th></tr></thead><tbody>{packages.map(p=><tr key={p.id}><td className="mono">{p.id}</td><td className="mono">{p.trade_id}</td><td>v{p.plan_version}</td><td>{formatDate(p.created_at)}</td><td><a className="text-button" href={`/research/api/ai/packages/${p.id}/download`} target="_blank" rel="noreferrer"><Download size={14}/> Download</a></td></tr>)}</tbody></table>{!packages.length&&<Empty icon={<FolderOpen/>} title="No exported packages" body="Export your first trade plan to begin a versioned AI review thread."/>}</div></Card>
-  {reviews.length>0&&<Card><SectionTitle eyebrow="REVIEW RESULTS" title="Imported assessments"/><div className="review-list">{reviews.map(r=><div className="review-item" key={r.id}><div><strong>{r.assessment}</strong><small>{r.id} · {formatDate(r.created_at)}</small></div><Badge tone="amber">CONTENT UNVERIFIED</Badge>{r.original_integrity==='DUPLICATE_JSON_KEY'&&<><strong>Ambiguous original · duplicate JSON key {r.duplicate_key}</strong><button className="small-tool" onClick={async()=>{if(r.recorded_package){try{const p=await api.get<{template:object}>('/ai/packages/'+r.package_id+'/recorded');setInput(JSON.stringify({...p.template,corrects_review_id:r.id},null,2))}catch(e){setError(String(e))}}else{const p=packages.find(p=>p.id===r.package_id);if(p)example(p,r.id)}}}>Prepare linked correction</button></>}{r.corrects_review_id&&<small>Corrects original {r.corrects_review_id}</small>}{!!r.recorded_package&&<a className="text-button" href={`/research/api/ai/packages/${r.package_id}/recorded`} target="_blank" rel="noreferrer">Frozen replay evidence</a>}{r.has_original&&<a className="text-button" href={`/research/api/ai/reviews/${encodeURIComponent(r.id)}/original`}><Download size={14}/> Original JSON</a>}</div>)}</div></Card>}
+  <Card><SectionTitle eyebrow="HISTORY" title="Review packages"/><div className="table-scroll"><table><thead><tr><th>PACKAGE</th><th>TRADE DECISION</th><th>PLAN</th><th>CREATED</th><th>ACTION</th></tr></thead><tbody>{packages.map(p=><tr key={p.id}><td className="mono">{p.id}</td><td className="mono">{p.trade_id}</td><td>v{p.plan_version}</td><td>{formatDate(p.created_at)}</td><td><a className="text-button" href={`/research/api/ai/packages/${encodeURIComponent(p.id)}/download`} target="_blank" rel="noreferrer"><Download size={14}/> Download</a></td></tr>)}</tbody></table>{!packages.length&&<Empty icon={<FolderOpen/>} title="No exported packages" body="Export your first trade plan to begin a versioned AI review thread."/>}</div></Card>
+  {reviews.length>0&&<Card><SectionTitle eyebrow="REVIEW RESULTS" title="Imported assessments"/><div className="review-list">{reviews.map(r=><div className="review-item" key={r.id}><div><strong>{r.assessment}</strong><small>{r.id} · {formatDate(r.created_at)}</small></div><Badge tone="amber">CONTENT UNVERIFIED</Badge>{r.original_integrity==='DUPLICATE_JSON_KEY'&&<><strong>Ambiguous original · duplicate JSON key {r.duplicate_key}</strong><button className="small-tool" onClick={async()=>{if(r.recorded_package){try{const p=await api.get<{template:object}>('/ai/packages/'+encodeURIComponent(r.package_id)+'/recorded');setInput(JSON.stringify({...p.template,corrects_review_id:r.id},null,2))}catch(e){setError(String(e))}}else{const p=packages.find(p=>p.id===r.package_id);if(p)example(p,r.id)}}}>Prepare linked correction</button></>}{r.corrects_review_id&&<small>Corrects original {r.corrects_review_id}</small>}{!!r.recorded_package&&<a className="text-button" href={`/research/api/ai/packages/${encodeURIComponent(r.package_id)}/recorded`} target="_blank" rel="noreferrer">Frozen replay evidence</a>}{r.has_original&&<a className="text-button" href={`/research/api/ai/reviews/${encodeURIComponent(r.id)}/original`}><Download size={14}/> Original JSON</a>}</div>)}</div></Card>}
  </>
 }
 
@@ -1902,7 +1962,7 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
  {revisionEntry&&<button className="text-button" onClick={()=>{setRevisionEntry(undefined);setTitle('');setContent('');setTags('');}}>Cancel revision</button>}
  {initialContext?.plan_reference&&<p>Linked plan {initialContext.plan_reference.trade_id} · v{initialContext.plan_reference.version}</p>}
  {initialContext?.snapshot_id&&<SnapshotDetails id={initialContext.snapshot_id}/>}
- {initialContext?.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${initialContext.snapshot_id}/image`} target="_blank" rel="noreferrer">Open attached chart capture</a></p>}
+ {initialContext?.snapshot_id&&<p><a href={`/research/api/chart-snapshots/${encodeURIComponent(initialContext.snapshot_id)}/image`} target="_blank" rel="noreferrer">Open attached chart capture</a></p>}
  {incoming&&<p>{signalSummary(incoming)} <button className="text-button" onClick={clearLink}>Remove signal link</button></p>}<label className="field"><span>Entry category</span><Select value={kind} onChange={setKind} options={['T','Q','CHART','RM','M','R']}/></label><TextField label="Title" value={title} onChange={setTitle} placeholder="What did you learn?"/><TextField label="Tags (comma separated)" value={tags} onChange={setTags}/><DecisionTags value={tags.split(',').map(t=>t.trim()).filter(Boolean)} onChange={t=>setTags(t.join(', '))}/><TextArea label="Observation / explanation" value={content} onChange={setContent} placeholder="Record the evidence, uncertainty, and what changed in your thinking." rows={7}/><button className="btn btn-primary full" disabled={busy||title.trim().length<2||content.trim().length<5} onClick={()=>void add()}><Plus size={17}/> Append to journal</button>{message&&<Success>{message}</Success>}{error&&<Notice tone="red">{error}</Notice>}</Card>
  <Card>{focusEntry&&<div className="data-trust">
    <h3>{focusEntry.id} · {focusEntry.title}</h3><p><MidnightJournalLink value={focusEntry.content}/></p>
@@ -1934,7 +1994,7 @@ function Journal({refresh,incoming,clearLink,openSignal,initialEntry,initialCont
    Open linked plan v{e.plan_reference.version}</button>}
  {e.plan_reference&&<JournalPaper trade={e.plan_reference.trade_id} version={e.plan_reference.version}/>}
  {e.snapshot_id&&<SnapshotDetails id={e.snapshot_id} selection={selection}/>}
- {e.snapshot_id&&<a className="text-button" href={`/research/api/chart-snapshots/${e.snapshot_id}/image`} target="_blank" rel="noreferrer">Open chart capture</a>}
+ {e.snapshot_id&&<a className="text-button" href={`/research/api/chart-snapshots/${encodeURIComponent(e.snapshot_id)}/image`} target="_blank" rel="noreferrer">Open chart capture</a>}
  {!e.is_superseded&&<button className="text-button" onClick={()=>{
    setRevisionEntry(e);setKind(e.kind);setTitle(e.title);setContent(e.content);setTags(e.tags?.join(', ')??'');
  }}>Revise entry</button>}{e.signal_reference&&<button className="text-button" onClick={()=>void openSignal(e.signal_reference!).catch(reason=>setError(reason.message))}>Open linked signal revision</button>}<small>{formatDate(e.created_at)}</small></div></div>)}{page&&page.total>0&&!page.items.length&&<p role="status">No entries match these filters.</p>}{page?.total===0&&<Empty icon={<BookOpen/>} title="Build your knowledge base" body="Start a topic (T) or a question (Q); every entry receives a stable ID."/>}</div></Card></div>
@@ -1975,7 +2035,7 @@ function DataLibrary({refresh,initialDataset,openReplay,onRecording}:{onRecordin
  const [datasetsLoading,setDatasetsLoading]=useState(true);
  const load=useCallback(()=>api.datasets().then(setDatasets).catch(e=>setError(e.message)).finally(()=>setDatasetsLoading(false)),[]);useEffect(()=>{void load()},[load]);
  async function importMT5(){setBusy(true);setError('');try{const d=await api.importMt5(symbol,timeframe,500) as {rows:number};setMsg(`Imported ${d.rows} verified MT5 bars`);await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- async function importBi5(){if(!file)return;setBusy(true);setError('');try{const d=await api.importBi5(symbol,day,file,hour);setMsg(`Imported ${d.tick_dataset.rows} source ticks, ${d.candle_rows} M5 bars`);await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ async function importBi5(){if(!file)return;setBusy(true);setMsg('');setError('');try{const d=await api.importBi5(symbol,day,file,hour);setMsg(`Imported ${d.tick_dataset.rows} source ticks, ${d.candle_rows} M5 bars`);await load();refresh()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  return <><PageHeading title="Market data library" action={<><div className="page-links"><a href="#data-archive">Archives</a><a href="#data-recorder">Recording</a><a href="#data-imports">Imports</a><a href="#data-catalog">Datasets</a></div><a className="btn btn-secondary" href="/catalog.html">Open fixed-point catalog</a></>}/>
  <div className="workspace-stack data-library">
     <YahooDaily venue="FX"/>
@@ -2020,7 +2080,7 @@ function SettingsPage({density,onDensity}:{density:"compact"|"comfortable";onDen
     <ResearchStatus venue="FX"/>
     {!mt5Disabled&&<ProviderSettings venue="FX"/>}
     <div className="settings-layout">
-      <Card><SectionTitle title="Local environment"/><div className="settings-list"><div><span>Persistence</span><strong>SQLite (WAL)</strong></div><div><span>Market archive</span><strong>Parquet · Zstandard</strong></div><div><span>Network binding</span><strong>127.0.0.1</strong></div><div><span>AI workflow</span><strong>Manual ZIP / JSON</strong></div><div><span>Order execution</span><Badge tone="green">DISABLED</Badge></div></div></Card><Card><SectionTitle title="Important operational notes"/><div className="settings-notes"><div><ShieldCheck size={18}/><span>Live trading functions are intentionally unavailable.</span></div><div><Archive size={18}/><span>Copy data directory and verify database recovery on a separate storage device.</span></div><div><CloudOff size={18}/><span>Historical research and journal work offline once datasets are imported.</span></div><div><BookOpen size={18}/><span>AI findings are untrusted until checked against source evidence.</span></div></div><a href="http://127.0.0.1:8000/research/docs" className="btn btn-outline full" target="_blank" rel="noreferrer">Open API documentation <ExternalLink size={15}/></a></Card></div></>}
+      <Card><SectionTitle title="Local environment"/><div className="settings-list"><div><span>Persistence</span><strong>SQLite (WAL)</strong></div><div><span>Market archive</span><strong>Parquet · Zstandard</strong></div><div><span>Network binding</span><strong>127.0.0.1</strong></div><div><span>AI workflow</span><strong>Manual ZIP / JSON</strong></div><div><span>Order execution</span><Badge tone="green">DISABLED</Badge></div></div></Card><Card><SectionTitle title="Important operational notes"/><div className="settings-notes"><div><ShieldCheck size={18}/><span>Live trading functions are intentionally unavailable.</span></div><div><Archive size={18}/><span>Copy data directory and verify database recovery on a separate storage device.</span></div><div><CloudOff size={18}/><span>Historical research and journal work offline once datasets are imported.</span></div><div><BookOpen size={18}/><span>AI findings are untrusted until checked against source evidence.</span></div></div><a href="/research/docs" className="btn btn-outline full" target="_blank" rel="noreferrer">Open API documentation <ExternalLink size={15}/></a></Card></div></>}
 
 function IsolatedMarketPreview() {
   const [market,select]=useWorkspacePreference<Market>('preview-market','india',['forex','india']);

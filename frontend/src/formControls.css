@@ -207,7 +207,8 @@ input:is([type="checkbox"], [type="radio"]):checked::before { transform: scale(1
   :root input:is([type="checkbox"], [type="radio"])::before { display: none }
   :root input[type="file"]::file-selector-button { background-image: none; padding-inline: 10px; }
   :root input:is([type="checkbox"], [type="radio"], [type="file"]):focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
-  :root .tf-control:focus-visible { outline: 2px solid Highlight; outline-offset: 2px }
+  :root :is(input, select, textarea, button).tf-control:is(:focus-visible, [aria-expanded="true"]),
+  :root .tf-multi-trigger:focus-within { outline: 2px solid Highlight; outline-offset: 2px }
 }
 
 :root .layout-size > select { width: 100% }

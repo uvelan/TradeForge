@@ -1,19 +1,21 @@
 """Offline Phase A inventory. Run python -m tradeforge.shadow_manifest --help."""
 import argparse
-from contextlib import closing
+from contextlib import ExitStack, closing
 from datetime import datetime
 import hashlib
 import json
 import math
+import os
 from pathlib import Path, PureWindowsPath
 import re
 import sqlite3
-from tempfile import TemporaryFile
+import stat
+from tempfile import TemporaryDirectory, TemporaryFile
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from research_backend.app.archive_provenance import SYNTHETIC_PARTITIONS
+from .provenance import SYNTHETIC_PARTITIONS
 from .catalog import CatalogIntegrityError, verify_artifact
 from .market import Timeframe
 
@@ -65,13 +67,14 @@ def utc_seconds(value):
 
 def import_claim(reader, row):
     """Optional companion attestation, joined on partition ID, never on time alone."""
-    matches = reader.execute("""SELECT i.source_sha256, i.source_start, i.source_end, i.acquired_at,
+    with closing(reader.execute("""SELECT i.source_sha256, i.source_start, i.source_end, i.acquired_at,
         i.feed_id, i.symbol, json_extract(i.manifest,'$.tick_dataset.id'),
         json_extract(i.manifest,'$.aggregation_policy'), json_extract(part.value,'$.sha256')
         FROM historical_imports i, json_each(i.manifest,'$.candle_datasets') part
         WHERE json_type(i.manifest,'$.candle_datasets')='array'
         AND CASE WHEN part.type='object' THEN json_extract(part.value,'$.id') END=?
-        ORDER BY i.source_sha256 LIMIT 2""", (row["id"],)).fetchall()
+        ORDER BY i.source_sha256 LIMIT 2""", (row["id"],))) as cur:
+        matches = cur.fetchall()
     if not matches:
         return None
     require(len(matches) == 1, "AMBIGUOUS_IMPORT_LINEAGE")
@@ -200,6 +203,39 @@ def claim_generation(out, generation):
         raise ValueError("Registration superseded by another run")
 
 
+def _check_quiescent_sidecars(database):
+    for suffix in ("-wal", "-journal"):
+        try:
+            sidecar = Path(str(database) + suffix).stat()
+        except FileNotFoundError:
+            continue
+        except OSError as error:
+            raise ValueError(
+                f"Use a quiescent SQLite backup without WAL or rollback journals ({suffix[1:]})"
+            ) from error
+        if suffix == "-journal" or sidecar.st_size > 0:
+            raise ValueError("Use a quiescent SQLite backup without WAL or rollback journals")
+
+
+def _snapshot_database(database, target):
+    """Copy a quiescent SQLite database to a private file while computing its SHA-256."""
+    _check_quiescent_sidecars(database)
+
+    def nonblocking(name, flags):
+        return os.open(name, flags | getattr(os, "O_NONBLOCK", 0))
+
+    digest = hashlib.sha256()
+    with open(database, "rb", opener=nonblocking) as src, target.open("wb") as dst:
+        if not stat.S_ISREG(os.fstat(src.fileno()).st_mode):
+            raise ValueError("Source database is not a regular file")
+        while chunk := src.read(1024 * 1024):
+            digest.update(chunk)
+            dst.write(chunk)
+        dst.flush()
+    _check_quiescent_sidecars(database)
+    return digest.hexdigest()
+
+
 def register(fixed_root, research_db, research_market, manifest, batch_size=64, *, after_batch=None):
     if not 1 <= batch_size <= 1024:
         raise ValueError("batch size must be between 1 and 1024")
@@ -207,89 +243,94 @@ def register(fixed_root, research_db, research_market, manifest, batch_size=64, 
                "research": (research_db, research_market)}
     manifest = manifest.resolve()
     pins = {}
-    for name, (db, root) in sources.items():
-        db = db.resolve(strict=True)
-        root = root.resolve()
-        if manifest.is_relative_to(root) or manifest == db or str(manifest).startswith(str(db) + "-"):
-            raise ValueError("Use a separate shadow manifest outside the archive")
-        if any(Path(str(db) + suffix).exists() for suffix in ("-wal", "-journal")):
-            raise ValueError("Use a quiescent SQLite backup without WAL or rollback journals")
-        with db.open("rb") as handle:
-            pins[name] = (name, hashlib.file_digest(handle, "sha256").hexdigest(), str(root))
-    with closing(sqlite3.connect(manifest)) as out:
-        out.execute("PRAGMA foreign_keys=ON")
-        with out:
-            out.execute("BEGIN IMMEDIATE")
-            # A crash before the schema commit leaves an empty file. Decide
-            # after SQLite recovers any journal and serializes initializers.
-            if manifest.stat().st_size == 0:
-                for sql in SCHEMA:
-                    out.execute(sql)
-                out.execute(f"PRAGMA application_id={APP_ID}")
-                out.execute("PRAGMA user_version=1")
-                out.executemany("INSERT INTO sources VALUES(?,?,?)", pins.values())
-            schema_version = out.execute("PRAGMA user_version").fetchone()[0]
-            if (out.execute("PRAGMA application_id").fetchone()[0] != APP_ID
-                    or schema_version not in (1, 2, MANIFEST_VERSION)
-                    or sorted(out.execute("SELECT * FROM sources")) != sorted(pins.values())):
-                raise ValueError("Manifest version or source snapshot mismatch")
-            if schema_version == 1:
-                if out.execute("SELECT 1 FROM mappings WHERE legacy_id IS NULL LIMIT 1").fetchone():
-                    raise ValueError("V1 mappings contain unidentified rows; use a fresh shadow output")
-                out.execute("""ALTER TABLE mappings ADD COLUMN diagnostic_rowid INTEGER
-                    CHECK ((legacy_id IS NULL) = (diagnostic_rowid IS NOT NULL))""")
-                out.execute("CREATE UNIQUE INDEX diagnostic_identity ON mappings(catalog, diagnostic_rowid)")
-            if schema_version < MANIFEST_VERSION:
-                out.execute("""CREATE TABLE registration(
-                    id INTEGER PRIMARY KEY CHECK(id=1), generation INTEGER NOT NULL,
-                    complete INTEGER NOT NULL CHECK(complete IN (0,1)))""")
-                out.execute("INSERT INTO registration VALUES(1,0,0)")
-                out.execute(f"PRAGMA user_version={MANIFEST_VERSION}")
-            generation, = out.execute("""UPDATE registration SET generation=generation+1, complete=0
-                WHERE id=1 RETURNING generation""").fetchone()
+    snapshots = {}
+    with ExitStack() as stack:
+        private = Path(stack.enter_context(TemporaryDirectory()))
         for name, (db, root) in sources.items():
-            with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)) as reader:
-                reader.row_factory = sqlite3.Row
-                has_imports = name == "research" and reader.execute(
-                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='historical_imports'"
-                ).fetchone()
-                cursor = reader.execute(f"SELECT rowid AS _snapshot_rowid, * FROM {TABLES[name]} ORDER BY id, rowid")
-                while batch := cursor.fetchmany(batch_size):
-                    with out:
-                        claim_generation(out, generation)
-                        for record in batch:
-                            row = dict(record)
-                            source_rowid = row.pop("_snapshot_rowid")
-                            unidentified = row["id"] is None
-                            revision = reason = None
-                            try:
-                                require(not unidentified, "MISSING_LEGACY_ID")
-                                contract = packed(describe(name, row, root.resolve(), reader, has_imports))
-                            except Unresolved as error:
-                                reason = str(error)
-                            except (pa.ArrowInvalid, pa.ArrowNotImplementedError):
-                                reason = "INVALID_PARQUET"
-                            except (ValueError, TypeError, OverflowError):
-                                reason = "INVALID_METADATA"
-                            else:
-                                revision = hashlib.sha256(contract.encode()).hexdigest()
-                                out.execute("INSERT OR IGNORE INTO artifacts VALUES(?,?)", (revision, contract))
-                            out.execute("""INSERT INTO mappings
-                                (catalog, legacy_id, legacy_record, revision, reason, diagnostic_rowid)
-                                VALUES(?,?,?,?,?,?)
-                                ON CONFLICT DO UPDATE SET
-                                legacy_record=excluded.legacy_record, revision=excluded.revision, reason=excluded.reason""",
-                                        (name, row["id"], raw_record(row), revision, reason,
-                                         source_rowid if unidentified else None))
-                    if after_batch:
-                        after_batch(name, batch[-1]["id"])
-        with out:
-            claim_generation(out, generation)
-            summary = {name: dict(zip(("inspected","mapped","unresolved"), out.execute(
-                "SELECT count(*), count(revision), count(reason) FROM mappings WHERE catalog=?", (name,)
-            ).fetchone())) for name in sources}
-            out.execute("UPDATE registration SET complete=1 WHERE id=1")
-        return summary
+            db = db.resolve(strict=True)
+            root = root.resolve()
+            if manifest.is_relative_to(root) or manifest == db or str(manifest).startswith(str(db) + "-"):
+                raise ValueError("Use a separate shadow manifest outside the archive")
+            copy = private / f"{name}.sqlite"
+            pins[name] = (name, _snapshot_database(db, copy), str(root))
+            snapshots[name] = copy
+        with closing(sqlite3.connect(manifest)) as out:
+            out.execute("PRAGMA foreign_keys=ON")
+            with out:
+                out.execute("BEGIN IMMEDIATE")
+                # A crash before the schema commit leaves an empty file. Decide
+                # after SQLite recovers any journal and serializes initializers.
+                if manifest.stat().st_size == 0:
+                    for sql in SCHEMA:
+                        out.execute(sql)
+                    out.execute(f"PRAGMA application_id={APP_ID}")
+                    out.execute("PRAGMA user_version=1")
+                    out.executemany("INSERT INTO sources VALUES(?,?,?)", pins.values())
+                schema_version = out.execute("PRAGMA user_version").fetchone()[0]
+                if (out.execute("PRAGMA application_id").fetchone()[0] != APP_ID
+                        or schema_version not in (1, 2, MANIFEST_VERSION)
+                        or sorted(out.execute("SELECT * FROM sources")) != sorted(pins.values())):
+                    raise ValueError("Manifest version or source snapshot mismatch")
+                if schema_version == 1:
+                    if out.execute("SELECT 1 FROM mappings WHERE legacy_id IS NULL LIMIT 1").fetchone():
+                        raise ValueError("V1 mappings contain unidentified rows; use a fresh shadow output")
+                    out.execute("""ALTER TABLE mappings ADD COLUMN diagnostic_rowid INTEGER
+                        CHECK ((legacy_id IS NULL) = (diagnostic_rowid IS NOT NULL))""")
+                    out.execute("CREATE UNIQUE INDEX diagnostic_identity ON mappings(catalog, diagnostic_rowid)")
+                if schema_version < MANIFEST_VERSION:
+                    out.execute("""CREATE TABLE registration(
+                        id INTEGER PRIMARY KEY CHECK(id=1), generation INTEGER NOT NULL,
+                        complete INTEGER NOT NULL CHECK(complete IN (0,1)))""")
+                    out.execute("INSERT INTO registration VALUES(1,0,0)")
+                    out.execute(f"PRAGMA user_version={MANIFEST_VERSION}")
+                generation, = out.execute("""UPDATE registration SET generation=generation+1, complete=0
+                    WHERE id=1 RETURNING generation""").fetchone()
+            for name, (_, root) in sources.items():
+                with closing(sqlite3.connect(snapshots[name].as_uri() + "?mode=ro&immutable=1", uri=True)) as reader:
+                    reader.row_factory = sqlite3.Row
+                    with closing(reader.execute(
+                        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='historical_imports'"
+                    )) as check_cur:
+                        has_imports = name == "research" and bool(check_cur.fetchone())
+                    with closing(reader.execute(
+                        f"SELECT rowid AS _snapshot_rowid, * FROM {TABLES[name]} ORDER BY id, rowid"
+                    )) as cursor:
+                        while batch := cursor.fetchmany(batch_size):
+                            with out:
+                                claim_generation(out, generation)
+                                for record in batch:
+                                    row = dict(record)
+                                    source_rowid = row.pop("_snapshot_rowid")
+                                    unidentified = row["id"] is None
+                                    revision = reason = None
+                                    try:
+                                        require(not unidentified, "MISSING_LEGACY_ID")
+                                        contract = packed(describe(name, row, root.resolve(), reader, has_imports))
+                                    except Unresolved as error:
+                                        reason = str(error)
+                                    except (pa.ArrowInvalid, pa.ArrowNotImplementedError):
+                                        reason = "INVALID_PARQUET"
+                                    except (ValueError, TypeError, OverflowError):
+                                        reason = "INVALID_METADATA"
+                                    else:
+                                        revision = hashlib.sha256(contract.encode()).hexdigest()
+                                        out.execute("INSERT OR IGNORE INTO artifacts VALUES(?,?)", (revision, contract))
+                                    out.execute("""INSERT INTO mappings
+                                        (catalog, legacy_id, legacy_record, revision, reason, diagnostic_rowid)
+                                        VALUES(?,?,?,?,?,?)
+                                        ON CONFLICT DO UPDATE SET
+                                        legacy_record=excluded.legacy_record, revision=excluded.revision, reason=excluded.reason""",
+                                                (name, row["id"], raw_record(row), revision, reason,
+                                                 source_rowid if unidentified else None))
+                            if after_batch:
+                                after_batch(name, batch[-1]["id"])
+            with out:
+                claim_generation(out, generation)
+                summary = {name: dict(zip(("inspected","mapped","unresolved"), out.execute(
+                    "SELECT count(*), count(revision), count(reason) FROM mappings WHERE catalog=?", (name,)
+                ).fetchone())) for name in sources}
+                out.execute("UPDATE registration SET complete=1 WHERE id=1")
+            return summary
 
 
 def main():
