@@ -109,7 +109,7 @@ jobs:
         if: ${{ matrix.suite == 'backend' && !cancelled() }}
         run: |
           python -m pip_audit -r "$RUNNER_TEMP/linux.lock" --strict --vulnerability-service osv --progress-spinner off --format json -o evidence/pip-audit.json
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         if: "!startsWith(matrix.suite, 'backend')"
         with:
           node-version: '24'
