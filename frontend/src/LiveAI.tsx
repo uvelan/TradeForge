@@ -370,10 +370,10 @@ function Reversal({shadow,candidate,structure,momentum,persistence,discovery,now
   </section>;
 }
 
-const arms={A:'Rules',B:'Rules + LightGBM',C:'Rules + LightGBM + Gemma',D:'Rules + LightGBM + Gemma + Bonsai',
+const arms={A:'Rules',B:'Rules + ML',C:'Rules + ML + Gemma',D:'Rules + ML + Gemma + Bonsai',
   E:'Rules + Gemma only',F:'Rules + Bonsai only',G:'Directional debate',H:'Chronological model',I:'Unanimous consensus',
   J:'Portfolio risk check',K:'Trend and reversal',L:'Prior performance weights'};
-const reviewerNames:Record<string,string>={ml:'LightGBM',gemma:'Gemma 3',bonsai:'Bonsai 2',quant:'Chronological model'};
+const reviewerNames:Record<string,string>={ml:'ML model',gemma:'Gemma 3',bonsai:'Bonsai 2',quant:'Chronological model'};
 const usd=(cents:number)=>(cents<0?'−':'')+'$'+(Math.abs(cents)/100).toFixed(2);
 function RejectedMonitor({watch:w}:{watch:RejectedWatch}){
   const stamp=(ms:number)=>time(ms).slice(5);

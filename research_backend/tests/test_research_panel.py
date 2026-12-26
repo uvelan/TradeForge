@@ -37,12 +37,12 @@ def test_unpriced_native_signal_keeps_the_slot_and_withholds_economics():
                                      slippage=1, entry=100, exit=1003, quantity=1))
     rows = panel({"rows": [loser, blocked, raw]})
     assert [(r["eligible"], r["native"]) for r in rows] == [(True, True), (True, False), (False, False)]
-    report = compare([point(1), point(2), *rows], qlib=True)
+    report = compare([point(1), point(2), *rows], boosted_model=True)
     assert report["priced_eligible"] == 3 and report["unpriced_eligible"] == 1
     assert "Unpriced" not in report["exclusions"]
     fold, = report["folds"]
     assert fold["support"] == 2 and fold["missing"] == 1
-    assert fold["qlib_status"] == "WITHHELD_UNPRICED" and "qlib_lightgbm" not in fold["results"]
+    assert fold["benchmark_status"] == "WITHHELD_UNPRICED" and "xgboost" not in fold["results"]
     for name in ("native", "mean", "linear"):
         result = fold["results"][name]
         assert (result["selected"], result["unresolved"], result["trades"]) == (1, 1, 0)

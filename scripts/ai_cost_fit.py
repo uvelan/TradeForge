@@ -1,9 +1,8 @@
 """Gross-return challengers for the existing walk-forward evaluator."""
-import lightgbm as lgb
+from scripts import boosting
 import numpy as np
 
 from scripts import ai_entries as entries, ai_risk as risk
-from scripts.ai_history import digest
 from scripts.ai_opportunities import CATEGORIES, INPUTS
 from scripts.ai_selector import matrix
 
@@ -41,18 +40,16 @@ def fit(train, early, mode, method, exit_id, path):
 def train_head(train, early, mode, method, exit_id, path, features):
     y, weights = targets(train, exit_id)
     valid_y, valid_weights = targets(early, exit_id)
-    data = lgb.Dataset(matrix(train,features), label=y, weight=weights, feature_name=features,
+    data = boosting.Dataset(matrix(train,features), label=y, weight=weights, feature_name=features,
                        categorical_feature=[k for k in CATEGORIES if k in features])
-    valid = lgb.Dataset(matrix(early,features), label=valid_y, weight=valid_weights, reference=data)
+    valid = boosting.Dataset(matrix(early,features), label=valid_y, weight=valid_weights, reference=data)
     params = dict(objective='regression', metric='l2', learning_rate=.05, num_leaves=7,
                   min_data_in_leaf=max(40,min(600,len(train)//80)), lambda_l2=50,
-                  num_threads=3, max_bin=63, seed=1729, deterministic=True, force_col_wise=True,
-                  verbosity=-1)
-    model = lgb.train(params, data, num_boost_round=90, valid_sets=[valid],
-                      callbacks=[lgb.early_stopping(12, verbose=False)])
-    model.save_model(str(path))
+                  num_threads=3, max_bin=63, seed=1729)
+    model = boosting.train(params, data, valid, 90, patience=12)
+    model_sha = model.save_model(path)
     return dict(method=method, exit_id=exit_id, params=params, rounds=model.current_iteration(),
-                sha256=digest(path), mode=mode)
+                sha256=model_sha, model_format=boosting.FORMAT, xgboost=boosting.VERSION, mode=mode)
 
 
 def decisions(model, spec, rows):

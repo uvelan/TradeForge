@@ -16,7 +16,7 @@ export function heartbeatStamp(ms:number,now:number){
     seconds<3600?Math.floor(seconds/60)+'m old':Math.floor(seconds/3600)+'h old';
   return time(ms)+' UTC · '+age;
 }
-const names=['Rules','LightGBM','ML + Gemma','ML + both reviewers','Gemma','Bonsai','Directional debate',
+const names=['Rules','ML model','ML + Gemma','ML + both reviewers','Gemma','Bonsai','Directional debate',
   'Quant model','Consensus','Risk check','Trend / reversal','Weighted votes'];
 function amount(v:number|null){
   return <span className={v===null?'pp-missing':v>0?'pp-positive':v<0?'pp-negative':''}>

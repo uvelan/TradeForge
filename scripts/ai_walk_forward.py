@@ -4,7 +4,7 @@ from datetime import date, timedelta
 import sqlite3
 from uuid import uuid4
 
-import lightgbm as lgb
+from scripts import boosting
 import numpy as np
 import pandas as pd
 
@@ -70,11 +70,9 @@ def make_experts(past,first,mode,path,*,learner=search):
     experts={}
     for method,exit_id in learner.LEARNERS:
         key=f'{method}-{exit_id}'
-        file=path/(key+'.txt')
+        file=path/(key+'.ubj')
         spec=learner.fit(train,early,mode,method,exit_id,file)
-        if digest(file)!=spec['sha256']:
-            raise ValueError('Fitted model was modified')
-        model=lgb.Booster(model_file=str(file))
+        model=boosting.load(file,spec['sha256'])
         seed=learner.decisions(model,spec,early)
         raw=learner.decisions(model,spec,valid)
         raw['spread_ratio']=valid.loc[raw.index,'spread_ratio']

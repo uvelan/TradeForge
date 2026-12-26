@@ -3,13 +3,13 @@ from datetime import date
 import argparse
 from uuid import UUID
 
-import lightgbm as lgb
+from scripts import boosting
 import numpy as np
 import pandas as pd
 
 from scripts.ai_cross_feed import LEGACY, SPRING, FIRST, LAST, START_TEST, FEED
 from scripts.ai_execution import Costs
-from scripts.ai_history import ROOT, DAY, SYMBOLS, digest, save
+from scripts.ai_history import ROOT, DAY, SYMBOLS, save
 from scripts.ai_replication import read, export, summary
 from scripts.ai_train import EPOCH, GROUPS
 from scripts.ai_policy_data import prepare
@@ -41,6 +41,8 @@ def score(run,index,window=LEGACY):
     if (job['engine'] not in ('strategy-v4','strategy-v5','strategy-v6') or job['running'] or job['target_r']!=2
             or date.fromisoformat(job['test'])>first):
         raise ValueError('Comparison requires a frozen 2R policy trained before the independent feed')
+    if job.get('model_format') != boosting.FORMAT:
+        raise ValueError('Retrain the legacy policy with XGBoost before scoring')
     balanced=job['engine'] in ('strategy-v5','strategy-v6')
     report=dict(run=run,engine=job['engine'],start=str(first),test=str(test),end=str(last),models=[])
     out=base/'scores'/run
@@ -54,11 +56,15 @@ def score(run,index,window=LEGACY):
         if (entry or {}).get('kind')!=(ai_entries.kind(symbols) if job['engine']=='strategy-v6' else None):
             raise ValueError('Missing or incorrect entry model')
         choice=meta['holdout']
-        if (digest(origin/'model.txt')!=meta['model_sha256'] or digest(origin/'exit.txt')!=meta['exit_sha256']
-                or read(origin/'dataset.json')['symbols']!=list(symbols) or meta.get('balanced',False)!=balanced):
+        if read(origin/'dataset.json')['symbols']!=list(symbols) or meta.get('balanced',False)!=balanced:
             raise ValueError('Model identity or symbol order mismatch')
-        model=lgb.Booster(model_file=str(origin/'model.txt'))
-        exits=lgb.Booster(model_file=str(origin/'exit.txt')) if choice['management']=='Adaptive' else None
+        scope=','.join(symbols)
+        model=boosting.load(origin/'model.ubj',meta['model_sha256'],scope=scope)
+        exits=boosting.load(origin/'exit.ubj',meta['exit_sha256'],scope=scope)
+        if model.feature_name()!=meta['inputs'] or exits.feature_name()!=meta['inputs']:
+            raise ValueError('Feature order changed')
+        if choice['management']!='Adaptive':
+            exits=None
         prepare(base,index,symbols,folder,first,Costs(),lambda **v:print(name,v,flush=True),balanced=balanced)
         frame=pd.concat([ai_risk.enrich(base,index,folder/(s+'.parquet'),s) for s in symbols],ignore_index=True)
         frame=frame.loc[ai_risk.admissible(frame)].reset_index(drop=True)

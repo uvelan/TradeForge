@@ -4,7 +4,6 @@ import asyncio
 import csv
 from collections import Counter, defaultdict
 from datetime import date, datetime, time
-import hashlib
 import json
 from pathlib import Path
 
@@ -107,7 +106,7 @@ def dataset(root, venue, start, end):
 
 
 def fit(root, venue, start, end, out):
-    import lightgbm as lgb
+    from scripts import boosting
     x, net, day, symbol, minute, counts, hashes = dataset(root, venue, start, end)
     train, validation, test = split_days(day)
     priced = np.isfinite(net)
@@ -116,18 +115,16 @@ def fit(root, venue, start, end, out):
         if set(symbol[mask]) != set(source.LISTINGS) or len(np.unique(net[mask] > 0)) < 2:
             raise ValueError("Insufficient coverage")
     def inputs(mask):
-        return lgb.Dataset(x[mask], label=(net[mask] > 0).astype(int), feature_name=list(FEATURES))
+        return boosting.Dataset(x[mask], label=(net[mask] > 0).astype(int), feature_name=list(FEATURES))
 
     params = dict(objective="binary", metric="binary_logloss", learning_rate=.05, num_leaves=15,
-                  min_data_in_leaf=200, num_threads=3, seed=42, deterministic=True, force_col_wise=True,
-                  verbosity=-1)
-    model = lgb.train(params, inputs(train_rows), num_boost_round=200, valid_sets=[inputs(val_rows)],
-                      callbacks=[lgb.early_stopping(20, verbose=False)])
+                  min_data_in_leaf=200, num_threads=3, seed=42)
+    model = boosting.train(params, inputs(train_rows), inputs(val_rows), 200)
     out.mkdir(parents=True, exist_ok=False)
-    path = out/"model.txt"
-    model.save_model(str(path))
+    path = out/"model.ubj"
+    model_sha = model.save_model(path, scope=venue)
     prob = model.predict(x, num_threads=3)
-    restored = lgb.Booster(model_file=str(path))
+    restored = boosting.load(path, model_sha, scope=venue)
     if not np.allclose(prob, restored.predict(x, num_threads=3), atol=1e-12, rtol=0):
         raise ValueError("Model did not round trip")
     threshold = float(np.quantile(prob[validation], .90))
@@ -145,7 +142,7 @@ def fit(root, venue, start, end, out):
     report = dict(venue=venue, provider="UPSTOX", diagnostic_only=True, order_authority=False,
                   promoted=False, symbols=source.LISTINGS, features=FEATURES, counts=counts,
                   quantity_shares=1, horizon_minutes=15, costs="TradeForge agent_charges.india; no spread or slippage",
-                  threshold=threshold, rounds=model.current_iteration(), model_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                  threshold=threshold, rounds=model.current_iteration(), model_sha256=model_sha, model_format=boosting.FORMAT, xgboost=boosting.VERSION,
                   training=metrics(train), validation=metrics(validation), holdout=metrics(test))
     np.savez_compressed(out/"holdout.npz", day=day[test], symbol=symbol[test], minute=minute[test],
                         probability=prob[test], selected=selected[test], net_bps=net[test], features=x[test])
@@ -157,15 +154,14 @@ def fit(root, venue, start, end, out):
 def write_summary(run):
     """Reload both candidates and export a verified per-listing holdout breakdown."""
     rows = []
-    import lightgbm as lgb
+    from scripts import boosting
     for venue in ("NSE", "BSE"):
         directory = run / venue
         report = json.loads((directory/"report.json").read_bytes())
-        model_file = directory/"model.txt"
-        if (report["venue"] != venue or report["order_authority"] is not False
-                or hashlib.sha256(model_file.read_bytes()).hexdigest() != report["model_sha256"]):
+        model_file = directory/"model.ubj"
+        if report["venue"] != venue or report["order_authority"] is not False:
             raise ValueError("Unexpected candidate")
-        model = lgb.Booster(model_file=str(model_file))
+        model = boosting.load(model_file, report["model_sha256"], scope=venue)
         with np.load(directory/"holdout.npz", allow_pickle=False) as data:
             net, symbol, day = data["net_bps"], data["symbol"], data["day"]
             probability = model.predict(data["features"], num_threads=3)

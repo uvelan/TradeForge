@@ -2,6 +2,10 @@
 
 For the separate twelve-book experiment, see [Overnight V3](OVERNIGHT.md).
 
+Current training writes XGBoost CPU 3.5.0 models as `model.ubj` and `exit.ubj`. Retrain in a fresh profile from the verified minute inventory. Keep old reports and text files as historical evidence only. The loader checks both heads against their hashes, roles and symbol order. Use only trusted local training output. The manifest and model must share a protected directory.
+
+For FX, each minute is one ranking group. Linear-gain LambdaRank compares the first four ranked positions to lower positions and applies each setup's weight after group normalization. Early stopping uses NDCG at one. Refit calibration on the original chronological split before evaluating the held-out period. A new run ID must never take over open paper positions from a previous run.
+
 Open **Agents → Live AI → FX paper comparison**. One worker reads each verified
 MT5 observation once and advances six independent paper ledgers on that cut.
 The ledgers start with the current desk configuration and separate counters.
@@ -10,7 +14,7 @@ They cannot write orders, charges, attempts or wins to the original desk.
 | Book | Required approvals after the native M1 gap rules |
 | --- | --- |
 | A | None |
-| B | Trained Forex v6 LightGBM filter |
+| B | Trained Forex v6 XGBoost filter |
 | C | B plus local Gemma 3 4B |
 | D | C plus local Bonsai 2 27B |
 | E | Local Gemma 3 4B alone |
@@ -36,7 +40,7 @@ quote after its last required approval, during the original one-minute window.
 That means slower reviewers can miss a retest.
 
 E and F each require only their own model's vote. They obtain the primary
-pair's completed 15-minute and 60-minute moves independently of LightGBM's
+pair's completed 15-minute and 60-minute moves independently of the model's
 multi-pair feature checks. Gemma sees points relative to the trade direction.
 Positive supports either side. A conflict requires an opposing move. Approval
 requires two positive moves, a positive middle candle impulse and Gemma's

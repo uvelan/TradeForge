@@ -21,7 +21,7 @@ type CheckRow=Pick<Policy,'eligible'|'trades'|'unpriced'|'mean_bps'|'stress'|'st
   early_close?:Pick<Policy,'trades'|'unpriced'|'stress_total_r'|'total_r'|'drawdown_r'>};
 type Replication={feed?:string;missing?:number;start:string;end:string;test:string;validation:string;target_r:number;ticks:number;
   prior_engine?:string;engine?:string;previous:Record<string,CheckRow>;updated:Record<string,CheckRow>};
-export type Training={run?:string;running?:boolean;models?:Model[];error?:string;engine?:string;target_r?:number;
+export type Training={model_format?:string;run?:string;running?:boolean;models?:Model[];error?:string;engine?:string;target_r?:number;
   start?:string;end?:string;test?:string;validation?:string;rounds?:number;updated?:string;replication?:Replication;studies?:Replication[]};
 
 const count=(n:number)=>n.toLocaleString('en-US');
@@ -303,7 +303,7 @@ export function ModelTraining({job,disabled,start}:{job:Training;disabled:boolea
   return <section className="dc-panel mt" aria-label="Model training">
     <div className="dc-top dc-pad">
       <div><h2><BrainCircuit size={19}/>Model training</h2>
-        <p>LightGBM · {adaptive?'Strategy selection · 1:'+job.target_r+' planned':'Direction forecast'} · <span style={{display:'inline-block'}}>{job.test?'Test '+job.test+' to '+job.end:'Five years of local history'}</span></p>
+        <p>{job.model_format==='xgboost-ubj-v1'?'XGBoost':job.run?'LightGBM':'Model'} · {adaptive?'Strategy selection · 1:'+job.target_r+' planned':'Direction forecast'} · <span style={{display:'inline-block'}}>{job.test?'Test '+job.test+' to '+job.end:'Five years of local history'}</span></p>
       </div>
       <div className="dc-actions">
         <small role="status">{job.running?done+' of 3 trained':job.updated?'Updated '+job.updated.slice(0,16).replace('T',' ')+' UTC':''}</small>

@@ -5,7 +5,7 @@ from datetime import date, timedelta
 import sqlite3
 from uuid import uuid4
 
-import lightgbm as lgb
+from scripts import boosting
 import numpy as np
 import pandas as pd
 
@@ -88,7 +88,7 @@ def fit(train,early,mode,method,exit_id,path):
     w/=w.mean()
     leaf=max(40,min(len(train)//80,600))
     params=dict(learning_rate=.06,num_leaves=9,min_data_in_leaf=leaf,lambda_l2=35,max_bin=63,
-                seed=1729,num_threads=4,deterministic=True,force_col_wise=True,verbosity=-1,
+                seed=1729,num_threads=4,
                 objective='regression',metric='l2')
     if method=='native':
         if mode==entries.FOREX:
@@ -105,17 +105,16 @@ def fit(train,early,mode,method,exit_id,path):
         else:
             params.update(objective='huber',alpha=1.25)
             labels,targets=y,v
-        data=lgb.Dataset(x,label=labels,weight=w,feature_name=features,categorical_feature=CATEGORIES)
-        valid=lgb.Dataset(vx,label=targets,reference=data)
-    model=lgb.train(params,data,num_boost_round=90,valid_sets=[valid],
-                    callbacks=[lgb.early_stopping(12,verbose=False)])
-    model.save_model(str(path))
+        data=boosting.Dataset(x,label=labels,weight=w,feature_name=features,categorical_feature=CATEGORIES)
+        valid=boosting.Dataset(vx,label=targets,reference=data)
+    model=boosting.train(params,data,valid,90,patience=12)
+    model_sha=model.save_model(path)
     prediction=model.predict(vx,num_threads=4)
     # Calibrate non-native scores with only the 90 days preceding selection.
     mapping_mode=mode if method=='native' else entries.FOREX
     transform=entries.mapping(mapping_mode,y,v,prediction)
     return dict(method=method,mode=mapping_mode,transform=transform,exit_id=exit_id,
-                rounds=model.current_iteration(),sha256=digest(path),params=params)
+                rounds=model.current_iteration(),sha256=model_sha,params=params,model_format=boosting.FORMAT,xgboost=boosting.VERSION)
 
 
 def decisions(model,spec,rows):
@@ -182,9 +181,9 @@ def search(frame,mode,first,out,update):
         if min(map(len,(fit_rows,seed,selection)))<100:
             trials.append(dict(name=name,skipped=True))
         else:
-            path=out/(name+'.txt')
+            path=out/(name+'.ubj')
             spec=fit(fit_rows,seed,mode,method,exit_id,path)
-            model=lgb.Booster(model_file=str(path))
+            model=boosting.load(path,spec['sha256'])
             results=evaluate(model,spec,seed,selection,first,mode==entries.GOLD)
             trials.append(dict(name=name,profile=session,spec=spec,results=results,
                                selected=max(results,key=quality)))
@@ -195,11 +194,9 @@ def search(frame,mode,first,out,update):
 
 
 def final_test(root,index,folder,symbols,frame,winner,test,regimes):
-    model_path=folder/(winner['name']+'.txt')
+    model_path=folder/(winner['name']+'.ubj')
     spec=winner['spec']
-    if digest(model_path)!=spec['sha256']:
-        raise ValueError('Finalist changed after selection')
-    model=lgb.Booster(model_file=str(model_path))
+    model=boosting.load(model_path,spec['sha256'])
     sample=profile(frame,winner['profile'])
     test_day=(test-EPOCH).days
     warm=sample[(sample.minute>=(test_day-140)*1440)&(sample.deadline<=test_day*1440)]

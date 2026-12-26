@@ -180,7 +180,7 @@ def ledger(root,index,symbols,trades,costs):
 
 
 def fit_policy(root,index,directory,symbols,validation,test,notify,costs,prepared=None,*,guarded=True,stable=False,balanced=False,specialized=False):
-    import lightgbm as lgb
+    from scripts import boosting
     if prepared is None:
         prepare(root,index,symbols,directory,validation,costs,notify,balanced=balanced)
     else:
@@ -245,7 +245,7 @@ def fit_policy(root,index,directory,symbols,validation,test,notify,costs,prepare
             weights/=np.sqrt(fit.groupby(['symbol','minute']).minute.transform('size').to_numpy())
         weights/=weights.mean()
     params=dict(objective='regression',metric='l2',learning_rate=.05,num_leaves=15,min_data_in_leaf=500,
-                lambda_l2=30,max_bin=63,seed=1729,num_threads=4,deterministic=True,force_col_wise=True,verbosity=-1)
+                lambda_l2=30,max_bin=63,seed=1729,num_threads=4)
     if stable:
         params.update(num_leaves=10,lambda_l2=60)
     entry=None
@@ -258,31 +258,35 @@ def fit_policy(root,index,directory,symbols,validation,test,notify,costs,prepare
             y=y+ai_risk.friction(rows[train])-delta/2
             vy=vy+ai_risk.friction(rows[early])-vdelta/2
             delta,vdelta=y+delta,vy+vdelta
-            dataset=lgb.Dataset(x,label=y,weight=weights,feature_name=inputs,categorical_feature=CATEGORIES)
-            tune=lgb.Dataset(vx,label=vy,reference=dataset)
+            dataset=boosting.Dataset(x,label=y,weight=weights,feature_name=inputs,categorical_feature=CATEGORIES)
+            tune=boosting.Dataset(vx,label=vy,reference=dataset)
         else:
-            dataset=lgb.Dataset(np.vstack([x,x]),label=np.r_[y-delta/2,y+delta/2],
+            dataset=boosting.Dataset(np.vstack([x,x]),label=np.r_[y-delta/2,y+delta/2],
                                 weight=None if weights is None else np.tile(weights,2),
                                 feature_name=inputs,categorical_feature=CATEGORIES)
-            tune=lgb.Dataset(np.vstack([vx,vx]),label=np.r_[vy-vdelta/2,vy+vdelta/2],reference=dataset)
-        def progress(env):
-            if env.iteration%10==0:
-                notify(stage='Fitting net R',iteration=env.iteration+1,percent=55+int(30*env.iteration/ROUNDS),
-                       validation_loss=float(env.evaluation_result_list[0][2]))
-        model=lgb.train(params,dataset,num_boost_round=ROUNDS,valid_sets=[tune],
-                        callbacks=[progress,lgb.early_stopping(20,verbose=False)])
+            tune=boosting.Dataset(np.vstack([vx,vx]),label=np.r_[vy-vdelta/2,vy+vdelta/2],reference=dataset)
+        def progress(epoch, metric):
+            if epoch%10==0:
+                notify(stage='Fitting net R',iteration=epoch+1,percent=55+int(30*epoch/ROUNDS),
+                       validation_loss=float(metric))
+        model=boosting.train(params,dataset,tune,ROUNDS,report=progress)
         notify(stage='Learning protected exits' if stable else 'Learning exit advantage',percent=82)
-        exit_train=lgb.Dataset(x,label=delta,weight=weights,feature_name=inputs,categorical_feature=CATEGORIES)
-        exit_val=lgb.Dataset(vx,label=vdelta,reference=exit_train)
-        exits=lgb.train(params,exit_train,num_boost_round=ROUNDS,valid_sets=[exit_val],
-                        callbacks=[lgb.early_stopping(20,verbose=False)])
+        exit_train=boosting.Dataset(x,label=delta,weight=weights,feature_name=inputs,categorical_feature=CATEGORIES)
+        exit_val=boosting.Dataset(vx,label=vdelta,reference=exit_train)
+        exits=boosting.train(params,exit_train,exit_val,ROUNDS)
         loss=float(np.mean((model.predict(vx,num_threads=4)-vy)**2))
-    path=directory/'model.txt'
-    model.save_model(str(path))
-    model=lgb.Booster(model_file=str(path))
-    exit_path=directory/'exit.txt'
-    exits.save_model(str(exit_path))
-    exits=lgb.Booster(model_file=str(exit_path))
+    scope=','.join(symbols)
+    path=directory/'model.ubj'
+    model_sha=model.save_model(path,scope=scope)
+    exit_path=directory/'exit.ubj'
+    exit_sha=exits.save_model(exit_path,scope=scope)
+    restored=[]
+    for original,file,checksum in ((model,path,model_sha),(exits,exit_path,exit_sha)):
+        head=boosting.load(file,checksum,scope=scope)
+        if not np.array_equal(original.predict(vx,num_threads=4),head.predict(vx,num_threads=4)):
+            raise ValueError('Saved model does not reproduce validation predictions')
+        restored.append(head)
+    model,exits=restored
     notify(stage='Calibrating entries',percent=86,iteration=model.current_iteration())
     # Freeze the choice of fixed vs conditional management before reading test predictions.
     candidates={}
@@ -312,8 +316,8 @@ def fit_policy(root,index,directory,symbols,validation,test,notify,costs,prepare
     elif guarded:
         best=ai_risk.recent_penalty(best,warm[chosen])
     return replay(root,index,directory,symbols,costs,best,cutoff,eligible,chosen,sufficient,stable,guarded,
-                  dict(params=params,lightgbm=lgb.__version__,model_sha256=digest(path),
-                       exit_sha256=digest(exit_path),exit_iterations=exits.current_iteration(),
+                  dict(params=params,model_format=boosting.FORMAT,xgboost=boosting.VERSION,model_sha256=model_sha,
+                       exit_sha256=exit_sha,exit_iterations=exits.current_iteration(),
                        inputs=inputs,regimes=regimes,calibration=candidates,coverage=coverage,
                        balanced=balanced,entry=entry,validation_loss=loss))
 

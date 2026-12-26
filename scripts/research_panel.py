@@ -62,7 +62,7 @@ def _score(rows, prediction, slots, native=False):
                 stress_failed=bool(selected) and stressed <= 0)
 
 
-def compare(rows, slots=1, *, qlib=False):
+def compare(rows, slots=1, *, boosted_model=False):
     if slots < 1 or len({(r["at"], r["symbol"]) for r in rows}) != len(rows):
         raise ValueError("Invalid slots or duplicate opportunity")
     days = sorted({r["day"] for r in rows})
@@ -93,19 +93,19 @@ def compare(rows, slots=1, *, qlib=False):
         fold["status"] = "CONSTANT" if not ss or len({r["y"] for r in train}) == 1 else "RESEARCH_ONLY"
         predictions = dict(native=[float(r["native"]) for r in test], no_action=[0]*len(test),
                            mean=[center]*len(test), linear=[center+slope*(r["x"][0]-mean) for r in test])
-        if qlib:
+        if boosted_model:
             # benchmark computes test errors from every label. Withhold the full
             # fold if any are unavailable rather than silently ranking a subset.
             if missing:
-                fold["qlib_status"] = "WITHHELD_UNPRICED"
+                fold["benchmark_status"] = "WITHHELD_UNPRICED"
             elif len({r["day"] for r in train}) < 2:
-                fold["qlib_status"] = "INSUFFICIENT_HISTORY"
+                fold["benchmark_status"] = "INSUFFICIENT_HISTORY"
             else:
                 from scripts.research_engines import benchmark
                 result = benchmark(train + test)
                 current = next(f for f in result["folds"] if f["day"] == day)
                 boosted = {(p["at"], p["symbol"]): p["predicted_bp"] for p in current["ranking"]}
-                predictions["qlib_lightgbm"] = [boosted[r["at"], r["symbol"]] for r in test]
+                predictions["xgboost"] = [boosted[r["at"], r["symbol"]] for r in test]
         for name, scores in predictions.items():
             fold["results"][name] = _score(test, scores, slots, native=name == "native")
     return dict(rows=len(rows), missing=sum(r["y"] is None for r in rows), priced_eligible=len(priced),
@@ -116,4 +116,4 @@ def compare(rows, slots=1, *, qlib=False):
 if __name__ == "__main__":
     import json
     import sys
-    print(json.dumps(compare(json.load(sys.stdin), qlib=True), allow_nan=False))
+    print(json.dumps(compare(json.load(sys.stdin), boosted_model=True), allow_nan=False))

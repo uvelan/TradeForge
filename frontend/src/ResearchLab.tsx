@@ -21,7 +21,7 @@ type Report={id:string,offset:number,sessions:number,limitations:string[],rows:R
   summary:{windows:number,total:Stats,sides:Record<string,Stats>,missed:Record<string,Stats>,
     drift:Record<string,number[]>,split:string|null,rejected:Record<string,number>},
   verification:null|{scope:string,engines:Record<string,{matched:boolean,fills:number}>,
-    benchmark:{status:string,folds?:{day:string,train:number,test:number,model_mae_bp:number,baseline_mae_bp:number}[]}}};
+    benchmark:{xgboost?:string,status:string,folds?:{day:string,train:number,test:number,model_mae_bp:number,baseline_mae_bp:number}[]}}};
 const base='/markets/research-lab';
 const rupees=(p?:number|null)=>p==null?'—':(p/100).toLocaleString('en-IN',{style:'currency',currency:'INR'});
 const ist=(ms:number)=>new Date(ms).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour12:false});
@@ -58,7 +58,7 @@ function Results({data,move,busy}:{data:Report,move:(offset:number)=>void,busy:b
         <p>These outcomes can overlap. They are excluded from account returns.</p></details>
       <details open><summary>Model comparison and drift</summary>
         {v?<><p>{v.scope}</p>{Object.entries(v.engines).map(([name,x])=><p key={name}>{name} · {x.fills} fills · {x.matched?'Matched':'Mismatch'}</p>)}
-          <p>Qlib · {v.benchmark.status}</p>{v.benchmark.folds?.map(f=><p key={f.day}>{f.day} · {f.train} train / {f.test} test · Mean absolute error {f.model_mae_bp.toFixed(2)} bp vs baseline {f.baseline_mae_bp.toFixed(2)} bp</p>)}</>:
+          <p>{v.benchmark.xgboost?'XGBoost':'Qlib'} · {v.benchmark.status}</p>{v.benchmark.folds?.map(f=><p key={f.day}>{f.day} · {f.train} train / {f.test} test · Mean absolute error {f.model_mae_bp.toFixed(2)} bp vs baseline {f.baseline_mae_bp.toFixed(2)} bp</p>)}</>:
           <p>No independent check saved. Use the offline verification command with the run ID below.</p>}
         <code>{data.id}</code>
         {s.split&&<p>Feature means before and from {s.split}</p>}

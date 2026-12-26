@@ -237,7 +237,7 @@ class Reviewers:
                 records[ref][name] = vote
                 del self.jobs[key]
         # Review even vetoed opportunities for comparison, without ever
-        # letting a language model reverse a negative LightGBM decision.
+        # letting a language model reverse a negative model decision.
         for name in ("context", "ml", *MODELS):
             for ref, row in records.items():
                 facts = row["facts"]

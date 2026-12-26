@@ -3,7 +3,7 @@ from datetime import date
 import math
 from uuid import UUID
 
-import lightgbm as lgb
+from scripts import boosting
 import numpy as np
 import pandas as pd
 
@@ -13,7 +13,7 @@ from scripts import ai_top_down as charts
 from scripts.ai_cross_feed import BASE, FEED
 from scripts.ai_execution import Costs
 from scripts.ai_feed_replay import project, verify
-from scripts.ai_history import ROOT, SYMBOLS, digest
+from scripts.ai_history import ROOT, SYMBOLS
 from scripts.ai_paper import session_fits
 from scripts.ai_replication import read
 from scripts.ai_train import GROUPS
@@ -27,6 +27,8 @@ def restore(root=ROOT):
     if (job['run'] != run or job['running'] or job['engine'] != 'strategy-v6'
             or job['target_r'] != 2 or date.fromisoformat(job['end']) >= pd.Timestamp.now('UTC').date()):
         raise ValueError('Requires a completed, earlier v6 2R run')
+    if job.get('model_format') != boosting.FORMAT:
+        raise ValueError('Retrain the legacy policy with XGBoost before scoring')
     models = {}
     for name, symbols in GROUPS.items():
         path = folder/name
@@ -34,14 +36,13 @@ def restore(root=ROOT):
         if (read(path/'dataset.json')['symbols'] != list(symbols) or not meta['balanced']
                 or meta['entry']['kind'] != entry.kind(symbols)):
             raise ValueError('Model inputs changed')
+        objective = {entry.FOREX: 'lambdarank', entry.SILVER: 'multiclass', entry.GOLD: 'regression'}[entry.kind(symbols)]
         heads = []
         for key in ('model', 'exit'):
-            file = path/(key+'.txt')
-            if digest(file) != meta[key+'_sha256']:
-                raise ValueError('Model checksum mismatch')
-            head = lgb.Booster(model_file=str(file))
-            if head.feature_name() != meta['inputs']:
-                raise ValueError('Feature order changed')
+            file = path/(key+'.ubj')
+            head = boosting.load(file, meta[key+'_sha256'], scope=','.join(symbols))
+            if head.feature_name() != meta['inputs'] or head.objective != objective:
+                raise ValueError('Model objective or feature order changed')
             heads.append(head)
         if meta['holdout']['management'] == 'Fixed':
             heads[1] = None
