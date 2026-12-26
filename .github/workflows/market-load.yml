@@ -63,7 +63,7 @@ jobs:
           exit "$status"
       - name: Save resource and workload evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: market-load-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence/
