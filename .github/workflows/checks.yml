@@ -27,7 +27,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         if: matrix.suite == 'backend'
         with:
           python-version: '3.12'
@@ -47,7 +47,7 @@ jobs:
           echo "TF_NAUT_PYTHON=$RUNNER_TEMP/lab/bin/python" >> "$GITHUB_ENV"
           echo "TF_LEAN_DOTNET=$(command -v dotnet)" >> "$GITHUB_ENV"
           echo "TF_DISPOSABLE_PG16=1" >> "$GITHUB_ENV"
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
           cache: pip
