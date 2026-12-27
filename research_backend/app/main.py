@@ -324,36 +324,52 @@ async def manual_workers(app:FastAPI):
     app.state.rolling = Observer(app=app)
     app.state.paper_worker = PaperWorker(app.state.rolling)
     stop = asyncio.Event()
-    connected = asyncio.create_task(connected_forward.supervise(stop))
-    routine = asyncio.create_task(market_routes.automation.supervise(stop))
-    collector = asyncio.create_task(market_routes.data_center.supervise(stop))
-    forward = asyncio.create_task(forward_routes.supervise(stop))
-    eurusd_forward = asyncio.create_task(crt_forward.supervise(stop))
-    lab = asyncio.create_task(lab_worker.supervise(stop))
-    portfolio = asyncio.create_task(portfolio_routes.supervise(stop))
-    automation = asyncio.create_task(supervise_automation(stop))
-    watches = asyncio.create_task(supervise_watches(stop))
-    ops = asyncio.create_task(operations.supervise(app.state.quote_recorder, stop))
-    schedule = asyncio.create_task(supervise_recordings(app.state.quote_recorder, stop))
-    monitor = asyncio.create_task(run_smt_monitor(stop, app.state.smt_monitor))
-    history = asyncio.create_task(supervise_strategy_history(stop))
-    mobile = asyncio.create_task(event_mobile.supervise(stop))
-    paper = asyncio.create_task(app.state.paper_worker.run(stop))
     from .candidate_trials import Worker as TrialWorker
     app.state.trial_worker = TrialWorker()
-    trials = asyncio.create_task(app.state.trial_worker.run(stop))
     from .shadow_review import Worker as ShadowWorker
     app.state.shadow_worker = ShadowWorker()
-    shadow = asyncio.create_task(app.state.shadow_worker.run(stop))
     from .agent_rank import Worker as RankWorker
     app.state.rank_worker = RankWorker()
-    ranking = asyncio.create_task(app.state.rank_worker.run(stop))
     from .walk_review import Worker as WalkWorker
     app.state.walk_worker = WalkWorker()
-    walking = asyncio.create_task(app.state.walk_worker.run(stop))
     from .paper_activation import Worker as ActivationWorker
     app.state.activation_worker = ActivationWorker()
-    activation = asyncio.create_task(app.state.activation_worker.run(stop))
+    started = []
+
+    def start(coro):
+        try:
+            task = asyncio.create_task(coro)
+        except BaseException:
+            coro.close()
+            raise
+        started.append(task)
+        return task
+
+    try:
+        connected = start(connected_forward.supervise(stop))
+        routine = start(market_routes.automation.supervise(stop))
+        collector = start(market_routes.data_center.supervise(stop))
+        forward = start(forward_routes.supervise(stop))
+        eurusd_forward = start(crt_forward.supervise(stop))
+        lab = start(lab_worker.supervise(stop))
+        portfolio = start(portfolio_routes.supervise(stop))
+        automation = start(supervise_automation(stop))
+        watches = start(supervise_watches(stop))
+        ops = start(operations.supervise(app.state.quote_recorder, stop))
+        schedule = start(supervise_recordings(app.state.quote_recorder, stop))
+        monitor = start(run_smt_monitor(stop, app.state.smt_monitor))
+        history = start(supervise_strategy_history(stop))
+        mobile = start(event_mobile.supervise(stop))
+        paper = start(app.state.paper_worker.run(stop))
+        trials = start(app.state.trial_worker.run(stop))
+        shadow = start(app.state.shadow_worker.run(stop))
+        ranking = start(app.state.rank_worker.run(stop))
+        walking = start(app.state.walk_worker.run(stop))
+        activation = start(app.state.activation_worker.run(stop))
+    except BaseException:
+        stop.set()
+        await _await_tasks("startup", tuple(started), cancel_first=True)
+        raise
     try:
         await app.state.rolling.resume()
         yield

@@ -1,5 +1,7 @@
 """Local, veto-only reviewers for the FX diagnostic paper books."""
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future
+from queue import Full, Queue, ShutDown
+from threading import Thread
 import json
 import math
 import time
@@ -203,13 +205,64 @@ def measured(call, *args):
     return dict(row, finished_ms=live.clock(), latency_ms=round(1000*(time.monotonic()-started)))
 
 
+class _ReviewQueue:
+    """One read-only worker. A stalled provider must never hold up the paper owner."""
+    def __init__(self, close):
+        # One minute of context + score (or two chat votes) per pair.
+        self.queue = Queue(maxsize=2 * len(forward.GROUPS["Forex"]))
+        self.thread = Thread(target=self._run, args=(close,), daemon=True)
+        self.thread.start()
+
+    def _run(self, close):
+        try:
+            while True:
+                try:
+                    job, call, args = self.queue.get()
+                except ShutDown:
+                    return
+                if job.set_running_or_notify_cancel():
+                    try:
+                        job.set_result(call(*args))
+                    except Exception as exc:
+                        job.set_exception(exc)
+        finally:
+            # Never close the client/terminal underneath an active read.
+            close()
+
+    def submit(self, call, *args):
+        job = Future()
+        try:
+            self.queue.put_nowait((job, call, args))
+        except Full:
+            return None
+        return job
+
+    def stop(self):
+        self.queue.shutdown()
+        while not self.queue.empty():
+            try:
+                job, _, _ = self.queue.get_nowait()
+            except ShutDown:
+                break
+            job.cancel()
+
+
 class Reviewers:
     """No model work runs on the thread protecting positions."""
     def __init__(self, mt, model):
         self.mt, self.model = mt, model
         self.client = httpx.Client(base_url=LOCAL, trust_env=False, timeout=55)
-        self.compute = ThreadPoolExecutor(max_workers=1)
-        self.local = ThreadPoolExecutor(max_workers=1)
+        try:
+            self.local = _ReviewQueue(lambda: self.client.close())
+        except BaseException:
+            self.client.close()
+            raise
+        try:
+            self.compute = _ReviewQueue(lambda: self.mt.shutdown() if self.mt is not None else None)
+        except BaseException:
+            self.local.stop()
+            self.local.thread.join(1)
+            raise
         self.jobs = {}
         self.prefix = None
         self.close = None
@@ -228,13 +281,22 @@ class Reviewers:
 
     def poll(self, records):
         for key, job in list(self.jobs.items()):
+            ref, name = key
+            if ref not in records:
+                job.cancel()
+                del self.jobs[key]
+                continue
             if job.done():
-                ref, name = key
                 vote = job.result()
                 if vote["finished_ms"] >= records[ref]["facts"]["close_ms"]+60000:
                     vote = dict(verdict="SKIP",reason="EXPIRED",late=vote,finished_ms=vote["finished_ms"],
                                 latency_ms=vote["latency_ms"],detail="Review finished after the M1 deadline.")
                 records[ref][name] = vote
+                del self.jobs[key]
+            elif live.clock() >= records[ref]["facts"]["close_ms"]+60000:
+                # Running calls cannot be cancelled. Discard their future and
+                # let the deadline path below publish the final veto.
+                job.cancel()
                 del self.jobs[key]
         # Review even vetoed opportunities for comparison, without ever
         # letting a language model reverse a negative model decision.
@@ -247,18 +309,33 @@ class Reviewers:
                 if live.clock() >= facts["close_ms"]+60000:
                     row[name] = dict(verdict="SKIP", reason="EXPIRED", finished_ms=live.clock(),
                                      latency_ms=0, detail="No review completed in the M1 window.")
+                    continue
                 elif name == "context":
-                    self.jobs[key] = self.compute.submit(measured, moves, self.mt, facts)
+                    job = self.compute.submit(measured, moves, self.mt, facts)
                 elif name == "ml":
-                    self.jobs[key] = self.compute.submit(measured, self._evaluate, facts)
+                    job = self.compute.submit(measured, self._evaluate, facts)
                 elif "context" in row:
                     if "changes" not in row["context"]:
-                        row[name] = dict(row["context"], reason="MISSING_CONTEXT")
+                        row[name] = dict(row["context"], verdict="SKIP", reason="MISSING_CONTEXT")
                         continue
                     snapshot = dict(facts, **row["context"]["changes"])
-                    self.jobs[key] = self.local.submit(measured, self._llm, snapshot, name)
+                    job = self.local.submit(measured, self._llm, snapshot, name)
+                else:
+                    continue
+                if job is None:
+                    row[name] = dict(verdict="SKIP", reason="UNAVAILABLE", error="QUEUE_FULL",
+                                     finished_ms=live.clock(), latency_ms=0)
+                else:
+                    self.jobs[key] = job
 
     def shutdown(self):
+        deadline = time.monotonic() + 1
+        for job in self.jobs.values():
+            job.cancel()
+        self.jobs.clear()
         for pool in (self.compute, self.local):
-            pool.shutdown(wait=True, cancel_futures=True)
-        self.client.close()
+            pool.stop()
+        for pool in (self.compute, self.local):
+            pool.thread.join(max(0, deadline - time.monotonic()))
+            if pool.thread.is_alive():
+                print("Reviewer still busy at shutdown. Outstanding vote discarded.", flush=True)

@@ -6,6 +6,49 @@ from fastapi.testclient import TestClient
 from tradeforge.supervisor_lock import Busy
 
 
+@pytest.mark.parametrize("fault", ["constructor", "scheduling"])
+def test_failed_startup_cannot_leak_tasks(monkeypatch, fault):
+    import asyncio
+    from fastapi import FastAPI
+    from research_backend.app import main, paper_activation
+
+    monkeypatch.setattr(main.market_routes.providers, "load_kite", lambda: None)
+    monkeypatch.setattr(main.market_routes.providers, "load_upstox", lambda: None)
+    monkeypatch.setattr(main, "journal_materialize", lambda: None)
+
+    def fail():
+        raise RuntimeError("activation unavailable")
+
+    scheduled = []
+    create = asyncio.create_task
+
+    def schedule(coro):
+        if len(scheduled) == 5:
+            fail()
+        task = create(coro)
+        scheduled.append(task)
+        return task
+
+    if fault == "constructor":
+        monkeypatch.setattr(paper_activation, "Worker", fail)
+    else:
+        monkeypatch.setattr(asyncio, "create_task", schedule)
+
+    async def exercise():
+        before = asyncio.all_tasks()
+        with pytest.raises(RuntimeError, match="activation unavailable"):
+            async with main.manual_workers(FastAPI()):
+                pytest.fail("Incomplete startup yielded")
+        leaked = asyncio.all_tasks() - before
+        for task in leaked:
+            task.cancel()
+        assert not leaked
+        assert len(scheduled) == (5 if fault == "scheduling" else 0)
+        assert all(task.cancelled() for task in scheduled)
+
+    asyncio.run(exercise())
+
+
 def test_contender_never_probes_active_sqlite_sidecars(client,monkeypatch):
     # Live SQLite writers may unlink a journal while a second process inspects it.
     from research_backend.app import main

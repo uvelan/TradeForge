@@ -2,6 +2,7 @@ from pathlib import Path
 import json, tempfile, unittest
 
 import pytest
+import sqlite3
 
 from scripts.overnight_supervisor import _lock, _write_state, run
 
@@ -18,6 +19,72 @@ def _snap(**kw):
 class Proc:
     def __init__(self, codes=(None,)): self.codes = iter(codes)
     def poll(self): return next(self.codes, 0)
+
+
+def test_stalled_worker_cannot_resume_with_stale_or_mismatched_progress(tmp_path):
+    day = "2026-12-23"
+    folder = tmp_path / day
+    folder.mkdir()
+    now = [WED_OK]
+    child = Proc([None] * 6 + [0])
+    child.writer_token = "expected"
+    launches = []
+    book = dict(writer="expected", started_ms=WED_OK, run="model", updated_ms=WED_OK,
+                control_revision="r1", control_state="RUNNING", status="MONITORING",
+                version=3, order_authority=False, diagnostic_only=True, config={"revision":"pl1"})
+    observed = []
+
+    def advance(_):
+        state = json.loads((tmp_path / "supervisor.json").read_bytes())
+        gate = json.loads((tmp_path / "admission.json").read_bytes())
+        observed.append((state["worker_health"], state["worker_age_ms"], gate["blocked"]))
+        n = len(observed)
+        if n == 7:
+            (tmp_path / "stop").touch()
+            return
+        now[0] = WED_OK + (30_000, 30_001, 31_000, 32_000, 33_000, 34_000)[n-1]
+        update = ({}, {}, dict(writer="other"), dict(run="other"),
+                  dict(updated_ms=now[0]+1), {})[n-1]
+        stamp = book["updated_ms"] if n < 3 else now[0]
+        value = dict(book, updated_ms=stamp, protected_ms=stamp)
+        (folder / "book.json").write_text(json.dumps(value | update))
+
+    def spawn():
+        launches.append(True)
+        return child
+
+    assert run(tmp_path, _snap, None, spawn, None, clock=lambda: now[0], sleep=advance) == "manual_stop"
+    assert launches == [True]
+    assert observed == [
+        ("starting", None, True), ("fresh", 30_000, False), ("stale", 30_001, True),
+        ("wrong_writer", 0, True), ("wrong_session", 0, True),
+        ("clock_reversed", -1, True), ("fresh", 0, False),
+    ]
+
+
+def test_existing_writer_lock_never_spawns_a_second_worker(tmp_path):
+    lock = sqlite3.connect(tmp_path / "worker.sqlite3")
+    try:
+        lock.execute("BEGIN IMMEDIATE")
+        phase = run(tmp_path, _snap, None, lambda: pytest.fail("duplicate spawn"),
+                    None, clock=lambda: WED_OK, once=True)
+        assert phase == "worker_busy"
+        assert json.loads((tmp_path / "supervisor.json").read_bytes())["retries"] == 0
+    finally:
+        lock.close()
+
+
+def test_missing_progress_after_startup_degrades_even_with_healthy_desk(tmp_path):
+    now = [WED_OK]
+    observed = []
+    def advance(_):
+        state = json.loads((tmp_path / "supervisor.json").read_bytes())
+        observed.append((state["phase"], state["worker_health"], state["admissions_blocked"]))
+        now[0] += 30_001
+        if len(observed) == 2:
+            (tmp_path / "stop").touch()
+    assert run(tmp_path, _snap, None, Proc, None, clock=lambda: now[0], sleep=advance) == "manual_stop"
+    assert observed == [("running", "starting", True), ("degraded", "missing", True)]
 
 @pytest.mark.parametrize(("settings", "drain"), [
     ({}, False),
