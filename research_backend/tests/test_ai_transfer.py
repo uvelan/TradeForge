@@ -20,6 +20,20 @@ def test_stability_requires_distributed_edge_and_ignores_optimistic_gap_values()
         four_period_check(df,0)
 
 
+@pytest.mark.parametrize('balanced',[False,True])
+def test_calibration_mean_uses_the_same_gap_loss_as_the_score(balanced):
+    sample=pd.DataFrame(dict(minute=np.arange(4)*1440,score=.1,held=1,symbol=0,
+                             net_r=[.5,9.,.5,.5],reason=[0,4,0,0],extra_slip_r=.01))
+    reference=sample if balanced else None
+    cutoff,passed,trials=ai_selector.calibrate(sample,True,first_day=0,reference=reference)
+    assert not passed and len(trials)==4
+    for trial in trials:
+        assert trial['mean_r']==pytest.approx(.125)
+        assert trial['mean_r']*trial['trades']==pytest.approx(sum(trial['blocks']))
+    sample.loc[1,'net_r']=-8.
+    assert ai_selector.calibrate(sample,True,first_day=0,reference=reference)==(cutoff,passed,trials)
+
+
 def test_score_adjustments_exclude_current_and_future_days_with_overlapping_indices():
     df=pd.DataFrame(dict(minute=np.arange(18)*1440,pair=0,strategy=2,net_r=-.05,reason=0,score=.1))
     first=df.iloc[:14].copy()

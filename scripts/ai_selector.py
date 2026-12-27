@@ -113,8 +113,10 @@ def calibrate(best,guarded=False,*,first_day=None,reference=None,mode=None):
         taken=ai_risk.book(best,cutoff,stable=first_day is not None,gold=mode==ai_entries.GOLD) if guarded else select(best,cutoff)
         if taken.empty:
             continue
-        daily=taken.groupby(taken.minute//1440).net_r.sum()
-        mean=float(taken.net_r.mean())
+        # A quote after a gap is not an executable exit. Match the stability checks.
+        net=taken.net_r if first_day is None else taken.net_r.where(taken.reason!=4,-1.)
+        daily=net.groupby(taken.minute//1440).sum()
+        mean=float(net.mean())
         support=len(taken)>=25 and len(daily)>=12
         score=ai_risk.confidence(taken) if guarded else mean-float(daily.std(ddof=0)*np.sqrt(len(daily))/len(taken))
         trial=dict(cutoff=cutoff,trades=len(taken),dates=len(daily),mean_r=mean,
@@ -124,7 +126,7 @@ def calibrate(best,guarded=False,*,first_day=None,reference=None,mode=None):
             trial.update(check(taken,first_day))
             trial['supported']=support and trial['stable']
             if mode==ai_entries.GOLD:
-                curve=np.r_[0.,taken.net_r.where(taken.reason!=4,-1.).cumsum()]
+                curve=np.r_[0.,net.cumsum()]
                 dd=float((np.maximum.accumulate(curve)-curve).max())
                 trial['drawdown_r']=dd
                 trial['score']-=dd/len(taken)
