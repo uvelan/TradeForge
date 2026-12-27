@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 from contextlib import closing
+from copy import deepcopy
 from datetime import date, datetime
 import json
 from pathlib import Path
@@ -15,7 +16,7 @@ from fastapi import HTTPException
 
 from research_backend.app.india_paper import ROOT, validated_replay
 from research_backend.app.markets import calendar, providers, sources
-from research_backend.app.markets.contracts import IST, timestamp, units
+from research_backend.app.markets.contracts import IST, digest, timestamp, units
 from scripts import india_book as ledger
 from scripts.india_signals import Candidate, MINUTE, VENUES, assets, load_inputs, opening
 
@@ -100,19 +101,91 @@ async def regular(venue, day):
         return False
 
 
-def load_book(folder, candidate, day):
-    venue = candidate.venue
-    path = folder / (venue + "-state.json")
+def _read_book(path, candidate, day):
+    """Validate and normalize a fresh in-memory copy, leaving any legacy bytes intact."""
     book = read(path)
     if book is not None:
-        if (book["venue"] != venue or book["model"] != candidate.info or book["day"] > str(day)
-                or date.fromisoformat(book["day"]).isoformat() != book["day"]
-                or not isinstance(book["trades"], list) or not isinstance(book["decisions"], dict)):
-            raise ValueError("Ledger does not match this model, day or exchange")
+        try:
+            if (book["venue"] != candidate.venue or book["model"] != candidate.info or book["day"] > str(day)
+                    or date.fromisoformat(book["day"]).isoformat() != book["day"]
+                    or not isinstance(book["trades"], list) or not isinstance(book["decisions"], dict)
+                    or type(book["updated_ms"]) is not int or book["updated_ms"] < 0):
+                raise ValueError("Ledger does not match this model, day or exchange")
+            ledger.validate(book)
+        except (KeyError, TypeError, OverflowError, OSError) as exc:
+            raise ValueError("Invalid paper ledger") from exc
+    return book
+
+
+def _verify_carry(book, previous):
+    unresolved = [] if previous is None else [
+        t for t in previous["trades"] + previous["carry"] if t["realized"] is None]
+    if len(unresolved) != len(book["carry"]):
+        raise ValueError("Missing or unexpected carried position")
+    for original in unresolved:
+        # A later valuation can append evidence and set the price, never revise the original exit.
+        if (original["closed_ms"] is None or not any(
+                all(t[k] == original[k] for k in ("symbol", "signal_ms", "opened_ms", "due_ms", "buy", "closed_ms"))
+                and t["evidence"][:len(original["evidence"])] == original["evidence"]
+                for t in book["carry"])):
+            raise ValueError("Unreconciled previous paper position")
+
+
+def load_book(folder, candidate, day):
+    venue = candidate.venue
+    book = _read_book(folder / (venue + "-state.json"), candidate, day)
+    archives = sorted(folder.glob(venue+"-????-??-??.json"))
+    if book is not None:
+        path = folder / (venue + "-" + book["day"] + ".json")
+        if archives and archives[-1].name > path.name:
+            raise ValueError("Paper archive newer than active state")
+        archived = _read_book(path, candidate, day)
+        if archived is not None and archived != book:
+            raise ValueError("Conflicting paper archive")
+        prior = next((p for p in reversed(archives) if p.stem < venue+"-"+book["day"]), None)
+        previous = _read_book(prior, candidate, day) if prior else None
+        if prior and (not previous or prior.stem != venue+"-"+previous["day"]
+                      or previous["updated_ms"] > book["updated_ms"]):
+            raise ValueError("Invalid prior paper archive")
+        _verify_carry(book, previous)
         if book["day"] == str(day) or any(t["closed_ms"] is None for t in book["trades"]):
             return book
-        write(folder / (venue + "-" + book["day"] + ".json"), book)
+        # The archive can already exist if the process stopped before the next checkpoint.
+        if archived is None:
+            write(path, book)
+        following = ledger.empty(candidate, day)
+        following["updated_ms"] = book["updated_ms"]
+        following["carry"] = [t for t in book["carry"] + book["trades"] if t["realized"] is None]
+        return following
+    if archives or (folder / (venue+".json")).exists():
+        raise ValueError("Missing paper state with prior records")
     return ledger.empty(candidate, day)
+
+
+def reconcile(folder, candidate, receipt, verified_sha256, now):
+    """Offline only. Supply an independently verified digest of the canonical exit receipt."""
+    if not isinstance(receipt, dict) or digest(receipt) != verified_sha256:
+        raise ValueError("Unverified receipt")
+    with closing(sqlite3.connect(folder/"writer.sqlite3", timeout=0)) as lock:
+        lock.execute("BEGIN IMMEDIATE")
+        day = datetime.fromtimestamp(now/1000, IST).date()
+        book = load_book(folder, candidate, day)
+        # A fully priced resolution may already have rolled out of the active book.
+        if not any(t["symbol"] == receipt.get("symbol") and t["opened_ms"] == receipt.get("opened_ms")
+                   for t in book["trades"] + book["carry"]):
+            for path in folder.glob(candidate.venue+"-????-??-??.json"):
+                archive = read(path)
+                if (archive and archive["venue"] == candidate.venue and archive["model"] == candidate.info
+                        and any(e["sha256"] == verified_sha256 and e["receipt"] == receipt
+                                for t in archive["trades"] + archive.get("carry", [])
+                                for e in t.get("evidence", []))):
+                    return False
+            raise ValueError("Unknown paper position")
+        if not ledger.resolve(book, receipt, verified_sha256, now):
+            return False
+        ledger.validate(book)
+        write(folder / (candidate.venue+"-state.json"), book)
+        return True
 
 
 def publish(folder, model, book, status, quotes, count, now, *, session=False):
@@ -125,19 +198,23 @@ def publish(folder, model, book, status, quotes, count, now, *, session=False):
         status, active = "UNRESOLVED", False
     elif status == "NORMAL_OPEN" and not active:
         status = "OUTSIDE_SESSION"
-    good = ledger.advance(book, quotes, now, market_open=active)
+    checkpoint = deepcopy(book)
+    good = ledger.advance(checkpoint, quotes, now, market_open=active)
     if active and not good:
         status = "WAITING_FOR_QUOTES"
-    book["updated_ms"] = now
-    write(folder / (venue+"-state.json"), book)
+    write(folder / (venue+"-state.json"), checkpoint)
+    book.update(checkpoint)
     # A stale or malformed optional replay must never halt a running paper book.
     try:
         replay = validated_replay(read(folder / (venue+"-replay.json")), venue, model.info)
-    except (OSError, ValueError, RecursionError):
+    except Exception:
         replay = None
-    write(folder / (venue+".json"), dict(venue=venue, currency="INR", provider="UPSTOX", paper_only=True,
-          order_authority=False, updated_ms=now, status=status, instruments=count, ready=len(good),
-          model_sha256=model.sha, live=ledger.project(book, good, now), replay=replay))
+    try:
+        write(folder / (venue+".json"), dict(venue=venue, currency="INR", provider="UPSTOX", paper_only=True,
+              order_authority=False, updated_ms=now, status=status, instruments=count, ready=len(good),
+              model_sha256=model.sha, live=ledger.project(book, good, now), replay=replay))
+    except Exception as exc:
+        print(venue, "paper dashboard unavailable:", type(exc).__name__, flush=True)
 
 
 async def watch(model, folder):

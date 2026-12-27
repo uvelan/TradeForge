@@ -44,6 +44,8 @@ Run one supervisor in the foreground. For a single UTC session use `python -B -m
 
 The supervisor writes a heartbeat during polling. It excludes duplicate supervisors, limits restarts to three per UTC day and waits across daily close and weekends. The configured end is 20:45 UTC. The supervisor begins draining by 20:44 UTC and the paper engine applies its own cutoff. A pause blocks admissions and preserves protection. A directly observed pause and resume can advance the control revision. Changed profile, plan, skipped control history, emergency, missing prices or reversed clock require inspection. Never clear a safety gate to make a test pass.
 
+The supervisor checks the child writer, session and durable book progress. Its status display cannot authorize entries. If the session was supervised or a prior supervisor left an `admission.json` record, the single-session command reports `SUPERVISOR_REQUIRED` and only protects outstanding positions. Resume under the supervisor even if the record is from an earlier date. Keep the record intact. A new grant requires fresh progress and a reconciled protection cycle.
+
 ## Stop, verify and roll back
 
 From another shell using the same environment run

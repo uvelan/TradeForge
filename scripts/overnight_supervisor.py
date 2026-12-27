@@ -1,6 +1,10 @@
 from datetime import date, datetime, timezone
 import json, os, sqlite3, time
 from pathlib import Path
+from contextlib import closing
+from uuid import uuid4
+
+STALE_MS = 30_000
 
 STATES = {"RUNNING", "PAUSED", "EMERGENCY", "OFF"}
 TERMINAL = {"stopped", "max_restarts", "manual_stop", "emergency", "weekend", "expired_day"}
@@ -28,12 +32,110 @@ def _touch_stop(base: Path, day: str) -> None:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("stop\n", encoding="utf-8")
 
-def _write_state(base: Path, phase: str, hb: int, day: str, retries: int) -> None:
-    tmp = base / "supervisor.json.tmp"
-    with tmp.open("w", encoding="utf-8") as f:
-        json.dump({"phase": phase, "last_heartbeat": hb, "day": day, "retries": retries}, f, sort_keys=True)
-        f.flush(); os.fsync(f.fileno())
-    os.replace(tmp, base / "supervisor.json")
+def durable_save(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix("." + uuid4().hex)
+    try:
+        with tmp.open("x", encoding="utf-8") as f:
+            json.dump(data, f)
+            f.flush()
+            os.fsync(f.fileno())
+        for attempt in range(7):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:
+                if attempt == 6:
+                    raise
+                time.sleep(.05 * (attempt + 1))
+        if os.name == "posix":
+            fd = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _write_state(base: Path, phase: str, hb: int, day: str, retries: int, **progress) -> None:
+    try:
+        durable_save(base / "supervisor.json", dict(phase=phase, last_heartbeat=hb, day=day,
+                                                   retries=retries, **progress))
+    except OSError as error:
+        print("SUPERVISOR_PUBLICATION_DEGRADED", type(error).__name__, flush=True)
+
+
+def session_key(book):
+    return [book["started_ms"], book["run"], book["config"]["revision"]]
+
+
+def _progress(base, child, ms):
+    """Only the worker's committed book counts as progress. Never trust a UI projection."""
+    try:
+        book = json.loads((base / child["day"] / "book.json").read_bytes())
+        stamp = book["updated_ms"]
+        if type(stamp) is not int:
+            return "invalid", None
+        if not child["writer"] or book.get("writer") != child["writer"]:
+            if ("progress" not in child and stamp < child["launch"]
+                    and ms-child["launch"] <= STALE_MS):
+                return "starting", None
+            return "wrong_writer", stamp
+        key = session_key(book)
+        day = datetime.fromtimestamp(key[0]/1000, timezone.utc).date().isoformat()
+        if (day != child["day"] or book["version"] != 3 or book["order_authority"] is not False
+                or book["diagnostic_only"] is not True or key != child.setdefault("session", key)):
+            return "wrong_session", stamp
+        if stamp > ms or stamp < max(child.get("progress", 0), key[0], child["launch"]):
+            return "clock_reversed", stamp
+        child["progress"] = stamp
+        child["revision"] = book["control_revision"]
+        child["protecting"] = (book.get("research_invalid") or book.get("reconciliation")
+                               or book["status"] in {"DRAINING", "STOPPED"})
+        if ms-stamp > STALE_MS:
+            return "stale", stamp
+        protected = book.get("protected_ms")
+        if type(protected) is not int or not child.get("blocked_at", child["launch"]) <= protected <= stamp:
+            return "recovering", stamp
+        return "fresh", stamp
+    except FileNotFoundError:
+        return ("starting" if "progress" not in child and ms-child["launch"] <= STALE_MS
+                else "missing"), None
+    except (OSError, ValueError, KeyError, TypeError, OverflowError):
+        return "invalid", None
+
+
+def _observe(base, child, phase, ms, snap, pin):
+    health, stamp = _progress(base, child, ms)
+    if health not in {"fresh", "starting"}:
+        if health != child.get("health"):
+            print("OVERNIGHT_DEGRADED", child["day"], health, flush=True)
+        if phase in {"running", "paused_protect"}:
+            phase = "degraded"
+    child["health"] = health
+    blocked = (phase != "running" or health != "fresh" or child["protecting"]
+               or not snap["registered"] or not snap.get("ready", True)
+               or pin != [snap["profile"], snap["plan"], snap["revision"]]
+               or child["revision"] != snap["revision"] or child["session"][2] != snap["plan"])
+    if blocked:
+        child.setdefault("blocked_at", ms)
+    else:
+        child.pop("blocked_at", None)
+    gate = dict(writer=child["writer"], day=child["day"], session=child.get("session"),
+                revision=child.get("revision"), checked_ms=ms, blocked=bool(blocked))
+    try:
+        durable_save(base / "admission.json", gate)
+    except OSError:
+        child.setdefault("blocked_at", ms)
+        # A previous grant may still be readable. Revoke it or latch a drain.
+        try:
+            (base / "admission.json").unlink(missing_ok=True)
+        except OSError:
+            _touch_stop(base, child["day"])
+        phase, blocked = "admission_write_error", True
+    return phase, dict(worker_health=health, worker_day=child["day"], worker_ms=stamp,
+                       worker_age_ms=None if stamp is None else ms-stamp, admissions_blocked=bool(blocked))
 
 def _lock(base: Path):
     conn = sqlite3.connect(base / "supervisor.db", timeout=0, isolation_level=None)
@@ -82,6 +184,12 @@ def _follow_controls(conn, meta, snap):
 
 
 def _launch(base, conn, meta, snap, pin, day, weekday, expired, stop_latched, allow_renewal, inspect, renew, spawn, clock):
+    if (base / "worker.sqlite3").exists():
+        try:
+            with closing(sqlite3.connect(base / "worker.sqlite3", timeout=0)) as probe:
+                probe.execute("BEGIN IMMEDIATE")
+        except sqlite3.Error:
+            return "worker_busy", None
     orphan = snap["oldest"] is not None
     if not orphan:
         if snap["state"] == "EMERGENCY":
@@ -128,16 +236,23 @@ def run(base: Path, inspect, renew, spawn, publish, *, allow_renewal=False,
     locked = _lock(base)
     if locked is None: return "duplicate_owner"
     conn, meta = locked; proc = None
+    child = None
+    last = 0
     try:
         while True:
             ms, day, weekday, expired = _now(clock)
-            if meta["day"] > day:
+            if meta["day"] > day or ms < last:
+                if child:
+                    _touch_stop(base, child["day"])
                 _write_state(base, "clock_reversed", ms, day, meta["retries"])
                 return "clock_reversed"
+            last = ms
             if meta["day"] != day:
                 meta.update(day=day, retries=0, started=False, published=""); _save(conn, meta)
-            if proc is not None and proc.poll() is not None: proc = None
+            if proc is not None and proc.poll() is not None:
+                proc = child = None
             stop_latched = (base / "stop").exists() or (base / day / "stop").exists()
+            snap = None
             try: snap = inspect()
             except Exception: phase = "child_inspect_error" if proc is not None else "inspect_error"
             else:
@@ -162,7 +277,22 @@ def run(base: Path, inspect, renew, spawn, publish, *, allow_renewal=False,
                 else:
                     phase, proc = _launch(base, conn, meta, snap, [snap["profile"], snap["plan"], snap["revision"]],
                                           day, weekday, expired, stop_latched, allow_renewal, inspect, renew, spawn, clock)
-            _write_state(base, phase, ms, day, meta["retries"])
+                    if proc is not None:
+                        child = dict(day=snap["oldest"] or day, launch=ms,
+                                     writer=getattr(proc, "writer_token", None))
+            progress = {}
+            if child:
+                # inspect() may block while the worker is committing newer ticks.
+                ms = int(clock())
+                if ms < last:
+                    _touch_stop(base, child["day"])
+                    _write_state(base, "clock_reversed", ms, day, meta["retries"], admissions_blocked=True)
+                    return "clock_reversed"
+                if ms-last > STALE_MS:
+                    phase = "stale_inspection"
+                last = ms
+                phase, progress = _observe(base, child, phase, ms, snap, meta["pin"])
+            _write_state(base, phase, ms, day, meta["retries"], **progress)
             if once:
                 return phase
             if proc is None and phase in TERMINAL:

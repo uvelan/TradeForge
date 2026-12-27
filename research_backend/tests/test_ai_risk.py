@@ -12,6 +12,12 @@ def trades():
         net_r=[2.,-1.,2.,2.,-1.,2.,2.,1.],held=10,reason=1,pair=0,strategy=0))
 
 
+def test_empty_or_below_cutoff_book_stays_flat():
+    rows = trades()
+    assert book(rows.iloc[:0], .1).empty
+    assert book(rows.assign(score=-1.), .1).empty
+
+
 def test_serial_positions_ties_pause_and_daily_stop():
     rows=trades()
     assert book(rows,.1).index.tolist()==[1,4,7]

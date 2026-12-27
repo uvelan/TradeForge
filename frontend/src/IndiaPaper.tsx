@@ -4,8 +4,10 @@ import './indiaPaper.css';
 
 type Venue='NSE'|'BSE';
 type Trade={symbol:string;score:number;opened_ms:number;closed_ms:number|null;buy:number;sell:number|null;
+  exposure?:'OPEN'|'UNVERIFIED'|'CLOSED';valuation?:'REALIZED'|'MARKED'|'UNPRICED';session?:string;
   mark:number|null;mark_ms:number|null;mark_until_ms:number|null;fees:number|null;realized:number|null;floating:number|null};
 type Book={venue:Venue;day:string;trades:Trade[];realized:number;floating:number|null;pending:number;scored:number;
+  closed_unpriced?:number;reserved?:number;complete?:boolean;
   signals:number;blocked:number;last_scan:number|null;
   model:{model_format?:string;sha256:string;id:string;threshold:number;unit:'bps'|'probability';audit_bps:number|null}};
 type Snapshot={venue:Venue;paper_only:true;order_authority:false;provider:'UPSTOX';currency:'INR';
@@ -29,7 +31,15 @@ function checked(x:Snapshot,venue:Venue){
   for(const b of x.replay?[x.live,x.replay]:[x.live]){
     if(b.venue!==venue||b.model.sha256!==x.model_sha256||!Number.isFinite(b.model.threshold)||
         (b.model.audit_bps!==null&&!Number.isFinite(b.model.audit_bps))||!Array.isArray(b.trades)||
-        b.trades.some(t=>!Number.isFinite(t.score)||!Number.isSafeInteger(t.opened_ms)))throw Error();
+        !Number.isSafeInteger(b.realized)||(b.floating!==null&&!Number.isSafeInteger(b.floating))||
+        b.trades.some(t=>!Number.isFinite(t.score)||!Number.isSafeInteger(t.opened_ms)||
+          !Number.isSafeInteger(t.buy)||t.buy<=0||(t.closed_ms!==null&&!Number.isSafeInteger(t.closed_ms))||
+          (t.exposure!==undefined&&(t.exposure==='CLOSED')!==(t.closed_ms!==null))||
+          (t.realized!==null&&(!Number.isSafeInteger(t.realized)||t.closed_ms===null))))throw Error();
+    const unknown=b.trades.filter(t=>t.closed_ms!==null&&t.realized===null).length;
+    if((b.closed_unpriced!==undefined&&b.closed_unpriced!==unknown)||
+        (unknown>0&&(b.complete!==false||b===x.replay))||
+        b.realized!==b.trades.reduce((sum,t)=>sum+(t.realized??0),0))throw Error();
   }
   return x;
 }
@@ -66,10 +76,12 @@ export function IndiaPaper({venue,openLab}:{venue:Venue;openLab:()=>void}){
   const stale=error||age<0||age>(active?20000:150000);
   const status=stale?'Feed stale':labels[snapshot.status]??snapshot.status.replaceAll('_',' ').toLowerCase();
   const open=book.trades.filter(t=>t.closed_ms===null);
-  const priced=(t:Trade)=>!stale&&snapshot.status==='NORMAL_OPEN'&&t.mark_ms!=null&&t.mark_until_ms!=null&&
+  const unknown=book.trades.filter(t=>t.closed_ms!==null&&t.realized===null).length;
+  const reserved=book.trades.reduce((sum,t)=>sum+(t.realized===null?t.buy:0),0);
+  const priced=(t:Trade)=>t.exposure!=='UNVERIFIED'&&!stale&&snapshot.status==='NORMAL_OPEN'&&t.mark_ms!=null&&t.mark_until_ms!=null&&
     now>=t.mark_ms&&now<=t.mark_until_ms&&now-t.mark_ms<=10000;
   const floating=open.every(priced)?book.floating:null;
-  const net=floating===null?null:book.realized+floating;
+  const net=floating===null||unknown||book.complete===false?null:book.realized+floating;
   const model=book.model;
   const score=(n:number)=>model.unit==='probability'?(n*100).toFixed(2)+'%':n.toFixed(2)+' bps';
   const rows=[...book.trades].reverse();
@@ -85,9 +97,14 @@ export function IndiaPaper({venue,openLab}:{venue:Venue;openLab:()=>void}){
     </div>
     <div className="ip-note">{replay?'Historical replay · Next open to 15-minute close · Excludes spread and slippage':
       'Live paper · One share per position · '+(stale?'Quotes unavailable':snapshot.ready+'/10 fresh quotes at last update')} · {book.day} · INR · No broker orders</div>
+    {reserved>0&&<p className="ip-note ip-warning" role="status">
+      Entries paused · {money(reserved)} reserved{unknown>0&&' · '+unknown+' closed without a price'}
+      {net===null&&' · P&L incomplete'}
+    </p>}
+    {rows.some(t=>t.session&&t.session!==book.day)&&<p className="ip-note">Includes prior-session adjustments</p>}
     <dl className="ip-summary">
       <div><dt>Net P&amp;L</dt><dd className={tone(net)}>{money(net)}</dd></div>
-      <div><dt>Realized</dt><dd className={tone(book.realized)}>{money(book.realized)}</dd></div>
+      <div><dt>{unknown?'Known realized':'Realized'}</dt><dd className={tone(book.realized)}>{money(book.realized)}</dd></div>
       <div><dt>Floating</dt><dd className={tone(floating)}>{money(floating)}</dd></div>
       <div><dt>Open / closed</dt><dd>{open.length} / {book.trades.length-open.length}</dd></div>
     </dl>
@@ -101,11 +118,11 @@ export function IndiaPaper({venue,openLab}:{venue:Venue;openLab:()=>void}){
     </div>:<div className="ip-list" tabIndex={0} role="region" aria-label="Trade history">
       <table><thead><tr>{['Symbol','Score','Entry IST','Buy','Exit IST','Sell / mark','Est. fees','Net P&L'].map(t=><th key={t}>{t}</th>)}</tr></thead>
         <tbody>{rows.map(t=>{
-          const closed=t.closed_ms!==null,valid=closed||priced(t);
+          const closed=t.closed_ms!==null,valid=closed?t.realized!==null:priced(t);
           const pnl=closed?t.realized:valid?t.floating:null;
           return <tr key={t.symbol+t.opened_ms}><th>{t.symbol}</th><td>{score(t.score)}</td>
-            <td>{clock.format(t.opened_ms)}</td><td>{money(t.buy)}</td>
-            <td>{t.closed_ms?clock.format(t.closed_ms):'Open'}</td>
+            <td>{t.session&&t.session!==book.day&&<span>{t.session} </span>}{clock.format(t.opened_ms)}</td><td>{money(t.buy)}</td>
+            <td>{t.closed_ms!==null?clock.format(t.closed_ms):t.exposure==='UNVERIFIED'?'Unverified':'Open'}</td>
             <td>{money(closed?t.sell:valid?t.mark:null)}</td><td>{valid?money(t.fees):'—'}</td>
             <td className={tone(pnl)}>{money(pnl)}</td></tr>;
         })}</tbody>

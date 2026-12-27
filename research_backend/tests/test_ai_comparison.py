@@ -44,6 +44,44 @@ def test_emergency_restart_drains_without_models_and_preserves_original_desk(mon
     assert paper_ledger.audit(paper_desk.FX) == original
 
 
+@pytest.mark.parametrize("failure", ["summary", "status.json", "panel.json"])
+def test_projection_failure_cannot_interrupt_protection(monkeypatch, tmp_path, failure, capsys):
+    sim, path, prior = outstanding(monkeypatch, tmp_path)
+    session, cfg = cmp.start(sim.now, None, path)
+    original, save = cmp.report, cmp.save
+    steps = []
+
+    def report(*args, **kwargs):
+        if failure == "summary" and len(steps) < 2:
+            raise ValueError("bad summary")
+        return original(*args, **kwargs)
+
+    def write(target, data):
+        if target.name == failure and len(steps) < 2:
+            raise PermissionError("publication denied")
+        save(target, data)
+
+    def advance(_):
+        steps.append(cmp._checkpoint(path))
+        assert len(steps) <= 2
+        if failure == "status.json":
+            assert (tmp_path / "panel.json").exists()
+        if failure == "panel.json":
+            assert (tmp_path / "status.json").exists()
+        sim.tick(dict.fromkeys(cmp.LOCAL, 110346) if len(steps) == 2 else None)
+
+    monkeypatch.setattr(cmp, "save", write)
+    monkeypatch.setattr(cmp, "report", report)
+    monkeypatch.setattr(cmp.time, "sleep", advance)
+    cmp.monitor(path.parent, session, cfg, None)
+    assert len(steps) == 2
+    assert not cmp._exposed(cmp._checkpoint(path))
+    assert len(cmp._checkpoint(path)["books"]["A"]["state"]["episodes"]) == 4
+    assert json.loads((tmp_path / "status.json").read_bytes())["updated_ms"] == sim.now
+    assert json.loads((tmp_path / "panel.json").read_bytes())["updated_ms"] == sim.now
+    assert capsys.readouterr().out.count("PUBLICATION_DEGRADED") == 1
+
+
 def test_paused_restart_protects_existing_risk_without_new_reservations(monkeypatch, tmp_path):
     sim, path, prior = outstanding(monkeypatch, tmp_path)
     change("PAUSE")

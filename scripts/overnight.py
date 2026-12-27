@@ -7,6 +7,7 @@ import sqlite3
 import subprocess
 from contextlib import closing
 import sys
+from uuid import uuid4
 
 from research_backend.app import db, paper_desk as desk, paper_runtime as runtime
 from research_backend.app.markets import instrument_registry as registry, providers, stream_store
@@ -189,8 +190,12 @@ def main():
         (base/"stop").touch()
     elif args.action == "watch":
         def spawn():
-            return subprocess.Popen([sys.executable, "-B", "-m", "scripts.ai_comparison", "--overnight"],
+            token = uuid4().hex
+            proc = subprocess.Popen([sys.executable, "-B", "-m", "scripts.ai_comparison",
+                                     "--overnight", "--writer-token", token],
                                     cwd=Path(__file__).resolve().parents[1])
+            proc.writer_token = token
+            return proc
 
         print(overnight_supervisor.run(base, inspect_desk, renew, spawn,
                                        lambda day: overnight_runtime.publish(base/day),
@@ -208,7 +213,14 @@ def main():
     else:
         from research_backend.app.agent_live_ai import project_comparison
         if (base/"supervisor.json").exists():
-            print((base/"supervisor.json").read_text(encoding="utf8"))
+            state = json.loads((base/"supervisor.json").read_bytes())
+            now = providers.now()
+            state["supervisor_age_ms"] = now - state["last_heartbeat"]
+            if state.get("worker_ms") is not None:
+                state["worker_age_ms"] = now - state["worker_ms"]
+            if not 0 <= state["supervisor_age_ms"] <= overnight_supervisor.STALE_MS:
+                state["phase"] = "stale_supervisor"
+            print(json.dumps(state))
         if (base/"status.json").exists():
             # Recheck heartbeat and quote freshness even if the writer has stopped.
             raw = json.loads((base/"status.json").read_bytes())

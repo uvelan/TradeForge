@@ -2,6 +2,8 @@ import asyncio
 from datetime import date, timedelta
 import hashlib
 import json
+import sqlite3
+from contextlib import closing
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -254,3 +256,282 @@ def test_healthy_exit_during_slow_exchange_and_candle_load(tmp_path,monkeypatch)
     snap = desk.read(tmp_path/"NSE.json")
     assert snap["replay"] is None
     assert snap["live"]["trades"][0]["closed_ms"] == due+4000
+
+NEXT = DAY + timedelta(days=1)
+NEXT_T = T + 86400000
+DUE = T + 15*60000
+
+
+def outage(folder):
+    model = candidate("NSE")
+    book = signalled("NSE")
+    desk.publish(folder, model, book, "NORMAL_OPEN", quote("NSE", T+500), 10, T+600, session=True)
+    desk.publish(folder, model, book, "UNAVAILABLE", {}, 0, signals.opening(DAY)+375*60000)
+    return dict(kind="PAPER_EXIT", source_id="verified-1", venue="NSE", symbol=SYMBOL, day=str(DAY),
+                model_sha256=model.sha, opened_ms=T+500, closed_ms=DUE, sell=None)
+
+
+def test_outage_blocks_next_day_and_rejects_wrong_evidence(tmp_path, monkeypatch):
+    monkeypatch.setattr(view, "ROOT", tmp_path)
+    model = candidate("NSE")
+    receipt = outage(tmp_path)
+    book = desk.load_book(tmp_path, model, NEXT)
+    desk.publish(tmp_path, model, book, "NORMAL_OPEN", quote("NSE", NEXT_T), 10, NEXT_T, session=True)
+    snap = view.snapshot("NSE", Response())
+    t = snap["live"]["trades"][0]
+    assert snap["status"] == "UNRESOLVED" and t["exposure"] == "UNVERIFIED"
+    assert t["closed_ms"] is t["realized"] is t["mark"] is None
+    assert snap["live"]["reserved"] == t["buy"] and not snap["live"]["complete"]
+    original = (tmp_path/"NSE-state.json").read_bytes()
+    for changes in [dict(venue="BSE"), dict(symbol="TCS"), dict(day=str(NEXT)), dict(closed_ms=NEXT_T),
+                    dict(closed_ms=DUE-1), dict(closed_ms=signals.opening(DAY)+375*60000),
+                    dict(sell=0), dict(kind="QUOTE"), dict(model_sha256="wrong"), dict(source_id="")]:
+        bad = dict(receipt, **changes)
+        with pytest.raises(ValueError):
+            desk.reconcile(tmp_path, model, bad, ledger.digest(bad), NEXT_T)
+    with pytest.raises(ValueError):
+        desk.reconcile(tmp_path, model, receipt, "wrong", NEXT_T)
+    assert (tmp_path/"NSE-state.json").read_bytes() == original
+    assert not (tmp_path/f"NSE-{DAY}.json").exists()
+
+
+def test_archived_unpriced_reserve_restart_and_exactly_once_settlement(tmp_path, monkeypatch):
+    monkeypatch.setattr(view, "ROOT", tmp_path)
+    model = candidate("NSE")
+    receipt = outage(tmp_path)
+    assert desk.reconcile(tmp_path, model, receipt, ledger.digest(receipt), NEXT_T)
+    # Stop after archive creation, before the next day's first state write.
+    book = desk.load_book(tmp_path, model, NEXT)
+    path = tmp_path/f"NSE-{DAY}.json"
+    archive = path.read_bytes()
+    assert desk.load_book(tmp_path, model, NEXT) == book
+    assert len(book["carry"]) == 1 and not book["trades"]
+    assert not desk.reconcile(tmp_path, model, receipt, ledger.digest(receipt), NEXT_T)
+    ledger.scan(book, model, NEXT, 30, ({}, {("NSE","TCS"):object()}), NEXT_T+100)
+    assert book["blocked"] == 1 and not ledger.pending_signals(book)
+    desk.publish(tmp_path, model, book, "NORMAL_OPEN", quote("NSE", NEXT_T+200), 10, NEXT_T+200, session=True)
+    snap = view.snapshot("NSE", Response())
+    live = snap["live"]
+    t = live["trades"][0]
+    assert t["exposure"] == "CLOSED" and t["valuation"] == "UNPRICED"
+    assert t["realized"] is t["fees"] is t["sell"] is None and t["closed_ms"] == DUE
+    assert not live["complete"] and live["reserved"] == 10002 and live["closed_unpriced"] == 1
+    assert live["realized"] == 0 and live["floating"] == 0
+    assert view.validated_replay(live, "NSE", model.info) is None
+    desk.write(tmp_path/"NSE.json", dict(snap, live=dict(live,complete=True)))
+    with pytest.raises(HTTPException):
+        view.snapshot("NSE", Response())
+    priced = dict(receipt, source_id="verified-2", sell=10100)
+    assert desk.reconcile(tmp_path, model, priced, ledger.digest(priced), NEXT_T+300)
+    assert not desk.reconcile(tmp_path, model, priced, ledger.digest(priced), NEXT_T+400)
+    conflict = dict(priced, sell=9999)
+    with pytest.raises(ValueError):
+        desk.reconcile(tmp_path, model, conflict, ledger.digest(conflict), NEXT_T+500)
+    book = desk.load_book(tmp_path, model, NEXT)
+    assert len(book["carry"][0]["evidence"]) == 2
+    desk.publish(tmp_path, model, book, "NORMAL_OPEN", {}, 0, NEXT_T+600, session=True)
+    live = view.snapshot("NSE", Response())["live"]
+    assert live["complete"] and not live["reserved"]
+    assert live["realized"] == ledger.net("NSE", 10002, 10100)[0]
+    assert path.read_bytes() == archive
+    assert not desk.load_book(tmp_path, model, NEXT+timedelta(days=1))["carry"]
+
+
+def test_mixed_positions_only_known_amounts_count(tmp_path):
+    receipt = outage(tmp_path)
+    model = candidate("NSE")
+    book = desk.load_book(tmp_path, model, DAY)
+    first = dict(book["trades"][0], symbol="TCS")
+    ledger.close("NSE", first, DUE, 9950)
+    book["trades"].insert(0, first)
+    ledger.resolve(book, receipt, ledger.digest(receipt), NEXT_T)
+    live = ledger.project(book, {}, NEXT_T)
+    assert live["realized"] == first["realized"] < 0 and not live["complete"]
+    assert view.Book.model_validate(live).reserved == 10002
+    with pytest.raises(ValueError, match="Inconsistent paper totals"):
+        view.Book.model_validate(dict(live, trades=live["trades"]*2, realized=live["realized"]*2,
+                                      reserved=20004, closed_unpriced=2))
+
+
+@pytest.mark.parametrize("damage", ["missing_state", "missing_carry", "altered_buy"])
+def test_restart_requires_all_archived_reserves(tmp_path, damage):
+    model = candidate("NSE")
+    receipt = outage(tmp_path)
+    desk.reconcile(tmp_path, model, receipt, ledger.digest(receipt), NEXT_T)
+    following = desk.load_book(tmp_path, model, NEXT)
+    desk.publish(tmp_path, model, following, "CLOSED", {}, 0, NEXT_T+10)
+    archive = tmp_path/f"NSE-{DAY}.json"
+    original = archive.read_bytes()
+    path = tmp_path/"NSE-state.json"
+    book = desk.read(path)
+    if damage == "missing_state":
+        path.rename(tmp_path/"missing.json")
+    else:
+        if damage == "missing_carry":
+            book["carry"] = []
+        else:
+            book["carry"][0]["buy"] = 1
+        desk.write(path, book)
+    with pytest.raises(ValueError):
+        desk.load_book(tmp_path, model, NEXT)
+    assert desk.read(path) == (None if damage == "missing_state" else book)
+    assert archive.read_bytes() == original
+
+
+def test_direct_priced_resolution_after_outage_cannot_be_replayed(tmp_path):
+    receipt = dict(outage(tmp_path), sell=10050)
+    model = candidate("NSE")
+    assert desk.reconcile(tmp_path, model, receipt, ledger.digest(receipt), NEXT_T)
+    assert not desk.reconcile(tmp_path, model, receipt, ledger.digest(receipt), NEXT_T+500)
+    assert not desk.load_book(tmp_path, model, NEXT)["carry"]
+    assert desk.read(tmp_path/f"NSE-{DAY}.json")["trades"][0]["realized"] == ledger.net("NSE",10002,10050)[0]
+
+
+def test_reconcile_refuses_active_writer_and_tampered_evidence(tmp_path):
+    receipt = outage(tmp_path)
+    path = tmp_path/"NSE-state.json"
+    original = path.read_bytes()
+    model = candidate("NSE")
+    with closing(sqlite3.connect(tmp_path/"writer.sqlite3")) as writer:
+        writer.execute("BEGIN IMMEDIATE")
+        with pytest.raises(sqlite3.OperationalError, match="locked"):
+            desk.reconcile(tmp_path, model, receipt, ledger.digest(receipt), NEXT_T)
+    assert original == path.read_bytes()
+    assert desk.reconcile(tmp_path, model, receipt, ledger.digest(receipt), NEXT_T)
+    record = desk.read(path)
+    record["trades"][0]["evidence"][0]["receipt"]["source_id"] = "altered"
+    desk.write(path, record)
+    with pytest.raises(ValueError, match="exit evidence"):
+        desk.load_book(tmp_path, model, NEXT)
+    assert not (tmp_path/f"NSE-{DAY}.json").exists()
+
+
+def test_rollback_cannot_ignore_newer_or_conflicting_archive(tmp_path):
+    model = candidate("NSE")
+    state = tmp_path/"NSE-state.json"
+    desk.write(state, ledger.empty(model, DAY))
+    original = state.read_bytes()
+    desk.write(tmp_path/f"NSE-{DAY}.json", dict(ledger.empty(model, DAY), blocked=1))
+    with pytest.raises(ValueError, match="Conflicting paper archive"):
+        desk.load_book(tmp_path, model, DAY)
+    desk.write(tmp_path/f"NSE-{DAY}.json", ledger.empty(model, DAY))
+    desk.write(tmp_path/f"NSE-{NEXT}.json", ledger.empty(model, NEXT))
+    with pytest.raises(ValueError, match="newer"):
+        desk.load_book(tmp_path, model, NEXT+timedelta(days=1))
+    assert state.read_bytes() == original
+
+
+def test_invalid_pending_decision_never_enters():
+    for change in [dict(due=T+150), dict(expiry=T+60001), dict(at=T-1),
+                   dict(symbol="TCS"), dict(score=float("inf"))]:
+        book = signalled("NSE")
+        book["decisions"]["30:INFY"].update(change)
+        with pytest.raises(ValueError, match="pending"):
+            ledger.validate(book)
+        assert book["trades"] == []
+    book = signalled("NSE")
+    book["decisions"]["30:INFY"]["due"] = T+200
+    ledger.advance(book, quote("NSE", T+200), T+200, market_open=True)
+    assert book["trades"] == []
+
+
+def test_restart_between_legacy_archive_and_rollover_keeps_both_files(tmp_path):
+    model = candidate("NSE")
+    outage(tmp_path)
+    path = tmp_path/"NSE-state.json"
+    old = desk.read(path)
+    del old["schema"], old["carry"]
+    ledger.close("NSE", old["trades"][0], DUE, 9930)
+    archive = tmp_path/f"NSE-{DAY}.json"
+    original = json.dumps(old, indent=2).encode()
+    path.write_bytes(original)
+    archive.write_bytes(original)
+    for _ in range(2):
+        following = desk.load_book(tmp_path, model, NEXT)
+        assert following["day"] == str(NEXT) and not following["trades"] and not following["carry"]
+        assert path.read_bytes() == archive.read_bytes() == original
+    desk.write(archive, dict(old, blocked=old["blocked"]+1))
+    with pytest.raises(ValueError, match="Conflicting paper archive"):
+        desk.load_book(tmp_path, model, NEXT)
+    assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize("damage", ["lost", "orphan", "duplicate", "wrong_due", "future_entry", "future_exit"])
+def test_inconsistent_fills_never_roll_over(tmp_path, damage):
+    outage(tmp_path)
+    path = tmp_path/"NSE-state.json"
+    book = desk.read(path)
+    t = book["trades"][0]
+    decision = book["decisions"]["30:INFY"]
+    if damage == "lost":
+        book["trades"] = []
+    elif damage == "orphan":
+        decision["state"] = "PASS"
+    elif damage == "duplicate":
+        book["decisions"]["duplicate"] = decision
+    elif damage == "wrong_due":
+        decision["due"] += 1
+    elif damage == "future_entry":
+        book["updated_ms"] = t["opened_ms"]-1
+    else:
+        ledger.close("NSE", t, DUE, 9900)
+        book["updated_ms"] = DUE-1
+    desk.write(path, book)
+    before = path.read_bytes()
+    with pytest.raises(ValueError):
+        desk.load_book(tmp_path, candidate("NSE"), NEXT)
+    assert path.read_bytes() == before and not (tmp_path/f"NSE-{DAY}.json").exists()
+
+
+def test_unambiguous_legacy_only_and_archive_collision(tmp_path):
+    model = candidate("NSE")
+    outage(tmp_path)
+    path = tmp_path/"NSE-state.json"
+    old = desk.read(path)
+    del old["schema"], old["carry"]
+    desk.write(path, old)
+    assert desk.load_book(tmp_path, model, NEXT)["day"] == str(DAY)
+    old["trades"][0]["closed_ms"] = DUE
+    desk.write(path, old)
+    with pytest.raises(ValueError):
+        desk.load_book(tmp_path, model, NEXT)
+    ledger.close("NSE", old["trades"][0], DUE, 9930)
+    desk.write(path, old)
+    archive = tmp_path/f"NSE-{DAY}.json"
+    desk.write(archive, {"conflict": True})
+    with pytest.raises(ValueError):
+        desk.load_book(tmp_path, model, NEXT)
+    assert desk.read(archive) == {"conflict": True}
+
+
+@pytest.mark.parametrize("failure", ["projection", "publication"])
+def test_publication_failure_does_not_interrupt_exits(tmp_path, monkeypatch, failure):
+    model = candidate("NSE")
+    book = signalled("NSE")
+    write = desk.write
+
+    def fail(*args):
+        raise OSError("denied")
+
+    if failure == "projection":
+        monkeypatch.setattr(ledger, "project", fail)
+    else:
+        monkeypatch.setattr(desk, "write", lambda path,data: fail() if path.name=="NSE.json" else write(path,data))
+    for at in (T+500, DUE):
+        desk.publish(tmp_path, model, book, "NORMAL_OPEN", quote("NSE", at), 10, at, session=True)
+        book = desk.load_book(tmp_path, model, DAY)
+    assert book["trades"][0]["closed_ms"] == DUE
+    monkeypatch.setattr(desk, "write", fail)
+    before = desk.load_book(tmp_path, model, DAY)
+    with pytest.raises(OSError):
+        desk.publish(tmp_path, model, book, "NORMAL_OPEN", {}, 0, DUE+200, session=True)
+    assert book == before
+
+
+def test_one_open_share_blocks_other_pending_listings():
+    book = signalled("NSE")
+    book["decisions"]["30:TCS"] = dict(book["decisions"]["30:INFY"], symbol="TCS")
+    q = quote("NSE", T+500)
+    q["TCS"] = dict(q["INFY"], symbol="TCS")
+    ledger.advance(book, q, T+500, market_open=True)
+    assert len(book["trades"]) == 1 and book["blocked"] == 1 and ledger.reserved(book)==10002

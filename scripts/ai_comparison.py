@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime
 import json
 import sqlite3
 import time
+from uuid import uuid4
 
 from fastapi import HTTPException
 
@@ -15,7 +16,15 @@ from research_backend.app import (agent_live_ai, db, paper_cycle as cycle, paper
 from research_backend.app.markets import providers, stream_plan
 from research_backend.app.markets.contracts import digest
 from research_backend.app.paper_budget import Blocked, require
-from scripts.ai_history import LOCAL, ROOT, save
+from scripts.ai_history import LOCAL, ROOT, save as publish_json
+from scripts import overnight_supervisor as supervision
+
+
+def save(path, data):
+    if path.name == "book.json":
+        supervision.durable_save(path, data)
+    else:
+        publish_json(path, data)
 
 BASE = ROOT / "fx-comparison"
 ARMS = {"A": (), "B": ("ml",), "C": ("ml", "gemma"), "D": ("ml", "gemma", "bonsai"),
@@ -65,6 +74,7 @@ class Book:
     diagnostic_only = True
     owners = None
     paused = False
+    admission = None
 
     def __init__(self, conn, at, arm, book, records, config):
         self.conn, self.at, self.arm, self.data, self.records = conn, at, arm, book, records
@@ -103,6 +113,8 @@ class Book:
         data = request if isinstance(request, dict) else request.model_dump()
         evidence = dict(risk_session=paper_goals.session_id(dict(venue="FX"), self.at))
         if action == "RESERVE" or (action == "FILL" and request.action == "ENTRY"):
+            if self.admission:
+                require(self.admission(), "ADMISSIONS_BLOCKED")
             try:
                 evidence.update(ledger._authority(self.conn, self.state, request, self.at))
                 evidence["reservation"] = digest([self.command, len(self.data["actions"])])
@@ -110,6 +122,9 @@ class Book:
                 evidence["blocked"] = str(error)
             except HTTPException:
                 evidence["blocked"] = "UNVERIFIED_REGISTRY"
+            # The registry read can outlive the supervisor's grant.
+            if self.admission:
+                require(self.admission(), "ADMISSIONS_BLOCKED")
         self.state, result = ledger._effect(self.state, action, data, self.at, evidence)
         self.data["state"] = self.state
         receipt = dict(at=self.at, action=action, data=data, result=result)
@@ -222,7 +237,7 @@ def _control_gap(session, controls, config):
             session.get("control_state") == controls["state"] == "PAUSED")
 
 
-def tick(session, config, stop=False, *, protect_only=False):
+def tick(session, config, stop=False, *, protect_only=False, admission=None):
     with db.transaction() as conn:
         conn.execute("BEGIN")
         controls = desk.settings(conn)
@@ -255,6 +270,7 @@ def tick(session, config, stop=False, *, protect_only=False):
             if session["version"] == 3:
                 book.research = session.get("research")
             book.paused = paused
+            book.admission = admission
             book.step(config, views, errors, flatten)
         ready = [v for v in views.values() if v["assessment"]["ready"]
                  and not v.get("break") and not v.get("entry_block")]
@@ -509,7 +525,70 @@ def _reviewers(*, overnight=False):
         raise
 
 
-def watch(folder, standby=False, *, overnight=False):
+class _Admission:
+    """Only the lock-owning writer can admit from its last verified checkpoint."""
+
+    def __init__(self, folder, lock, token):
+        self.folder, self.lock = folder, lock
+        self.path = folder / "book.json"
+        self.gate = folder.parent / "admission.json"
+        self.writer = token or uuid4().hex
+        self.supervised = token is not None
+        self.verified = None
+        self.signature = self._signature()
+
+    def _signature(self):
+        try:
+            stat = self.path.stat()
+        except FileNotFoundError:
+            return None
+        return stat.st_ino, stat.st_mtime_ns, stat.st_size
+
+    def commit(self, session, protecting):
+        from scripts.overnight_runtime import reconcile
+        session["writer"] = self.writer
+        if self.supervised:
+            # A failed grant write can remove the old gate. Keep the ownership
+            # requirement on the session even across a standalone restart.
+            session["supervisor_required"] = True
+        if protecting and not session.get("research_invalid"):
+            reconcile(session)
+            session["protected_ms"] = session["updated_ms"]
+        require(self.lock.in_transaction and self._signature() == self.signature, "CHECKPOINT_CHANGED")
+        save(self.path, session)
+        self.signature = self._signature()
+        checkpoint = _checkpoint(self.path)
+        require(digest(checkpoint) == digest(session), "CHECKPOINT_MISMATCH")
+        self.verified = checkpoint
+
+    def __call__(self):
+        book = self.verified
+        if not book or not self.lock.in_transaction:
+            return False
+        try:
+            now = providers.now()
+            today = datetime.fromtimestamp(now / 1000, UTC).date().isoformat()
+            stamp = book["updated_ms"]
+            if (self._signature() != self.signature or self.folder.name != today
+                    or not 0 <= now-stamp <= supervision.STALE_MS
+                    or book["started_ms"]//86_400_000 != now//86_400_000
+                    or book["control_state"] != "RUNNING" or book.get("research_invalid")
+                    or book.get("reconciliation") or book["status"] in {"DRAINING", "STOPPED"}
+                    or (self.folder/"stop").exists() or (self.folder.parent/"stop").exists()):
+                return False
+            if not self.supervised:
+                return book.get("supervisor_required", False) is False and not self.gate.exists()
+            gate = json.loads(self.gate.read_bytes())
+            return (gate["blocked"] is False and gate["writer"] == self.writer
+                    and gate["day"] == today and gate["session"] == supervision.session_key(book)
+                    and gate["revision"] == book["control_revision"]
+                    and type(gate["checked_ms"]) is int
+                    and 0 <= now - gate["checked_ms"] <= supervision.STALE_MS)
+        except (OSError, KeyError, TypeError, ValueError):
+            return False
+
+
+def watch(folder, standby=False, *, overnight=False, writer_token=None):
     base = OVERNIGHT if overnight else BASE
     require(folder.parent == base, "WRONG_COMPARISON_ROOT")
     workers = None
@@ -522,13 +601,17 @@ def watch(folder, standby=False, *, overnight=False):
             today = folder.parent / str(datetime.fromtimestamp(at / 1000, UTC).date())
             folder = _session_folder(today)
             path = folder/"book.json"
+            admission = _Admission(folder, lock, writer_token) if overnight else None
             def resume(stamp, run):
                 return start(stamp, run, path, overnight=overnight)
             prior = _checkpoint(path) if path.exists() else None
+            if admission and not admission.supervised and (admission.gate.exists()
+                    or (prior and prior.get("supervisor_required", False) is not False)):
+                print("SUPERVISOR_REQUIRED. Protection only.", flush=True)
             if prior and _exposed(prior):
                 session, config = resume(at, prior["run"])
                 if session["status"] in ("DRAINING", "PAUSED"):
-                    return monitor(folder, session, config, None)
+                    return monitor(folder, session, config, None, admission=admission)
             try:
                 run, workers = _reviewers(overnight=True) if overnight else _reviewers()
             except Exception:
@@ -536,53 +619,97 @@ def watch(folder, standby=False, *, overnight=False):
                     raise
                 print("Reviewers unavailable, protecting outstanding comparison positions only.", flush=True)
                 session, config = resume(providers.now(), None)
-                return monitor(folder, session, config, None)
+                return monitor(folder, session, config, None, admission=admission)
             if overnight and not (prior and _exposed(prior)):
                 from scripts.overnight import inspect_desk
                 state = inspect_desk(demo=True)
                 require(state["ready"] and not (base/"stop").exists() and not (folder/"stop").exists(),
                         "CHECK_DEMO_REGISTRY_OR_STOP")
             session, config = resume(providers.now(), run)
-            monitor(folder, session, config, workers)
+            if admission and not prior:
+                # Prove persistence before the first reservation. A resumed
+                # writer must instead commit a protection-only tick first.
+                admission.commit(session, protecting=True)
+            monitor(folder, session, config, workers, admission=admission)
     finally:
         if workers:
             workers.shutdown()
-            workers.mt.shutdown()
 
 
-def monitor(folder, session, config, workers):
+def _publish_tick(base, session, views, overnight, failed):
+    def attempt(name, operation):
+        try:
+            result = operation()
+        except Exception as error:
+            if name not in failed:
+                print("PUBLICATION_DEGRADED", name, type(error).__name__, flush=True)
+            failed.add(name)
+            return None
+        if name in failed:
+            failed.remove(name)
+            print("PUBLICATION_RECOVERED", name, flush=True)
+        return result
+
+    reviewed = dict(session, reviews={}) if session.get("research_invalid") else session
+    summary = attempt("summary", lambda: report(reviewed, views=views))
+    if summary is None:
+        return
+    attempt("status", lambda: save(base/"status.json", summary))
+
+    def panel():
+        data = agent_live_ai.project_comparison(summary, session["updated_ms"], overnight=overnight)
+        if data is None:
+            raise ValueError("Invalid comparison panel")
+        save(base/"panel.json", data)
+    attempt("panel", panel)
+
+
+def monitor(folder, session, config, workers, *, admission=None):
     path = folder/"book.json"
     base = folder.parent
     overnight = session["version"] == 3
     warned = None
+    failed = set()
     while True:
+        pending = deepcopy(session)
         if workers and session["status"] != "DRAINING":
-            workers.poll(current_reviews(session))
+            workers.poll(current_reviews(pending))
         stop = (folder/"stop").exists() or (overnight and (base/"stop").exists())
-        views = tick(session, config, stop, protect_only=workers is None)
-        if workers and session["status"] in ("MONITORING", "WAITING_FOR_QUOTES"):
-            workers.poll(current_reviews(session))
-        if overnight and not session.get("research_invalid"):
-            session["review_pin"] = digest(session["reviews"])
-        save(path, session)
+        protecting = workers is None or (overnight and (not admission or not admission()))
+        views = tick(pending, config, stop, protect_only=protecting, admission=admission)
+        if overnight and not protecting and not admission():
+            # Discard the whole speculative tick if the grant expired mid-cycle.
+            # Reapply exits and cancellations from the last durable book.
+            protecting = True
+            pending = deepcopy(session)
+            stop = stop or (folder/"stop").exists() or (base/"stop").exists()
+            views = tick(pending, config, stop, protect_only=True, admission=admission)
+        if workers and pending["status"] in ("MONITORING", "WAITING_FOR_QUOTES"):
+            workers.poll(current_reviews(pending))
+        if overnight and not pending.get("research_invalid"):
+            pending["review_pin"] = digest(pending["reviews"])
+        try:
+            if admission:
+                admission.commit(pending, protecting)
+            else:
+                save(path, pending)
+        except Exception:
+            print("CHECKPOINT_FAILED", folder.name, "Reconcile before restart", flush=True)
+            raise
+        session = pending
         warning = session.get("reconciliation")
         if warning and warned != warning:
             print("RECONCILIATION_REQUIRED", folder.name, warning["blocked"],
                   "Keep the recorder running. Preserve book.json and verify the original plan,"
                   " registry and quote history. Admissions remain blocked.", flush=True)
         warned = warning
-        # A damaged research archive must not interrupt protective exits.
-        summary = report(dict(session, reviews={}) if session.get("research_invalid") else session, views=views)
-        save(base/"status.json", summary)
-        panel = agent_live_ai.project_comparison(summary,session["updated_ms"],overnight=overnight)
-        if panel:
-            try:
-                save(base/"panel.json",panel)
-            except OSError as error:
-                print("Panel update failed:",type(error).__name__,flush=True)
+        _publish_tick(base, session, views, overnight, failed)
         if overnight and session["status"] == "STOPPED" and not session.get("research_invalid"):
             from scripts.overnight_runtime import publish
-            publish(folder)
+            try:
+                publish(folder)
+            except Exception as error:
+                print("PUBLICATION_DEGRADED", "morning", type(error).__name__, flush=True)
         if session["status"] == "STOPPED" or (workers is None and not _exposed(session)):
             break
         time.sleep(1)
@@ -595,6 +722,7 @@ def main():
     action.add_argument("--report", action="store_true", help="Report the oldest unresolved session or today")
     action.add_argument("--standby", action="store_true", help="Wait for the current writer lock")
     parser.add_argument("--overnight", action="store_true", help="Use the separate twelve-book paper experiment")
+    parser.add_argument("--writer-token", help=argparse.SUPPRESS)
     args = parser.parse_args()
     base = OVERNIGHT if args.overnight else BASE
     folder = base/str(datetime.now(UTC).date())
@@ -605,7 +733,7 @@ def main():
     if args.stop:
         (_session_folder(folder)/"stop").touch()
         return
-    watch(folder, args.standby, overnight=args.overnight)
+    watch(folder, args.standby, overnight=args.overnight, writer_token=args.writer_token)
 
 
 if __name__ == "__main__":

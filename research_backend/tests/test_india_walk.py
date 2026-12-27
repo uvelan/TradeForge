@@ -84,6 +84,40 @@ def test_validation_rejects_future_missing_sparse_and_inconsistent():
     assert validation.select_config([rec,dict(rec,config_id="b",mean_net_bps=5)],["2023"])=="b"
 
 
+@pytest.mark.parametrize("priced,unknown,eligible", [
+    (0, 0, False), (99, 0, False), (100, 0, True), (194, 6, False), (195, 5, True),
+])
+def test_coverage_is_separate_from_profitability(priced, unknown, eligible):
+    records = [dict(config_id=name, split="validation", fold="2023", priced=priced,
+                    unpriced=unknown, mean_net_bps=value) for name, value in (("a", -2.), ("b", -1.))]
+    if eligible:
+        # The historical control ranks even a losing grid. This is never approval.
+        assert validation.select_config(records, ["2023"]) == "b"
+    else:
+        with pytest.raises(ValueError, match="coverage"):
+            validation.select_config(records, ["2023"])
+
+
+def test_missing_earlier_block_cannot_be_borrowed_from_another_configuration():
+    row = dict(config_id="a", split="validation", fold="2023", priced=100, unpriced=0, mean_net_bps=1.)
+    with pytest.raises(ValueError, match="coverage"):
+        validation.select_config([row, dict(row, config_id="b", fold="2024")], ["2023", "2024"])
+
+
+def test_missing_priced_listing_stops_before_training(monkeypatch, tmp_path):
+    from scripts import india_walk
+
+    days = np.arange("2022-01-01", "2026-12-24", dtype="datetime64[D]").astype(str)
+    symbols = np.resize(list(india_walk.LISTINGS), len(days))
+    net = np.zeros(len(days))
+    net[(symbols == symbols[0]) & (days >= "2022-10-03") & (days < "2023-01-01")] = np.nan
+    data = (None, net, days, symbols, None)
+    monkeypatch.setattr(india_walk, "load_data", lambda *_: (data, []))
+    monkeypatch.setattr(india_walk, "train", lambda *_: pytest.fail("unexpected fit"))
+    with pytest.raises(ValueError, match="Insufficient priced listings"):
+        india_walk.run(tmp_path, tmp_path/"out", "NSE")
+
+
 def test_negative_return_scores_cooldown_and_unpriced():
     selected = score(np.array([-2., -1., -3.]), -2., np.ones(3), np.ones(3), np.array([30,35,50]))
     assert selected.tolist() == [True,False,False]

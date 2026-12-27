@@ -27,8 +27,7 @@ def test_from_recorder_to_twelve_ledgers_report_and_exports(monkeypatch, tmp_pat
                 record.setdefault(name,dict(verdict="PASS",reason="ALIGNED",finished_ms=record["at"]+10,latency_ms=10))
             record.setdefault("context",dict(changes=dict(move_15m=6,move_60m=10),finished_ms=record["at"]+10))
 
-    worker = SimpleNamespace(poll=poll, shutdown=lambda:notes.append("shutdown"),
-                             mt=SimpleNamespace(shutdown=lambda:notes.append("detach")))
+    worker = SimpleNamespace(poll=poll, shutdown=lambda:notes.append("shutdown"))
     monkeypatch.setattr(cmp,"_reviewers",lambda *,overnight: ("mocked", worker))
     steps = []
     def next_bar(_):
@@ -43,7 +42,7 @@ def test_from_recorder_to_twelve_ledgers_report_and_exports(monkeypatch, tmp_pat
     monkeypatch.setattr(cmp, "time", SimpleNamespace(sleep=next_bar))
     cmp.watch(folder,overnight=True)
     assert all(len(s["rows"])==12 and s["order_authority"] is False for s in steps)
-    assert notes == ["shutdown","detach"]
+    assert notes == ["shutdown"]
     assert old.read_text()=="isolated control"
     assert before["revision"] == paper_runtime.snapshot("MONITORING")["revision"]
     assert all(r["quantity"]==r["attempts"]==0 for r in paper_runtime.snapshot("MONITORING")["lanes"])
