@@ -63,8 +63,11 @@ def extract(mt, symbol, day, path):
         if np.any(bid <= 0) or np.any(ask < bid):
             raise ValueError("Invalid bid/ask")
         segments.append(pa.table({"ms": ticks["time_msc"] - offset, "bid": bid, "ask": ask}))
-    schema = pa.schema([(key, pa.int64()) for key in ("ms","bid","ask")])
-    quotes = pa.concat_tables(segments) if segments else pa.Table.from_batches([], schema=schema)
+    # An empty source day belongs in the manifest as missing, never as a
+    # verified quote file. Retained files still require nonempty valid ticks.
+    if not any(len(segment) for segment in segments):
+        raise ValueError("No MT5 ticks on this UTC date")
+    quotes = pa.concat_tables(segments)
     stamps = quotes.column("ms").to_numpy()
     if np.any(stamps[1:] < stamps[:-1]):
         raise ValueError("Unordered tick stream")

@@ -142,7 +142,13 @@ def test_missing_days_split_around_complete_session_and_weekend(api, monkeypatch
     ("2025-10-21", "MISSING", 60, "CMTR70319"),
     ("2026-01-15", "CLOSED", None, "CMTR72260"),
     ("2026-02-01", "MISSING", 375, "CMTR72349"),
-    ("2026-11-08", "UNKNOWN_CALENDAR", None, None),
+    ("2026-11-08", "MISSING", 70, "CMTR76941"),
+    ("2022-10-24", "MISSING", 60, "CMTR54023"),
+    ("2023-11-12", "MISSING", 60, "CMTR59124"),
+    ("2024-11-01", "MISSING", 60, "CMTR64628"),
+    ("2024-03-02", "MISSING", 105, "MSD60677"),
+    ("2024-05-18", "MISSING", 105, "MSD61893"),
+    ("2024-01-20", "MISSING", 375, "MSD60340"),
 ])
 def test_dated_notice_overrides_weekly_default(api, monkeypatch, day, status, missing, notice):
     monkeypatch.setattr(providers, "now", lambda: int(datetime(2026, 12, 1, tzinfo=UTC).timestamp()*1000))
@@ -160,11 +166,76 @@ def test_dated_notice_overrides_weekly_default(api, monkeypatch, day, status, mi
     if not result["queueable"]:
         assert enqueue(api, selection, result).status_code == 409
     bse = dict(selection, assets=[dict(ASSET, venue="BSE")])
-    assert preview(api, bse)["counts"] == {"UNKNOWN_CALENDAR": 1}
+    bse_result = preview(api, bse)
+    if missing in (60, 70, 105) or day == "2024-01-20":
+        assert bse_result["counts"] == {"MISSING": 1}
+        assert bse_result["rows"][0]["missing"] == missing
+        assert calendar.schedule("BSE", civil).reference.startswith("Upstox BSE")
+        assert daily_history.gaps(Instrument(venue="BSE", symbol="TEST"), civil, civil, []) == [day]
+        if missing == 105:
+            for venue in ("BSE", "NSE"):
+                assert calendar.schedule(venue, civil).breaks == [["10:00", "11:30"]]
+    else:
+        assert bse_result["counts"] == {"UNKNOWN_CALENDAR": 1}
     calendar.save(calendar.Override(venue="NSE", day=day, closed=False, start="10:00",
                                     end="10:15", reference="synthetic later notice"))
     assert preview(api, selection)["rows"][0]["missing"] == 15
     assert daily_history.gaps(instrument, civil, civil, []) == [day]
+
+
+@pytest.mark.parametrize("day", ["2024-03-02", "2024-05-18"])
+def test_upstox_split_session_preserves_break_and_manual_priority(api, monkeypatch, day):
+    civil = datetime.fromisoformat(day).date()
+    start = int(datetime.fromisoformat(day + "T09:15:00+05:30").timestamp() * 1000)
+
+    async def timings(path, *, public):
+        assert public and path == "/v2/market/timings/" + day
+        return [dict(exchange=v, start_time=start, end_time=start + 195 * 60000) for v in ("NSE", "BSE")]
+
+    monkeypatch.setattr(sources, "fetch", timings)
+    for synced in asyncio.run(sources.sync_calendar(day)):
+        assert synced.breaks == [["10:00", "11:30"]]
+        venue = synced.venue
+        selection = dict(CASH, start=day, end=day, assets=[dict(ASSET, venue=venue)])
+        assert preview(api, selection)["rows"][0]["missing"] == 105
+        # Previously cached Upstox responses contained the envelope only.
+        envelope = synced.model_copy(update={"breaks": []})
+        with db.transaction() as conn:
+            conn.execute("UPDATE desk_policy SET payload=? WHERE key=?",
+                         (canonical(envelope.model_dump()), f"auto-day/{venue}/{day}"))
+        assert calendar.schedule(venue, civil).breaks == synced.breaks
+        assert preview(api, selection)["rows"][0]["missing"] == 105
+        calendar.save(envelope)
+        assert calendar.schedule(venue, civil).breaks == []
+        assert preview(api, selection)["rows"][0]["missing"] == 195
+
+
+def test_historical_cash_calendar_and_revised_closures():
+    for day, closed in [
+        ("2022-01-26", True), ("2022-10-24", False),
+        ("2023-06-28", False), ("2023-06-29", True),
+        ("2024-01-22", True), ("2024-05-20", True), ("2024-11-20", True),
+        ("2024-11-21", False),
+    ]:
+        civil = datetime.fromisoformat(day).date()
+        assert calendar.resolve_schedule("NSE", civil, None).closed is closed
+        if day != "2022-10-24":
+            assert calendar.resolve_schedule("BSE", civil, None) is None
+    assert calendar.resolve_schedule("NSE", datetime(2021, 12, 31).date(), None) is None
+
+
+def test_split_session_rejects_break_and_reopens(api, monkeypatch):
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz):
+            return cls(2024, 3, 2, hour, minute, tzinfo=tz)
+
+    monkeypatch.setattr(calendar, "datetime", Clock)
+    for hour, minute in [(10, 0), (11, 29)]:
+        with pytest.raises(HTTPException, match="Outside the configured exchange window"):
+            calendar.window("NSE", closing=True)
+    hour, minute = 11, 30
+    calendar.window("NSE")
 
 
 def test_register_boundary_splits_even_if_isin_is_reused(api, monkeypatch):

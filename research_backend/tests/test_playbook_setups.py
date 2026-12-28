@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 import pandas as pd
@@ -83,6 +83,18 @@ def test_btst_needs_both_volume_and_open_interest():
     assert not rules.btst(925, 100, 100, 90, 120, 100, 12, 11)
     assert not rules.btst(920, 100, 100, 90, 120, 100, None, 11)
     assert not rules.btst(920, 100, 100, 90, 120, 100, 11, 11)
+
+
+def test_btst_uses_continuous_market_only():
+    fields = (100, 100, 90, 120, 100, 12, 11)
+    assert rules.btst(924, *fields, session=date(2026, 7, 31))
+    assert not rules.btst(925, *fields, session=date(2026, 7, 31))
+    assert rules.btst(914, *fields, session=date(2026, 8, 3))
+    assert not rules.btst(915, *fields, session=date(2026, 8, 3))
+    assert not rules.btst(915, *fields)
+    assert not rules.btst(910, *fields, session=date(2025, 10, 21))
+    assert not rules.btst(910, *fields, session=date(2026, 1, 15))
+    assert rules.btst(910, *fields, session=date(2026, 2, 1))
 
 
 def test_currency_clocks_releases_lots_and_expiry():

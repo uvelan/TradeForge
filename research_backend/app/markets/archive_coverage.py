@@ -78,7 +78,7 @@ def _calendar(conn, venue, days):
         base = prefix + venue + "/"
         for key, payload in conn.execute("SELECT key,payload FROM desk_policy WHERE key BETWEEN ? AND ?",
                                          (base + str(days[0]), base + str(days[-1]))):
-            overrides[key[len(base):]] = {"payload": payload}
+            overrides[key[len(base):]] = {"key": key, "payload": payload}
     return {day: calendar.resolve_schedule(venue, day, overrides.get(str(day))) for day in days}
 
 

@@ -91,7 +91,8 @@ def _calendar():
             states = {v: venue_clock.market(conn, v, now)["state"] for v in ("FX", "NSE", "BSE")}
             _expect(states == dict(FX="CLOSED" if weekend else "OPEN",
                                    NSE="CLOSED" if closed or special else "OPEN",
-                                   BSE="OPEN" if text == BREAK_DAY else "UNKNOWN"), "VENUE_STATE")
+                                   BSE="CLOSED" if special else "OPEN" if text == BREAK_DAY else "UNKNOWN"),
+                    "VENUE_STATE")
             sessions = {v: paper_goals.session_id({"venue": v}, _ms(now)) for v in states}
             _expect(sessions == dict(FX=_fx_label(day), NSE="NSE:"+text, BSE="BSE:"+text),
                     "SESSION_ID")
@@ -129,7 +130,12 @@ def _calendar():
                                 == "ISSUER_LOCK", "SPLIT_SESSION_REENTRY")
             else:
                 _expect(not phases and not automation.due(nse, _ist(day, "09:25")), "CLOSED_SLOT")
-            if text != BREAK_DAY:
+            if special:
+                bse_rule, bse_phases = venue_clock.india(conn, bse, now)
+                _expect(bse_rule and bse_phases == phases
+                        and venue_clock.market(conn, "BSE", opening)["state"] == "OPEN"
+                        and venue_clock.market(conn, "BSE", closing)["state"] == "CLOSED", "BSE_SPECIAL")
+            elif text != BREAK_DAY:
                 _expect(venue_clock.india(conn, bse, now) == (None, [])
                         and not automation.due(bse, _ist(day, "09:25")), "MISSING_CALENDAR")
             timeline.append(dict(day=text, sessions=sessions, states=states, phases=[list(p) for p in phases]))

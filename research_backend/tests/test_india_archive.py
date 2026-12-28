@@ -52,6 +52,20 @@ def test_grid_gaps_cannot_be_filled_by_post_close_bars():
     assert grid["days_with_375_minutes"] == 0
 
 
+def test_short_session_preserves_raw_quality_and_has_no_full_day_grid():
+    from collections import Counter
+
+    quality = Counter()
+    rows = [["2024-11-01T18:00:00+05:30", 110, *BAR[2:]],
+            ["2024-11-04T09:15:00+05:30", *BAR[1:]]]
+    result = archive.inspect(rows, date(2024, 11, 1), date(2024, 11, 4), "minutes", quality)
+    assert result["quarantine"] == ["2024-11-01"]
+    assert quality["listing_days_with_bars"] == 2
+    assert quality["special_session_days"] == 1
+    assert quality["regular_grid_gaps"] == 374
+    assert quality["outside_regular_hours"] == 0
+
+
 def test_verify_cache_before_reuse(tmp_path):
     asset = archive.universe([STOCK, FUT])["AXISBANK"]
     path = tmp_path/"page.json.gz"

@@ -1,11 +1,13 @@
 """Independent v4 setup observations on closed bars. No orders or return labels."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from math import isfinite
 from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+
+from research_backend.app.markets.calendar import resolve_schedule, short_cash_session
 
 
 def _valid(bars):
@@ -198,10 +200,24 @@ def weekly_reclaims(frame, calendar):
     return [calendar[group.indices[p][-1]] for p in hit.index[hit]]
 
 
-def btst(minute, close, high, low, volume, previous_volume, oi, previous_oi):
+def btst_end(session):
+    """Exclusive decision cutoff for NSE cash stocks with listed derivatives.
+
+    The closing auction took effect on 3 August 2026. Undated observations
+    cannot establish that continuous trading extended beyond 15:15 IST.
+    """
+    if session is None:
+        return 915
+    schedule = resolve_schedule("NSE", session, None)
+    if schedule is None or schedule.closed or short_cash_session(session.isoformat()):
+        return 0
+    return 925 if session < date(2026, 8, 3) else 915
+
+
+def btst(minute, close, high, low, volume, previous_volume, oi, previous_oi, *, session=None):
     """Only at a completed snapshot with observable interest in the same contract."""
     fields = (close, high, low, volume, previous_volume, oi, previous_oi)
-    return (910 <= minute < 925 and all(x is not None and isfinite(x) and x > 0 for x in fields)
+    return (910 <= minute < btst_end(session) and all(x is not None and isfinite(x) and x > 0 for x in fields)
             and high > low and high >= close >= high - .1*(high-low)
             and volume > previous_volume and oi > previous_oi)
 

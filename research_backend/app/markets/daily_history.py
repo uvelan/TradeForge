@@ -118,12 +118,8 @@ def gaps(req, start, end, bars):
     missing = []
     day = start
     while day <= end:
-        closed = day.weekday() >= 5
-        if req.venue == "NSE" and day.year in calendar.ANNUAL:
-            schedule = calendar.resolve_schedule(req.venue, day, None)
-            # An announced session can lack verified hours. A daily bar may
-            # still be missing, while an intraday request must wait.
-            closed = schedule.closed if schedule else day.isoformat() not in calendar.NSE_NOTICES
+        schedule = calendar.resolve_schedule(req.venue, day, None)
+        closed = schedule.closed if schedule else day.weekday() >= 5
         if not overrides.get(day.isoformat(), closed) and day.isoformat() not in present:
             missing.append(day.isoformat())
         day += timedelta(days=1)

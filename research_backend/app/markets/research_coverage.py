@@ -124,10 +124,7 @@ def inspect(query):
             grouped[day, symbol].append((key, blocked))
         for i in range(days):
             day = first + timedelta(days=i)
-            suffix = query.venue + "/" + day.isoformat()
-            policy = conn.execute("SELECT payload FROM desk_policy WHERE key IN (?,?) ORDER BY key DESC LIMIT 1",
-                                  ("day/" + suffix, "auto-day/" + suffix)).fetchone()
-            schedule = calendar.resolve_schedule(query.venue, day, policy)
+            schedule = calendar.snapshot_schedule(conn, query.venue, day)
             for symbol in query.symbols:
                 rows.append(_row(conn, query, day, symbol, schedule, grouped[day.isoformat(), symbol]))
     return CoverageReport(query=query, rows=rows, counts=dict(Counter(r.status for r in rows)))
