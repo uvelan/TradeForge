@@ -47,8 +47,11 @@ def sqlite_meta(db):
     return spec
 
 
+EMPTY_ON_LEGACY_IMPORT = ("partition_publications_v1", "ai_review_submissions")
+
+
 def source_spec(db, schema):
-    """Validate version-one research schema, including the lazy publication registry."""
+    """Validate the research schema without writing to a sealed source."""
     spec = sqlite_meta(db)
     if schema != "research":
         return spec
@@ -60,10 +63,14 @@ def source_spec(db, schema):
         _install_registry(model)
         model.row_factory = None
         expected = sqlite_meta(model)
-    registry = "partition_publications_v1"
-    if registry not in spec["tables"]:
-        spec["tables"][registry] = expected["tables"][registry]
-        spec["triggers"].extend(t for t in expected["triggers"] if t[1] == registry)
+    # An older backup has no submission history. Never synthesize missing
+    # protections for an existing table or reconstruct historical uploads.
+    for name in EMPTY_ON_LEGACY_IMPORT:
+        if name not in spec["tables"]:
+            spec["tables"][name] = expected["tables"][name]
+            spec["triggers"].extend(t for t in expected["triggers"] if t[1] == name)
+            spec["indexes"].extend(i for i in expected["indexes"] if f" ON {name}(" in i)
+            spec["fk"].extend(k for k in expected["fk"] if k["table"] == name)
 
     def signature(meta):
         # SQLite may quote a table name when a legacy upgrade renames it.
@@ -80,7 +87,7 @@ def source_spec(db, schema):
 
 
 def source_rows(db, name, table):
-    if name == "partition_publications_v1" and not db.execute(
+    if name in EMPTY_ON_LEGACY_IMPORT and not db.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)
     ).fetchone():
         return ()

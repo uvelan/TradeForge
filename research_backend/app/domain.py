@@ -15,7 +15,7 @@ from pathlib import PureWindowsPath
 from fastapi import HTTPException
 from .schemas import SignalReference, TradePlan, Outcome, JournalInput, ReviewInput, ReviewV1
 from .risk import evaluate
-from .review_integrity import AMBIGUOUS, CLEAN
+from .review_integrity import AMBIGUOUS, CLEAN, submission_history_available
 from .smt_clock import historical_payload, transition_instant
 from .db import transaction, rows, one, utc_now
 from .config import EXPORT_DIR, JOURNAL_DIR, JOURNAL_FILE
@@ -731,6 +731,8 @@ def store_review(data,original):
     # Preserve the pre-upgrade canonical representation for ordinary duplicates.
     serialized=_json(data.model_dump(exclude={"corrects_review_id"} if target is None else set()))
     uid = _id('REVIEW')
+    submission_id = _id("SUBMISSION")
+    digest = hashlib.sha256(original).hexdigest()
     with transaction() as db:
         db.execute("BEGIN IMMEDIATE")
         if target:
@@ -743,19 +745,43 @@ def store_review(data,original):
                ON i.review_id=r.id WHERE r.package_id=? AND r.response=?""",
             (data.package_id, serialized),
         ).fetchone()
+        history = submission_history_available(db)
         if existing:
             if existing["status"] == AMBIGUOUS:
                 raise HTTPException(409, f"Ambiguous original: submit a clean review with corrects_review_id={existing['id']}")
             if existing["status"] != CLEAN:
                 raise HTTPException(409,"Existing review original cannot be verified")
-            return {"id": existing["id"], "assessment": existing["assessment"], "verification": "DUPLICATE_IGNORED"}
-        db.execute('INSERT INTO ai_reviews VALUES(?,?,?,?,?,?)',
-          (uid,data.package_id,data.assessment,serialized,'STRUCTURE_VALID_CONTENT_UNVERIFIED',utc_now()))
-        db.execute("INSERT INTO ai_review_originals VALUES(?,?,?)",
-                   (uid, original, hashlib.sha256(original).hexdigest()))
-        db.execute("INSERT INTO ai_review_integrity VALUES(?,?,NULL,?)",(uid,CLEAN,target))
-    return {'id':uid,'assessment':data.assessment,'verification':'STRUCTURE_VALID_CONTENT_UNVERIFIED',
-      'warning':'Free-text findings are not fact-checked by a model or by this importer.'}
+            uid = existing["id"]
+            if not history:
+                return {"id": uid, "assessment": existing["assessment"], "verification": "DUPLICATE_IGNORED",
+                        "submission_history_available": False}
+            same = db.execute("""SELECT 1 WHERE EXISTS (
+                SELECT 1 FROM ai_review_originals WHERE review_id=? AND sha256=?
+            ) OR EXISTS (
+                SELECT 1 FROM ai_review_submissions WHERE review_id=? AND sha256=?
+            )""",
+                (uid, digest, uid, digest)).fetchone()
+            classification = "EXACT_DUPLICATE" if same else "EQUIVALENT_JSON"
+            response = {"verification": "DUPLICATE_IGNORED"}
+        else:
+            classification = "NEW_REVIEW"
+            db.execute('INSERT INTO ai_reviews VALUES(?,?,?,?,?,?)',
+              (uid,data.package_id,data.assessment,serialized,'STRUCTURE_VALID_CONTENT_UNVERIFIED',utc_now()))
+            db.execute("INSERT INTO ai_review_originals VALUES(?,?,?)", (uid, original, digest))
+            db.execute("INSERT INTO ai_review_integrity VALUES(?,?,NULL,?)",(uid,CLEAN,target))
+            response = {"verification": "STRUCTURE_VALID_CONTENT_UNVERIFIED",
+                        "warning": "Free-text findings are not fact-checked by a model or by this importer."}
+            if not history:
+                return dict(response, id=uid, assessment=data.assessment, submission_history_available=False)
+        # Use a per-review cursor so PostgreSQL can page metadata directly
+        # without copying every original body to the SQLite rowid adapter.
+        sequence = db.execute("""SELECT COALESCE(MAX(sequence),0)+1
+            FROM ai_review_submissions WHERE review_id=?""", (uid,)).fetchone()[0]
+        db.execute("""INSERT INTO ai_review_submissions
+            (id,review_id,sequence,body,sha256,submitted_at,classification) VALUES(?,?,?,?,?,?,?)""",
+            (submission_id, uid, sequence, original, digest, utc_now(), classification))
+    return dict(response, id=uid, assessment=data.assessment, submission_id=submission_id,
+                classification=classification)
 
 
 def _render_journal(entries:list[dict])->str:

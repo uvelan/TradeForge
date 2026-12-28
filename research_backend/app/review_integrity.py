@@ -14,6 +14,15 @@ class DuplicateKey(ValueError):
     pass
 
 
+def submission_history_available(conn):
+    # SQLite installs the table at startup. An existing PostgreSQL store may
+    # still be waiting for its migration role to enable submission history.
+    pg = getattr(conn, "pg", None)
+    return pg is None or pg.execute(
+        "SELECT to_regclass('research.ai_review_submissions') IS NOT NULL"
+    ).fetchone()[0]
+
+
 def unique_object(pairs):
     obj = {}
     for key, value in pairs:
@@ -24,7 +33,19 @@ def unique_object(pairs):
 
 
 def decode(raw):
-    return json.loads(raw, object_pairs_hook=unique_object)
+    parsed = json.loads(raw, object_pairs_hook=unique_object)
+    # Validation errors echo input. Reject non-finite numbers and unpaired
+    # surrogates before they can break the JSON error response or storage.
+    json.dumps(parsed, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    return parsed
+
+
+def check_depth(value, depth=0):
+    if isinstance(value, (dict, list)):
+        if depth >= 64:
+            raise ValueError("Review nesting exceeds 64 levels")
+        for child in value.values() if isinstance(value, dict) else value:
+            check_depth(child, depth + 1)
 
 
 class ParsedReviewRequest(Request):
@@ -54,6 +75,7 @@ class ReviewUploadRoute(APIRoute):
             original = bytes(raw)
             try:
                 parsed = decode(original)
+                check_depth(parsed)
             except DuplicateKey as exc:
                 raise HTTPException(422, f"{AMBIGUOUS}: {exc}") from exc
             except (ValueError, RecursionError) as exc:

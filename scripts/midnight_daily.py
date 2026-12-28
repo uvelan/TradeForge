@@ -22,6 +22,11 @@ from scripts.midnight_rejection_audit import audit
 from scripts.midnight_research_cache import atomic_write
 
 REPORTS = STORAGE_ROOT / "runtime/midnight-rejection-audit"
+EMPTY_PARTITION = {
+    "brokers-mt5": "No MT5 ticks on this UTC date",
+    "exness": "No ticks in monthly source on this UTC date",
+    "dukascopy": "No ticks in source",
+}
 PUBLIC_REASONS = {
     "Dukascopy mirror has not published this month",
     "Exness has not published this session",
@@ -55,6 +60,11 @@ def check_capture(folder, broker, day):
         require(archive["broker_clock"] == "Europe/Helsinki", "Unexpected MT5 clock")
     parts = {(p["symbol"], p["day"]): p for p in archive["partitions"]}
     require(len(parts) == len(archive["partitions"]), "Duplicate capture day")
+    # Exporters also record validation and provider failures under "error".
+    # Inspect both pairs before classifying an empty decision day as retryable.
+    for part in parts.values():
+        if "error" in part:
+            require(part["error"] == EMPTY_PARTITION[broker], "Invalid capture partition")
     for symbol in PAIRS:
         current = day
         for _ in range(21):
@@ -77,12 +87,10 @@ def check_capture(folder, broker, day):
                 current -= timedelta(days=1)
 
 
-def capture_one(source, study, broker, day):
-    """Stage incomplete downloads outside the manifest index. Retry a validated capture locally."""
-    receipts = source / "prospective" / broker
+def _stage_capture(source, broker, day):
+    """Retain a verified download without publishing a score or changing the chain."""
     target = source / "captures" / broker / f"daily-{day}"
-    require(day <= last_due(datetime.now(UTC)) and next_day(receipts, study)[0] == day,
-            "Capture not due or already recorded")
+    require(day.weekday() < 5 and day <= last_due(datetime.now(UTC)), "Capture not due")
     if target.exists():
         require(not target.is_symlink() and not (target / "ticks").is_symlink(), "Invalid staged archive")
         # Only a validated download can be promoted to this path. A failure
@@ -98,13 +106,20 @@ def capture_one(source, study, broker, day):
             archive = acquire(broker, day, bundle)
             check_capture(archive, broker, day)
             bundle.rename(target)
+    return target
+
+
+def capture_one(source, study, broker, day):
+    receipts = source / "prospective" / broker
+    require(next_day(receipts, study)[0] == day, "Capture not due or already recorded")
+    target = _stage_capture(source, broker, day)
     require(next_day(receipts, study)[0] == day, "Another capture was published")
     evaluate(source, broker, target / "ticks", HISTORY / broker / "calendar.json")
     require(next_day(receipts, study)[0] > day, "No receipt after evaluation")
 
 
 def collect(source, study, through, state, now, enabled):
-    """At most one consecutive session per feed per poll. Never let a late feed block peers."""
+    """At most one download per feed per poll. Only score consecutive sessions."""
     result = {}
     for broker in FEEDS:
         previous = state.get(broker, {})
@@ -118,6 +133,17 @@ def collect(source, study, through, state, now, enabled):
                 continue
             if not enabled or day > through:
                 info["state"] = "waiting" if enabled else "offline"
+                continue
+            # An empty weekday can block the frozen chain indefinitely. Save the
+            # latest completed session once, then resume retries of the original gap.
+            if (day < through and previous.get("state") == "pending"
+                    and previous.get("day") == str(day) and previous.get("reason") == "Missing current session"
+                    and "staging_day" not in previous and "staged_unscored" not in previous
+                    and not (source / "captures" / broker / f"daily-{through}").exists()):
+                info["staging_day"] = str(through)
+                _stage_capture(source, broker, through)
+                del info["staging_day"]
+                info.update(previous, staged_unscored=str(through))
                 continue
             capture_one(source, study, broker, day)
             info["state"] = "captured"

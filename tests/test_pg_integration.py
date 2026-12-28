@@ -7,6 +7,7 @@ tf_migration). Set TF_PG_REQUIRE=1 in CI to fail loudly instead of skipping.
 """
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 import time
@@ -120,6 +121,33 @@ def pg16_env(tmp_path_factory):
         pool.dispose()
         with psycopg.connect(dsn, autocommit=True) as admin:
             admin.execute(f"DROP DATABASE IF EXISTS {dbname} WITH (FORCE)")
+
+
+def test_review_receipt_upgrade_preserves_export_metadata(pg16_env):
+    from scripts.upgrade_review_submissions import TABLE, upgrade
+    from tradeforge.pg_snapshot import metadata
+
+    with pg16_env["open_role"]("migration", "research") as pg, pg.transaction(force_rollback=True):
+        spec, report = metadata(pg, "research")
+        expected = spec["tables"].pop(TABLE)
+        report.pop(TABLE)
+        spec["indexes"] = [ddl for ddl in spec["indexes"] if TABLE not in ddl]
+        spec["triggers"] = [t for t in spec["triggers"] if t[1] != TABLE]
+        spec["fk"] = [k for k in spec["fk"] if k["table"] != TABLE]
+        pg.execute("DROP TABLE research.ai_review_submissions")
+        pg.execute("UPDATE control.stores SET spec=%s,report=%s WHERE name='research'",
+                   (json.dumps(spec), json.dumps(report)))
+        assert upgrade(pg, "test")
+        assert not upgrade(pg, "test")
+        restored, counts = metadata(pg, "research")
+        assert restored["tables"][TABLE] == expected
+        assert counts[TABLE] == postgres_migrate.digest_rows(())
+        assert len([t for t in restored["triggers"] if t[1] == TABLE]) == 2
+        assert pg.execute("SELECT has_table_privilege('tf_app','research.ai_review_submissions','INSERT')").fetchone()[0]
+        restored["triggers"].remove(next(t for t in restored["triggers"] if t[1] == TABLE))
+        pg.execute("UPDATE control.stores SET spec=%s WHERE name='research'", (json.dumps(restored),))
+        with pytest.raises(RuntimeError, match="metadata disagree"):
+            upgrade(pg, "test")
 
 
 def test_pg16_case_completed_true_false_and_multibranch(pg16_env):

@@ -1,6 +1,6 @@
 """Bid/ask replay for the existing next-bar breakout rule."""
 
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from decimal import Decimal
 from itertools import pairwise
 from operator import itemgetter
@@ -204,14 +204,18 @@ def replay_breakout(candles: list[dict], ticks: list[dict], step: int, target_r:
 
 def validate_bid_extremes(candles: list[dict], ticks: list[dict], step: int) -> None:
     """Reject a bid outside the matching UTC candle, even when archive coverage is partial."""
-    bounds = {candle["time"]: (Decimal(str(candle["low"])), Decimal(str(candle["high"])))
-              for candle in candles}
+    starts = [candle["time"] for candle in candles]
+    if step <= 0 or any(b - a < step for a, b in pairwise(starts)):
+        raise ValueError("Tick replay requires chronological, non-overlapping candle intervals")
+    bounds = [(Decimal(str(c["low"])), Decimal(str(c["high"]))) for c in candles]
     for quote in ticks:
         if quote["scale"] <= 0:
             raise ValueError("UNTRUSTED: invalid quote price scale")
-        timestamp = quote["time_ms"] // (step * 1000) * step
-        if timestamp in bounds:
-            low, high = bounds[timestamp]
+        second = quote["time_ms"] // 1000
+        index = bisect_right(starts, second) - 1
+        if index >= 0 and second < starts[index] + step:
+            timestamp = starts[index]
+            low, high = bounds[index]
             bid = Decimal(quote["bid_units"]) / quote["scale"]
             if not low <= bid <= high:
                 raise ValueError(f"UNTRUSTED: bid {bid} contradicts candle [{low}, {high}] at UTC epoch {timestamp}")
