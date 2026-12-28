@@ -85,7 +85,7 @@ jobs:
           timeout --kill-after=10s 480s python -m scripts.research_fx | tee fx-reconciliation.json
           timeout --kill-after=10s 480s python -m scripts.research_lean --python "$RUNNER_TEMP/lab/bin/python" | tee raw-parity.jsonl
           timeout --kill-after=10s 480s python -m scripts.research_lab sample --download --python "$RUNNER_TEMP/lab/bin/python" | tee public-replay.jsonl
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: public-replay
