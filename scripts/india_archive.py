@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 from fastapi import HTTPException
 
+from research_backend.app.markets.calendar import short_cash_session
 from scripts import india_upstox as source
 from tradeforge.supervisor_lock import exclusive
 
@@ -39,6 +40,7 @@ def inspect(rows, start, end, unit, quality=None):
         raise ValueError("Expected Upstox candles")
     seen, dates, quarantine = set(), set(), set()
     minutes, opening = Counter(), Counter()
+    special = set()
     for row in rows:
         if (not isinstance(row, list) or len(row) != 7 or not isinstance(row[0], str)
                 or any(type(x) not in (int, float) or not math.isfinite(x) for x in row[1:])):
@@ -51,8 +53,10 @@ def inspect(rows, start, end, unit, quality=None):
                 or (unit == "days" and (ts.hour or ts.minute))):
             raise ValueError("Duplicate, misaligned or out-of-page candle")
         seen.add(ts)
-        dates.add(str(day))
-        if unit == "minutes" and quality is not None:
+        if day not in dates and short_cash_session(str(day)):
+            special.add(day)
+        dates.add(day)
+        if unit == "minutes" and quality is not None and day not in special:
             slot = ts.hour * 60 + ts.minute - 555
             if 0 <= slot < 375:
                 minutes[day] += 1
@@ -64,13 +68,14 @@ def inspect(rows, start, end, unit, quality=None):
                 or volume < 0 or int(volume) != volume or oi < 0):
             quarantine.add(str(day))
     if unit == "minutes" and quality is not None:
-        # Diagnostic grid only. Special sessions require an explicit exchange calendar.
+        # Short sessions retain their raw candles and quarantine checks.
         quality["listing_days_with_bars"] += len(dates)
+        quality["special_session_days"] += len(special)
         quality["days_with_375_minutes"] += sum(n == 375 for n in minutes.values())
         quality["days_with_15_positive_opening_minutes"] += sum(n == 15 for n in opening.values())
-        quality["regular_grid_gaps"] += 375 * len(dates) - sum(minutes.values())
+        quality["regular_grid_gaps"] += 375 * (len(dates) - len(special)) - sum(minutes.values())
     return dict(state="empty" if not rows else "quarantined" if quarantine else "observed",
-                bars=len(rows), dates=sorted(dates), quarantine=sorted(quarantine))
+                bars=len(rows), dates=sorted(map(str, dates)), quarantine=sorted(quarantine))
 
 
 def atomic(path, content):

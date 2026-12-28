@@ -28,7 +28,9 @@ First and last observations use minute opens in IST, claimed tick times in UTC w
 
 ## Request gaps
 
-For NSE cash, explicit day overrides take precedence. The default schedule applies exchange notices for the [2025 Budget session](https://nsearchives.nseindia.com/content/circulars/CMTR65729.pdf), [2025 Muhurat hour](https://nsearchives.nseindia.com/content/circulars/CMTR70319.pdf), [January 2026 election closure](https://nsearchives.nseindia.com/content/circulars/CMTR72260.pdf) and [2026 Budget session](https://nsearchives.nseindia.com/content/circulars/CMTR72349.pdf). The [2026 annual notice](https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf) leaves the November 8 session times unspecified. Supply a dated override for those hours. These exceptions cover the normal cash market only. BSE and settlement dates require their own evidence.
+Manual day overrides take precedence. The NSE cash calendar covers 2022–2026, including the [2025 Budget session](https://nsearchives.nseindia.com/content/circulars/CMTR65729.pdf), [2025 Muhurat hour](https://nsearchives.nseindia.com/content/circulars/CMTR70319.pdf), [January 2026 election closure](https://nsearchives.nseindia.com/content/circulars/CMTR72260.pdf) and [2026 Budget session](https://nsearchives.nseindia.com/content/circulars/CMTR72349.pdf). The [November 8, 2026 notice](https://archives.nseindia.com/content/circulars/CMTR76941.pdf) specifies 14:20–15:30 IST, with continuous trading ending at 15:15 for closing-auction stocks.
+
+On [March 2](https://nsearchives.nseindia.com/content/circulars/MSD60677.pdf) and [May 18, 2024](https://nsearchives.nseindia.com/content/circulars/MSD61893.pdf), the 10:00–11:30 break leaves 105 trading minutes. Matching Upstox schedules retain this break. BSE coverage is limited to separately verified dates. Settlement calendars require independent evidence.
 
 If an exchange announces a trading day without giving times, daily history can still flag a potential missing daily bar. Minute coverage waits for verified hours. Previously saved daily reports retain their original gap lists.
 

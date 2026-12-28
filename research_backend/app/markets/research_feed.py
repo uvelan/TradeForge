@@ -9,13 +9,6 @@ from .contracts import check, digest
 from .research_contracts import CoverageQuery
 
 
-def _schedule(conn, venue, day):
-    suffix = venue + "/" + day.isoformat()
-    row = conn.execute("SELECT payload FROM desk_policy WHERE key IN (?,?) ORDER BY key DESC LIMIT 1",
-                       ("day/" + suffix, "auto-day/" + suffix)).fetchone()
-    return calendar.resolve_schedule(venue, day, row)
-
-
 def _reference(day, schedule, symbol, identity=None):
     identity = identity or {}
     return dict(day=day.isoformat() if day else None, symbol=symbol, session=None, source=None,
@@ -142,7 +135,7 @@ def inspect(session, saved, row):
     supported = query.provider in ("KITE_" + query.venue, "UPSTOX")
     with db.transaction() as conn:
         conn.execute("BEGIN")
-        schedule = _schedule(conn, query.venue, day)
+        schedule = calendar.snapshot_schedule(conn, query.venue, day)
         anchor = _reference(day, schedule, None)
         if not supported:
             reason = "unsupported_provider"
@@ -168,7 +161,7 @@ def inspect(session, saved, row):
                 blockers.append(sector["reason"])
             for _ in range(62):
                 day_cursor -= timedelta(days=1)
-                schedule = _schedule(conn, query.venue, day_cursor)
+                schedule = calendar.snapshot_schedule(conn, query.venue, day_cursor)
                 if schedule is None:
                     break
                 if schedule.closed:

@@ -129,12 +129,8 @@ def _performance(book, benchmark):
 
 
 def _market(conn, venue, day, cutoff):
-    key = venue+"/"+day
-    raw = None if conn is None else conn.execute(
-        "SELECT payload FROM desk_policy WHERE key IN (?,?) ORDER BY key DESC LIMIT 1",
-        ("day/"+key,"auto-day/"+key)).fetchone()
     when = date.fromisoformat(day)
-    schedule = calendar.resolve_schedule(venue,when,raw)
+    schedule = calendar.snapshot_schedule(conn, venue, when)
     return (bool(schedule and not schedule.closed and calendar.schedule_segments(schedule,when)[-1][1]<=cutoff),
             digest(schedule.model_dump()) if schedule else None)
 

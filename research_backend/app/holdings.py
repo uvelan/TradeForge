@@ -61,10 +61,7 @@ def _sessions(conn, event, state):
             opened = day.weekday()<5
             rule = "PAPER_FX_WEEKDAY_V1"
         else:
-            suffix = event.venue+"/"+day.isoformat()
-            row = None if conn is None else conn.execute("""SELECT payload FROM desk_policy WHERE key IN (?,?)
-                ORDER BY key DESC LIMIT 1""", ("day/"+suffix,"auto-day/"+suffix)).fetchone()
-            schedule = calendar.resolve_schedule(event.venue,day,row)
+            schedule = calendar.snapshot_schedule(conn, event.venue, day)
             check(schedule is not None, "Missing dated exchange calendar",409)
             opened, rule = not schedule.closed, schedule.model_dump()
         checked.append([day.isoformat(),opened,rule])

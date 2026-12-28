@@ -44,6 +44,9 @@ def save(change):
 
 # Original NSE capital-market circulars. Date-specific notices take precedence.
 ANNUAL = {
+    2022: ("CMTR50560", "01-26 03-01 03-18 04-14 04-15 05-03 08-09 08-15 08-31 10-05 10-24 10-26 11-08"),
+    2023: ("CMTR54757", "01-26 03-07 03-30 04-04 04-07 04-14 05-01 06-28 08-15 09-19 10-02 10-24 11-14 11-27 12-25"),
+    2024: ("CMTR59722", "01-26 03-08 03-25 03-29 04-11 04-17 05-01 06-17 07-17 08-15 10-02 11-01 11-15 12-25"),
     2025: ("CMTR65587", "02-26 03-14 03-31 04-10 04-14 04-18 05-01 08-15 08-27 10-02 10-21 10-22 11-05 12-25"),
     2026: ("CMTR71775", "01-26 03-03 03-26 03-31 04-03 04-14 05-01 05-28 06-26 09-14 10-02 10-20 11-10 11-24 12-25"),
 }
@@ -51,21 +54,60 @@ ANNUAL = {
 
 # Dated normal-market notices supersede the original annual schedule. Other
 # exchanges and settlement calendars must supply independent evidence.
+# Both cash venues confirmed independently by dated Upstox market timings.
+# Split sessions also need the announced break, absent from the API envelope.
+CASH_SESSIONS = {
+    "2022-10-24": dict(reference="CMTR54023", start="18:15", end="19:15"),
+    "2023-11-12": dict(reference="CMTR59124", start="18:15", end="19:15"),
+    "2024-01-20": dict(reference="MSD60340", start="09:15", end="15:30"),
+    "2024-03-02": dict(reference="MSD60677", start="09:15", end="12:30", breaks=[["10:00", "11:30"]]),
+    "2024-05-18": dict(reference="MSD61893", start="09:15", end="12:30", breaks=[["10:00", "11:30"]]),
+    "2024-11-01": dict(reference="CMTR64628", start="18:00", end="19:00"),
+    "2025-10-21": dict(reference="CMTR70319", start="13:45", end="14:45"),
+    # Venue envelope only. CAS stocks stop continuous trading at 15:15.
+    "2026-11-08": dict(reference="CMTR76941", start="14:20", end="15:30"),
+}
+
 NSE_NOTICES = {
+    "2023-06-28": dict(closed=False, reference="CMTR57285"),
+    "2023-06-29": dict(closed=True, reference="CMTR57285"),
+    "2024-01-22": dict(closed=True, reference="CMTR60338"),
+    "2024-05-20": dict(closed=True, reference="CMTR61518"),
+    "2024-11-20": dict(closed=True, reference="CMTR64960"),
     "2025-02-01": dict(closed=False, reference="CMTR65729"),
-    "2025-10-21": dict(closed=False, reference="CMTR70319", start="13:45", end="14:45"),
     "2026-01-15": dict(closed=True, reference="CMTR72260"),
     "2026-02-01": dict(closed=False, reference="CMTR72349"),
-    # CMTR71775 announces a session but does not specify its hours.
-    "2026-11-08": None,
 }
 
 
+def short_cash_session(day):
+    """Only a full continuous session can supply the standard intraday grid."""
+    hours = CASH_SESSIONS.get(day)
+    return bool(hours and (hours["start"] != "09:15" or hours["end"] != "15:30" or hours.get("breaks")))
+
+
+def upstox_hours(item):
+    """Restore reviewed breaks omitted from a matching Upstox timing envelope."""
+    notice = CASH_SESSIONS.get(item.day)
+    if (notice and notice.get("breaks") and not item.closed and not item.breaks
+            and item.reference == f"https://api.upstox.com/v2/market/timings/{item.day}"
+            and (item.start, item.end) == (notice["start"], notice["end"])):
+        return Override(**{**item.model_dump(), "breaks": notice["breaks"]})
+    return item
+
+
 def schedule(venue, day):
-    suffix=venue+"/"+day.isoformat()
-    row=db.one("""SELECT payload FROM desk_policy WHERE key IN (?,?)
-                  ORDER BY key DESC LIMIT 1""",("day/"+suffix,"auto-day/"+suffix))
-    return resolve_schedule(venue,day,row)
+    with db.transaction() as conn:
+        return snapshot_schedule(conn, venue, day)
+
+
+def snapshot_schedule(conn, venue, day):
+    """Use the caller's transaction, or only the built-in schedule without one."""
+    suffix = venue + "/" + day.isoformat()
+    row = None if conn is None else conn.execute(
+        "SELECT key,payload FROM desk_policy WHERE key IN (?,?) ORDER BY key DESC LIMIT 1",
+        ("day/" + suffix, "auto-day/" + suffix)).fetchone()
+    return resolve_schedule(venue, day, row)
 
 
 def resolve_schedule(venue, day, row):
@@ -73,12 +115,19 @@ def resolve_schedule(venue, day, row):
     if row:
         item=Override.model_validate_json(row["payload"])
         check(item.venue==venue and item.day==day.isoformat(),"Calendar identity mismatch",409)
+        if row["key"].startswith("auto-day/"):
+            return upstox_hours(item)
         return item
+    if venue in ("NSE", "BSE") and day.isoformat() in CASH_SESSIONS:
+        notice = CASH_SESSIONS[day.isoformat()].copy()
+        if venue == "BSE":
+            notice["reference"] = f"Upstox BSE /v2/market/timings/{day}"
+        return Override(venue=venue, day=day.isoformat(), closed=False, **notice)
     if venue!="NSE" or day.year not in ANNUAL:
         return None
     if day.isoformat() in NSE_NOTICES:
         notice = NSE_NOTICES[day.isoformat()]
-        return Override(venue=venue, day=day.isoformat(), **notice) if notice else None
+        return Override(venue=venue, day=day.isoformat(), **notice)
     reference,holidays=ANNUAL[day.year]
     return Override(venue=venue,day=day.isoformat(),reference=reference,
                     closed=day.weekday()>=5 or day.strftime("%m-%d") in holidays.split())
@@ -123,6 +172,8 @@ def schedule_segments(item,day):
 
 def window(venue, closing=False):
     now = datetime.now(IST)
-    start, end = bounds(venue, now.date())
-    check(start <= now < end - timedelta(minutes=0 if closing else 15),
+    item = schedule(venue, now.date())
+    start, end = _bounds(item, now.date())
+    paused = item and any(a <= now.strftime("%H:%M") < b for a, b in item.breaks)
+    check(not paused and start <= now < end - timedelta(minutes=0 if closing else 15),
           "Outside the configured exchange window", 409)

@@ -1,4 +1,6 @@
 """Regression checks for archive provenance and simultaneous paper publication."""
+from datetime import date
+import json
 import sys
 from threading import Event, Thread
 from types import SimpleNamespace
@@ -7,7 +9,25 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from scripts import midnight_archive as archive, midnight_monitor as study, midnight_paper as paper
+from scripts import midnight_archive as archive, midnight_daily as daily, midnight_monitor as study, midnight_paper as paper
+
+
+def test_empty_mt5_session_is_missing_and_cannot_be_scored(tmp_path, monkeypatch):
+    mt = SimpleNamespace(initialize=lambda **_: True, shutdown=lambda: None, COPY_TICKS_ALL=0,
+                         account_info=lambda: SimpleNamespace(server="MetaQuotes-Demo"),
+                         terminal_info=lambda: SimpleNamespace(connected=True), copy_ticks_range=lambda *_: [])
+    monkeypatch.setitem(sys.modules, "MetaTrader5", mt)
+    day = date(2026, 12, 25)
+    monkeypatch.setattr(sys, "argv", ["archive", str(tmp_path), "--start", str(day), "--end", str(day)])
+    archive.main()
+    manifest = json.loads((tmp_path / "manifest.json").read_bytes())
+    current = [p for p in manifest["partitions"] if p["day"] == str(day)]
+    assert {p["symbol"] for p in current} == set(archive.SYMBOLS)
+    assert all("error" in part and "file" not in part for part in current)
+    assert not list(tmp_path.glob("*.parquet"))
+    with pytest.raises(ValueError, match="Missing current session") as exc:
+        daily.check_capture(tmp_path, "brokers-mt5", day)
+    assert daily.provider_delay(exc.value)
 
 
 @pytest.mark.parametrize("preexisting", [True, False])

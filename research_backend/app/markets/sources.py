@@ -137,7 +137,8 @@ async def sync_calendar(day:str):
             holidays=await fetch("/v2/market/holidays/"+day,public=True)
             check(any(r.get("date")==day and venue in r.get("closed_exchanges",[]) for r in holidays)
                   or when.weekday()>=5 and bool(data),"No explicit exchange schedule",409)
-        result.append(calendar.Override(venue=venue,day=day,closed=not rows,reference=BASE+path,**hours))
+        item = calendar.Override(venue=venue,day=day,closed=not rows,reference=BASE+path,**hours)
+        result.append(calendar.upstox_hours(item))
     with db.transaction() as conn:
         conn.execute("BEGIN IMMEDIATE")
         for change in result:
