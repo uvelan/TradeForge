@@ -57,6 +57,125 @@ def test_offline_and_not_due_never_download(monkeypatch, tmp_path):
         daily.collect(tmp_path, {}, through, {}, 0, enabled)
 
 
+@pytest.mark.parametrize("advance", [0, 1])
+def test_missing_weekday_does_not_lose_later_capture_or_skip_scoring(monkeypatch, tmp_path, advance):
+    gap = date(2026, 12, 25)
+    later = date(2026, 12, 28)
+    broker = "brokers-mt5"
+    prior = {broker: dict(day=str(gap), state="pending", reason="Missing current session",
+                          retry_at=100, attempts=2)}
+    monkeypatch.setattr(daily, "FEEDS", {broker: daily.FEEDS[broker]})
+    monkeypatch.setattr(daily, "last_due", lambda now: later)
+    monkeypatch.setattr(daily, "next_day", lambda *args: (gap, "hash"))
+    calls = []
+    def download(name, day, folder):
+        calls.append(day)
+        if day == gap:
+            raise ValueError("Missing current session")
+        ticks = folder / "ticks"
+        ticks.mkdir(parents=True)
+        (ticks / "manifest.json").write_text("{}")
+        return ticks
+    monkeypatch.setattr(daily, "acquire", download)
+    monkeypatch.setattr(daily, "check_capture", lambda path, *args: json.loads((path / "manifest.json").read_bytes()))
+    monkeypatch.setattr(daily, "evaluate", lambda *args: pytest.fail("scored past a missing weekday"))
+    daily.collect(tmp_path, {}, later, prior, 99, True)
+    daily.collect(tmp_path, {}, later, prior, 100, False)
+    assert not calls
+    status = daily.collect(tmp_path, {}, later, prior, 100, True)
+    assert calls == [later]
+    assert status[broker]["day"] == str(gap) and status[broker]["state"] == "pending"
+    assert status[broker]["staged_unscored"] == str(later)
+    assert (tmp_path / "captures" / broker / f"daily-{later}/ticks/manifest.json").is_file()
+    assert not (tmp_path / "prospective").exists()
+    # Even if each poll sees a new session, a staged download must yield
+    # the next eligible attempt to the gap at the head of the receipt chain.
+    through = later + timedelta(days=advance)
+    monkeypatch.setattr(daily, "last_due", lambda now: through)
+    daily.collect(tmp_path, {}, through, status, 1000, True)
+    assert calls == [later, gap]
+
+
+def test_missing_later_session_cannot_starve_original_gap(monkeypatch, tmp_path):
+    broker = "exness"
+    later = DAY + timedelta(days=1)
+    prior = {broker: dict(day=str(DAY), state="pending", reason="Missing current session")}
+    monkeypatch.setattr(daily, "FEEDS", {broker: daily.FEEDS[broker]})
+    monkeypatch.setattr(daily, "next_day", lambda *args: (DAY, "hash"))
+    monkeypatch.setattr(daily, "last_due", lambda now: later)
+    calls = []
+
+    def missing(name, day, folder):
+        calls.append(day)
+        raise ValueError("Missing current session")
+
+    monkeypatch.setattr(daily, "acquire", missing)
+    status = daily.collect(tmp_path, {}, later, prior, 100, True)
+    retry = status[broker]["retry_at"]
+    daily.collect(tmp_path, {}, later, status, retry - 1, True)
+    assert calls == [later]
+    result = daily.collect(tmp_path, {}, later, status, retry, True)
+    assert calls == [later, DAY]
+    assert result[broker]["day"] == str(DAY) and "staging_day" not in result[broker]
+
+
+@pytest.mark.parametrize("offset", [0, 1])
+@pytest.mark.parametrize("error", ["Invalid bid/ask", "Unordered tick stream"])
+def test_invalid_mt5_data_is_not_an_empty_weekday(monkeypatch, tmp_path, offset, error):
+    broker = "brokers-mt5"
+    monkeypatch.setattr(daily, "comparison_feed", lambda _: daily.FEEDS[broker])
+    parts = [dict(symbol=symbol, day=str(DAY - timedelta(days=i)), error="No MT5 ticks on this UTC date")
+             for symbol in daily.PAIRS for i in range(31)]
+    # A legitimate empty current session must not conceal a damaged partition.
+    parts[-31 + offset]["error"] = error
+    atomic_write(tmp_path / "manifest.json", dict(partitions=parts, broker_clock="Europe/Helsinki",
+                                                  basis="bid/ask integer 1e-5"))
+    with pytest.raises(ValueError, match="Invalid capture partition") as exc:
+        daily.check_capture(tmp_path, broker, DAY)
+    assert not daily.provider_delay(exc.value)
+
+
+@pytest.mark.parametrize(("broker", "empty"), [
+    ("brokers-mt5", "No MT5 ticks on this UTC date"),
+    ("exness", "No ticks in monthly source on this UTC date"),
+    ("dukascopy", "No ticks in source"),
+])
+def test_documented_empty_dates_only_delay_the_decision_day(monkeypatch, tmp_path, broker, empty):
+    monkeypatch.setattr(daily, "comparison_feed", lambda _: daily.FEEDS[broker])
+    parts = [dict(symbol=symbol, day=str(DAY - timedelta(days=i)), error=empty)
+             for symbol in daily.PAIRS for i in range(31)]
+    manifest = dict(partitions=parts, broker_clock="Europe/Helsinki", basis="bid/ask integer 1e-5")
+    atomic_write(tmp_path / "manifest.json", manifest)
+    with pytest.raises(ValueError, match="Missing current session"):
+        daily.check_capture(tmp_path, broker, DAY)
+    for part in parts:
+        if part["day"] == str(DAY):
+            del part["error"]
+    atomic_write(tmp_path / "manifest.json", manifest)
+    monkeypatch.setattr(daily, "read_quotes", lambda *_: np.array([
+        [stamp(DAY)*1000, 1, 2], [(stamp(DAY, 5)+60)*1000, 1, 2]]))
+    daily.check_capture(tmp_path, broker, DAY)
+
+
+def test_invalid_later_capture_never_enters_the_archive(monkeypatch, tmp_path):
+    broker = "exness"
+    later = DAY + timedelta(days=1)
+    prior = {broker: dict(day=str(DAY), state="pending", reason="Missing current session")}
+    monkeypatch.setattr(daily, "FEEDS", {broker: daily.FEEDS[broker]})
+    monkeypatch.setattr(daily, "next_day", lambda *args: (DAY, "hash"))
+    monkeypatch.setattr(daily, "last_due", lambda now: later)
+    def invalid(name, day, folder):
+        assert day == later
+        atomic_write(folder / "ticks/manifest.json", {"feed": "wrong"})
+        return folder / "ticks"
+    monkeypatch.setattr(daily, "acquire", invalid)
+    status = daily.collect(tmp_path, {}, later, prior, 100, True)[broker]
+    assert status["state"] == "verification_failed" and status["staging_day"] == str(later)
+    assert not list(tmp_path.glob("pending-*"))
+    assert not list((tmp_path / "captures" / broker).iterdir())
+    assert not (tmp_path / "prospective").exists()
+
+
 def test_provider_failure_does_not_skip_or_block_other_feeds(monkeypatch, tmp_path):
     monkeypatch.setattr(daily, "next_day", lambda *args: (DAY, "hash"))
     called = []

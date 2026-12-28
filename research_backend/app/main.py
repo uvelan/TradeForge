@@ -56,7 +56,7 @@ from .automation_worker import supervise as supervise_automation
 from .recording_watch import supervise as supervise_watches
 from .recording_hub import router as recording_hub_router, supervise as supervise_recordings
 from .arrival_routes import router as arrival_router
-from .ai_review_decisions import router as review_decision_router
+from .ai_review_decisions import require_review, router as review_decision_router
 from .workspace_routes import router as workspace_router
 from .learning import router as learning_router
 from . import coach, broker_exercises, plan_assessment, recording_review, execution_studies
@@ -702,12 +702,44 @@ app.include_router(review_upload)
 @app.get('/api/ai/reviews/{review_id}/original')
 def download_review_original(review_id: str):
     row = one("SELECT body,sha256 FROM ai_review_originals WHERE review_id=?", (review_id,))
+    return original_review_response(row)
+
+
+def original_review_response(row):
     if row is None:
         raise HTTPException(404, "Original AI review response unavailable")
     if sha256(row["body"]).hexdigest() != row["sha256"]:
         raise HTTPException(409, "Original AI review checksum mismatch")
     return Response(row["body"], media_type="application/json",
                     headers={"Content-Disposition": 'attachment; filename="ai-review.json"'})
+
+
+def require_submission_history(conn):
+    from .review_integrity import submission_history_available
+    if not submission_history_available(conn):
+        raise HTTPException(503, "Review submission history requires a PostgreSQL migration")
+
+
+@app.get('/api/ai/reviews/{review_id}/submissions')
+def review_submissions(review_id: str, after: int = Query(0, ge=0, le=2**63-1), limit: int = Query(25, ge=1, le=100)):
+    with transaction() as conn:
+        conn.execute("BEGIN")
+        require_submission_history(conn)
+        require_review(conn, review_id)
+        items = [dict(row) for row in conn.execute(
+            """SELECT sequence AS cursor,id,sha256,submitted_at,'ACCEPTED' AS validation,classification
+               FROM ai_review_submissions WHERE review_id=? AND sequence>? ORDER BY sequence LIMIT ?""",
+            (review_id, after, limit + 1))]
+    return {"items": items[:limit], "next_cursor": items[limit-1]["cursor"] if len(items)>limit else None}
+
+
+@app.get('/api/ai/reviews/{review_id}/submissions/{submission_id}/original')
+def download_review_submission(review_id: str, submission_id: str):
+    with transaction() as conn:
+        require_submission_history(conn)
+        row = conn.execute("""SELECT body,sha256 FROM ai_review_submissions
+            WHERE review_id=? AND id=?""", (review_id, submission_id)).fetchone()
+        return original_review_response(row)
 
 
 @app.get('/api/ai/reviews')

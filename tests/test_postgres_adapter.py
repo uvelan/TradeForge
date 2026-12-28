@@ -130,6 +130,29 @@ def test_fresh_registry_and_reject_missing_evidence_trigger():
             source_spec(db,"research")
 
 
+def test_migration_accepts_pre_receipt_backups_but_rejects_damaged_receipt_tables():
+    from research_backend.app.db import initialize_sqlite
+    from scripts.postgres_migrate import source_rows, source_spec
+
+    name = "ai_review_submissions"
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.row_factory = sqlite3.Row
+        initialize_sqlite(db)
+        db.row_factory = None
+        expected = source_spec(db, "research")
+        db.execute("DROP TRIGGER protect_ai_review_submissions_update")
+        with pytest.raises(ValueError, match="protections"):
+            source_spec(db, "research")
+        db.execute("DROP TABLE ai_review_submissions")
+        db.execute("PRAGMA query_only=ON")
+        spec = source_spec(db, "research")
+        assert spec["tables"][name] == expected["tables"][name]
+        for key in ("indexes", "triggers", "fk"):
+            assert sorted(map(str, spec[key])) == sorted(map(str, expected[key]))
+        assert not list(source_rows(db, name, spec["tables"][name]))
+        assert not db.execute("SELECT 1 FROM sqlite_master WHERE name=?", (name,)).fetchone()
+
+
 def test_write_sql_case_when_and_case_insensitive_arrival_insert():
     rewritten = write_sql(
         "UPDATE historical_worker_state SET owner=CASE WHEN ? THEN NULL WHEN :alt THEN 'x' ELSE owner END, "

@@ -233,6 +233,17 @@ CREATE TABLE IF NOT EXISTS ai_review_integrity (
   duplicate_key TEXT,
   corrects_review_id TEXT REFERENCES ai_reviews(id)
 );
+CREATE TABLE IF NOT EXISTS ai_review_submissions (
+    id TEXT PRIMARY KEY,
+    review_id TEXT NOT NULL REFERENCES ai_review_originals(review_id),
+    sequence INTEGER NOT NULL CHECK(sequence>0),
+    body BLOB NOT NULL,
+    sha256 TEXT NOT NULL,
+    submitted_at TEXT NOT NULL,
+    classification TEXT NOT NULL CHECK(classification IN ('NEW_REVIEW','EXACT_DUPLICATE','EQUIVALENT_JSON')),
+    UNIQUE(review_id,sequence)
+);
+CREATE INDEX IF NOT EXISTS ai_review_submission_lookup ON ai_review_submissions(review_id,sha256);
 CREATE TABLE IF NOT EXISTS ai_review_decisions (
     review_id TEXT NOT NULL REFERENCES ai_reviews(id),
     sequence INTEGER NOT NULL CHECK(sequence>0),
@@ -744,6 +755,7 @@ CREATE TRIGGER IF NOT EXISTS notify_recording_event AFTER INSERT ON recording_al
 '''
 
 IMMUTABLE_TABLES = ['strategy_plan_origins','ai_review_integrity','recorded_package_sources','statement_versions','statement_traces','statement_reports','month_replay_manifests','month_replay_steps','decision_review_steps','plan_paper_events','plan_versions', 'trade_events', 'ai_packages', 'ai_reviews', 'ai_review_originals', 'ai_review_decisions', 'imported_fills', 'journal_entries', 'smt_event_history', 'smt_source_corrections', 'smt_alerts', 'journal_signal_links', 'chart_drawing_versions', 'backtest_runs', 'replay_sessions', 'chart_snapshots', 'journal_entry_context']
+IMMUTABLE_TABLES += ["ai_review_submissions"]
 IMMUTABLE_TABLES += ["chart_exercises", "execution_studies", "coach_attempts", "broker_exercises"]
 IMMUTABLE_TABLES += ["ops_policies", "ops_captures", "ops_starts"]
 IMMUTABLE_TABLES += ["forward_runs", "forward_steps", "forward_events", "forward_lessons"]
@@ -934,6 +946,9 @@ def connect():
         db.execute('PRAGMA busy_timeout=10000')
         db.execute('PRAGMA synchronous=FULL')
         db.execute('PRAGMA foreign_keys=ON')
+        # REPLACE deletes conflicting rows internally. Fire the same immutable
+        # evidence guards as an explicit DELETE on managed SQLite connections.
+        db.execute('PRAGMA recursive_triggers=ON')
         return db
     except BaseException:
         # The transaction context manager has not acquired this handle yet.
