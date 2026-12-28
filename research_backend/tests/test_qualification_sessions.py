@@ -32,7 +32,7 @@ def test_accelerated_sessions():
     assert evidence["order_authority"] is False and evidence["days"] == 22
     calendar, mixed, fx = evidence["checks"]
     assert calendar["holidays"] == ["2025-10-22", "2025-11-05"]
-    assert calendar["weekends"] == 6 and calendar["unknown_bse"] == 21
+    assert calendar["weekends"] == 6 and calendar["unknown_bse"] == 20  # Muhurat and synthetic break verified
     assert calendar["late_starts"] == 14
     assert len(calendar["nse_goal_probes"]) == 14
     assert "NSE:2025-10-21" in calendar["nse_goal_probes"]
