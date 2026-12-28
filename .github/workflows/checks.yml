@@ -23,7 +23,7 @@ jobs:
                 build-and-restart, browser-1, browser-2, browser-3, browser-4,
                 browser-5, browser-6, browser-7, browser-8, recording, replay]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
