@@ -111,6 +111,7 @@ def test_independent_late_receipt_and_expired_reduction():
 def test_real_observer_cadence_durable_incident_and_independent_stale_writer(tmp_path):
     path = tmp_path / "incident"
     result = drill(path)
+    assert result.fresh_allowed and result.heartbeat_age_ms >= 5000
     assert result.observer_stopped and result.writer_fenced
     assert 950 <= result.cadence_ms < 2500 and 0 <= result.incident_ms <= 5000
     assert json.loads(path.read_bytes())["event"] == "FEED_LOST"
