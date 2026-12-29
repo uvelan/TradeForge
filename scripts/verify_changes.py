@@ -28,6 +28,14 @@ BROWSERS = ("default", "recording", "availability", "receipt", "playback",
 FULL = ("default", "backend", "unit", "build", "restart", *BROWSERS[1:], "paired", "midnight")
 REPOSITORY_JOBS = tuple(job for job in FULL if job not in {"paired", "midnight"}) + ("midnight-fixtures",)
 LINUX = REPOSITORY_JOBS
+# The Linux backend runner installs the isolated workers and disposable PG16.
+# These exact identities must run there. Other tests in their modules run on both platforms.
+LINUX_WORKERS = (
+    "research_backend/tests/test_research_lean.py::test_real_lean_uses_the_exchange_clock_action_and_fee_boundaries",
+    "research_backend/tests/test_research_lean.py::test_legacy_scheduled_mode_still_consumes_native_orders",
+    "research_backend/tests/test_research_nautilus.py::test_real_nautilus_bar_events_and_market_fills",
+    "tests/test_research_restore.py::test_consistent_pg_dump_interruption_retry_and_post_restore_accounting",
+)
 RECORDER = ("recording_engine", "recording_candles", "recording_leases",
             "dense_recording", "recorder_worker", "tick_recording", "quote_recording", "recording_watch")
 SELF_TEST = "tests/test_verify_changes.py"
@@ -238,6 +246,9 @@ def execute(job, evidence, ports, repeats, receipt=None, fixtures=False, *, priv
         if job in SOURCES and not fixtures:
             result["source"] = inspect_source(job, receipt)
         cwd, args = command(job, output, repeats)
+        windows_backend = fixtures and os.name == "nt" and job == "backend"
+        if windows_backend:
+            args.extend(["-p", "scripts.market_collection"])
         if private_only and job=="backend":
             args.append("research_backend/tests/test_t10_numerical_acceptance.py")
         if private_only and job=="midnight":
@@ -245,6 +256,8 @@ def execute(job, evidence, ports, repeats, receipt=None, fixtures=False, *, priv
         result.update(argv=args, cwd=str(cwd))
         with tempfile.TemporaryDirectory(prefix="tf-check-") as scratch, (output / "run.log").open("wb") as log:
             env = environment(Path(scratch), ports, None if fixtures else job)
+            if windows_backend:
+                env.update(SUITE="windows-public", TF_COLLECTION=str(output / "collection.json"))
             if private_only:
                 env["TRADEFORGE_PRIVATE_EVIDENCE"]=str(output)
             if job in (*BROWSERS, "offline"):
@@ -321,6 +334,8 @@ def main():
         report["locks"] = lock_hashes()
     if fixtures:
         report["not_assessed"] = ["T10 numerical archives", "paired source restart", "original Midnight history"]
+    if args.windows_public:
+        report["required_on_linux_backend"] = list(LINUX_WORKERS)
     print(json.dumps(report, indent=2))
     if args.plan:
         return 0
