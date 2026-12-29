@@ -82,6 +82,7 @@ def test_pinned_inventory_survives_owner_loss_and_expired_reductions(kind, tmp_p
     fresh = scope(2, positions[2:], 180)
     fresh = replace(fresh, grants=tuple(replace(g, revision=3, effective_ms=121) for g in fresh.grants))
     guard = Guard(fresh, lambda: fresh, lambda: now)
+    now = 125
     for index in range(2, 12):
         receipt = settle(index, guard)
         assert settle(index, guard) == receipt
@@ -89,3 +90,29 @@ def test_pinned_inventory_survives_owner_loss_and_expired_reductions(kind, tmp_p
     assert not final["positions"] and final["stopped"]
     assert len(final["receipts"]) == len(final["outbox"]) == 12
     assert {r["reservation"] for r in final["receipts"].values()} == {p.reservation for p in positions}
+
+
+@pytest.mark.parametrize("kind", ["file", "sqlite"])
+@pytest.mark.parametrize("fault", ["observe", "loss", "stale"])
+def test_guard_checks_the_quote_at_commit(kind, fault, tmp_path):
+    store = Store(tmp_path / "ledger", kind)
+    before = store.create("feed", "fx", (Position("r", "X", "SELL", 1000, 80),), 100)
+    grants = (Grant("OBSERVE", 1, 0, 110 if fault == "observe" else 999), Grant("REDUCE", 1, 0, 999))
+    pin = State("fx", "day", "v1", "feed", 1, ("X",), grants, (Obligation("X", "r", 0, 1000),))
+    active = pin
+    now = 115
+    guard = Guard(pin, lambda: active, lambda: now)
+    command = Close("exit", "r", 1000, Quote("feed", "X", 1, 110, 111, 900, 905, 1000, 1000))
+
+    def change(stage):
+        nonlocal now, active
+        if stage == "before_commit":
+            if fault == "stale":
+                now = 500
+            elif fault == "loss":
+                active = replace(pin, first_loss_ms=110)
+
+    with pytest.raises(RecoveryError):
+        store.settle(command, generation=1, revision=1, now_ms=115, max_age_ms=5, guard=guard, fault=change)
+    assert store.read() == before
+    assert json.loads(store.incidents.read_text().splitlines()[-1])["remaining"] == {"r": 1000}

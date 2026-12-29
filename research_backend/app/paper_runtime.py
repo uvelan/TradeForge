@@ -58,6 +58,7 @@ def _bind(book, config, name, fences, revalidate):
         return
     fence = fences.get(name)
     require(isinstance(fence, Guard), "MISSING_AUTHORITY")
+    require(fence.owner_valid(), "OWNER_FENCED")
     binding = fence.binding
     require(binding.pool == name and binding.session == config.registry_id
             and binding.policy == digest(config.model_dump()), "BINDING_CHANGED")
@@ -69,17 +70,21 @@ def cycle(conn, data, owners, *, evaluation=None, protect_only=False,
     if not data["pools"]:
         return
     revalidate = []
+    writers = []
     plan = desk.available(conn)
     for name in data["pools"]:
         book, config = _book(conn,name,data)
         _bind(book, config, name, fences, revalidate)
+        if fences is not None:
+            writers.append(book.fence)
         require(book.at >= data["at"], "CLOCK_REVERSED")
         book.owners = owners if isinstance(owners,dict) else {}
         book.evaluation = evaluation
         book.failure = failure
         book.stopping = stopping
         book.study = {}
-        book.study_enabled = data["state"]=="RUNNING" and not protect_only and not (stopping and stopping())
+        book.study_enabled = (fences is None and data["state"]=="RUNNING" and not protect_only
+                              and not (stopping and stopping()))
         book.protect_only = protect_only
         book.paused = data["state"] == "PAUSED"
         previous = book.previous
@@ -114,6 +119,8 @@ def cycle(conn, data, owners, *, evaluation=None, protect_only=False,
             book.record(config.model_dump(),slots,results)
     # All native ledger mutations, projections and receipts still share the writer transaction.
     # Raising here rolls them all back. Never treat an ambiguous commit as an authorized retry.
+    for writer in writers:
+        require(writer.owner_valid(), "OWNER_FENCED")
     for fence, args in revalidate:
         reason = fence(*args)
         if reason is not None:

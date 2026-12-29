@@ -97,6 +97,24 @@ def test_observation_consent_and_reduction_are_independent(example, monkeypatch)
     assert len(paper_ledger.audit(desk.FX)["episodes"]) == 1
 
 
+def test_owner_loss_cannot_post_unprice_and_equal_loss_cannot_close(example):
+    s = example
+    assert run(s, current(s))["status"] == "RESERVED"
+    s.tick({"AUDUSD": 110035})
+    assert run(s, current(s))["status"] == "OPEN"
+    s.tick({"AUDUSD": 109700})
+    pin = current(s)
+    before = paper_ledger.audit(desk.FX)
+    with pytest.raises(Blocked, match="OWNER_FENCED"):
+        run(s, pin, latest=lambda: replace(pin, generation=pin.generation + 1))
+    assert paper_ledger.audit(desk.FX) == before
+    stopped = replace(pin, first_loss_ms=s.now, stopped=True)
+    assert run(s, stopped, protection=True)["status"] == "EXIT_WAIT"
+    assert not paper_ledger.audit(desk.FX)["episodes"]
+    s.tick({"AUDUSD": 109700})
+    assert run(s, stopped, protection=True)["status"] == "CLOSED"
+
+
 def test_revoked_stream_response_never_publishes(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DATABASE", tmp_path / "bridge.db")
     db.initialize()

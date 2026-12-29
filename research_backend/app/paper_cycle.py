@@ -2,20 +2,24 @@
 from datetime import datetime, time, timedelta
 
 from . import event_store, paper_baselines as rules, paper_goals, paper_orders as orders
-from .markets import paper_quotes, stream_store
+from .markets import eligibility, paper_quotes, stream_store
 from .markets.contracts import digest
 from .paper_budget import Blocked, require
 
 
-def _permission(book, action, identity, key=None, quantity=0, *, commit=False):
+def _permission(book, action, identity, key=None, quantity=0, *, commit=False, quote=None):
     # Only an explicitly scoped writer can install this extra constraint.
     fence = getattr(book, "fence", None)
     if fence is None:
         return None
     args = (action, book.pool_name, identity, key, quantity)
-    reason = fence(*args)
+    check = fence
+    if quote is not None:
+        args += (quote.observed_ms, quote.received_ms, eligibility.MAX_AGE_MS)
+        check = fence.authorize_quote
+    reason = check(*args)
     if reason is None and commit:
-        book.revalidate.append((fence, args))
+        book.revalidate.append((check, args))
     return reason
 
 
@@ -140,6 +144,10 @@ def _trigger(position, events, target):
 def _protect(book, config, lane, slot, view, rate, error, flatten):
     key = slot["reservation"]
     position = book.state["positions"][key]
+    fence = getattr(book, "fence", None)
+    if fence is not None and fence.loss_ms is not None:
+        slot.setdefault("unpriced_ms", fence.loss_ms)
+        slot["exit"] = slot["exit"] or "UNRESOLVED"
     if book.goals and (book.counters[lane.identity]["session_id"] !=
                        paper_goals.session_id(position["item"], book.at)):
         slot["exit"] = slot["exit"] or "SESSION_BOUNDARY"
@@ -173,7 +181,7 @@ def _protect(book, config, lane, slot, view, rate, error, flatten):
     try:
         fill, costs = orders.execution(lane, view, key, position, digest([book.command,key,"exit"]),
                                         rate, used=slot["depth"])
-        _allowed(book, "REDUCE", lane.identity, key, fill.quantity, commit=True)
+        _allowed(book, "REDUCE", lane.identity, key, fill.quantity, commit=True, quote=fill.quote)
     except Blocked as failure:
         return dict(status="EXIT_WAIT", reason=reason, blocked=str(failure))
     result = book.post("FILL", fill)
@@ -223,7 +231,7 @@ def _entry(book, config, lane, slot, views, rate):
     marks = _marks(book, views, lane.identity)
     fill, costs = orders.execution(lane, view, key, pending, digest([book.command,key,"entry"]),
                                    rate, marks=marks)
-    _allowed(book, "INCREASE", lane.identity, key, fill.quantity, commit=True)
+    _allowed(book, "INCREASE", lane.identity, key, fill.quantity, commit=True, quote=fill.quote)
     result = book.post("FILL", fill)
     if result["status"] == "REJECTED":
         _cancel(book, slot, result["reason"])
@@ -315,7 +323,7 @@ def _propose(book, config, lane, slot, views, rate):
     require(book.at + config.latency_ms < cutoff, "ENTRY_CUTOFF")
     proposal = orders.propose(lane, view, direction, min(cutoff, book.at+config.expiry_ms),
                               rate, _marks(book, views, lane.identity))
-    _allowed(book, "INCREASE", lane.identity, None, proposal.quantity, commit=True)
+    _allowed(book, "INCREASE", lane.identity, None, proposal.quantity, commit=True, quote=proposal.quote)
     result = book.post("RESERVE", proposal)
     if result["status"] == "RESERVED":
         if book.goals:
