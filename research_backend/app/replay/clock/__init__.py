@@ -1,6 +1,6 @@
 """Pure eligibility checks for a single session and instrument. No paper commands."""
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, cast
 
 from .records import Access, Delivery, Order, Quote, Request, Tick, require
 
@@ -42,11 +42,14 @@ def _market(quote: Quote, tick: Tick, access: Access) -> Decision:
 
 
 def reserve(request: Request, delivery: Delivery | None, quote: Quote, tick: Tick, access: Access,
-            *, snapshot_digest: str, touch: bool, superseded: bool = False) -> Decision:
+            *, snapshot_digest: str, touch: bool, superseded: bool = False, latency_ms: int = 250) -> Decision:
     """Check this tick only. A later poll cannot change what was visible here."""
     require(type(touch) is bool and type(superseded) is bool)
+    require(type(latency_ms) is int and latency_ms >= 0)
     if veto := _veto(tick, access, request):
         return Decision("DENIED", veto)
+    if tick.ms + latency_ms >= access.cutoff_ms:
+        return Decision("DENIED", "ENTRY_CUTOFF")
     if tick.ms >= request.expiry_ms or superseded:
         return Decision("DENIED", "REVIEW_EXPIRED")
     if not touch or quote.observed_ms < request.close_ms:
@@ -98,7 +101,9 @@ def entry(order: Order, quotes: tuple[Quote, ...], tick: Tick, access: Access, *
         sequences = {q.publication.seq for q in batch}
         if None in sequences or len(sequences) != len(batch):
             return Decision("UNKNOWN", "QUOTE_ORDER")
-    quote = min(batch, key=lambda q: q.publication.seq)
+        quote = min(batch, key=lambda q: cast(int, q.publication.seq))
+    else:
+        quote = batch[0]
     if quote.publication.visible(tick) is None:
         return Decision("UNKNOWN", "QUOTE_ORDER")
     depth = quote.ask_size if order.side == "BUY" else quote.bid_size
@@ -124,9 +129,11 @@ def order_lanes(events: tuple[Lane, ...], *, rule: Literal["NATIVE_V1", "REGISTE
     require(len({e.tick.ms for e in events}) <= 1)
     if rule == "NATIVE_V1":
         seq = {e.tick.seq for e in events}
-        if len(events) > 1 and (None in seq or len(seq) != len(events)):
+        if len(events) < 2:
+            return events
+        if None in seq or len(seq) != len(events):
             return None
-        return tuple(sorted(events, key=lambda e: e.tick.seq))
+        return tuple(sorted(events, key=lambda e: cast(int, e.tick.seq)))
     require(len({(e.lane, e.instrument) for e in events}) == len(events))
     return tuple(sorted(events, key=lambda e: (registered.index(e.lane), e.instrument)))
 

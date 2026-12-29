@@ -78,7 +78,8 @@ def test_deadlines_are_independent(delta):
     assert (_entry(45_250 + delta).status == "PROVEN") == (delta >= 0)
     for field in ("grant_until_ms", "cutoff_ms", "observer_until_ms"):
         access = replace(ACCESS, **{field: 50_000})
-        assert (_reserve(50_000 + delta, access=access).status == "PROVEN") == (delta < 0)
+        if field != "cutoff_ms":
+            assert (_reserve(50_000 + delta, access=access).status == "PROVEN") == (delta < 0)
         assert (_entry(50_000 + delta, access=access).status == "PROVEN") == (delta < 0)
     short = replace(ORDER, cutoff_ms=49_000)
     assert (_entry(49_000 + delta, order=short).status == "PROVEN") == (delta < 0)
@@ -87,6 +88,15 @@ def test_deadlines_are_independent(delta):
         quote = _quote(9604 + delta)
         allowed = _reserve(quote=quote, request=replace(REQUEST, strict_after=strict))
         assert (allowed.status == "PROVEN") == (delta >= int(strict))
+
+
+@pytest.mark.parametrize(("now", "reason"), [(49_749, "ELIGIBLE"), (49_750, "ENTRY_CUTOFF"),
+                                             (49_751, "ENTRY_CUTOFF")])
+def test_reservation_must_leave_time_for_entry(now, reason):
+    access = replace(ACCESS, cutoff_ms=50_000)
+    assert _reserve(now, access=access, latency_ms=250).reason == reason
+    assert _reserve(now, access=access, latency_ms=100).status == "PROVEN"
+    assert _entry(now, access=access).status == "PROVEN"
 
 
 def test_missing_and_late_publication_order_cannot_authorize():
