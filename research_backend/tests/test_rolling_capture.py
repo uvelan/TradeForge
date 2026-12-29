@@ -86,6 +86,105 @@ async def wait_for(predicate):
             await asyncio.sleep(0.02)
 
 
+def test_mt5_transient_reads_keep_fenced_cursor_and_source(sim, monkeypatch):
+    plan = plans.change(start(registration(False)))
+    group, = plan["groups"]
+    key = group["stream_id"]
+    _, items, interval = plans.inspect(plan, group)
+    observer = rolling.Observer()
+    seen = []
+    failures = [TimeoutError(), stream_sources.SourceError("SOURCE_UNAVAILABLE"),
+                stream_sources.SourceError("RATE_LIMITED"), None] + [TimeoutError() for _ in range(10)]
+
+    async def feed(items, cursor, start, *, expected_source, before_read):
+        await before_read()
+        seen.append((cursor, expected_source, observer.owners[key]))
+        sim.now += 100
+        if not cursor or not failures:
+            yield sim.now, [observation(i, sim.now, 0) for i in items]
+        if failures:
+            error = failures.pop(0)
+            if error:
+                raise error
+            return  # An unexpected EOF is a timeout too.
+        raise stream_sources.SourceError("BINDING_CHANGED")
+
+    async def pause(seconds):
+        delays.append(seconds)
+        sim.now += seconds * 1000
+
+    delays = []
+    monkeypatch.setattr(stream_sources, "batches", feed)
+    monkeypatch.setattr(rolling.asyncio, "sleep", pause)
+    with pytest.raises(stream_sources.SourceError, match="BINDING_CHANGED"):
+        asyncio.run(observer._observe(plan, group, items, interval))
+    assert delays == [1, 2, 4, 8] + [10]*10
+    assert seen == [(0, None, seen[0][2])] + [(NOW+100, "a"*64, seen[0][2])]*len(delays)
+    state = stream_store.audit(key)
+    assert state["generation"] == 1 and state["cursor"] == sim.now
+    assert state["gaps"] == (len(delays)+1)*len(items) and not observer.owners
+    assert not stream_store.status(key)["active"]
+
+
+@pytest.mark.parametrize("fault", ["stop", "replaced", "cancel", "append", "cutoff"])
+def test_mt5_recovery_respects_fences_and_never_replays_writes(sim, monkeypatch, fault):
+    plan = plans.change(start(registration(False)))
+    group, = plan["groups"]
+    key = group["stream_id"]
+    _, items, interval = plans.inspect(plan, group)
+    if fault == "cutoff":
+        sim.now = interval[2] - 500
+    observer = rolling.Observer()
+    reads = []
+
+    async def feed(items, cursor, start, *, expected_source, before_read):
+        await before_read()
+        reads.append(cursor)
+        if fault == "append":
+            sim.now += 1
+            yield sim.now, [observation(i, sim.now, 0) for i in items]
+        raise stream_sources.SourceError("SOURCE_UNAVAILABLE")
+
+    async def interrupt(seconds):
+        assert observer.states[key] == "SOURCE_UNAVAILABLE"
+        if fault == "stop":
+            plans.change(plans.Change(action="STOP", revision=plan["revision"]))
+        elif fault == "replaced":
+            sim.now += stream_store.LEASE_MS+1
+            stream_store.claim(key, "b"*32)
+        elif fault == "cancel":
+            raise asyncio.CancelledError
+        elif fault == "cutoff":
+            assert seconds == 0.5
+            sim.now = interval[2]
+        else:
+            pytest.fail("Must not retry an ambiguous commit")
+
+    if fault == "append":
+        append = stream_store.append
+
+        def lost_ack(*args, **kwargs):
+            append(*args, **kwargs)
+            raise TimeoutError("Lost acknowledgement")
+
+        monkeypatch.setattr(stream_store, "append", lost_ack)
+    monkeypatch.setattr(stream_sources, "batches", feed)
+    monkeypatch.setattr(rolling.asyncio, "sleep", interrupt)
+    expected = {"cancel": asyncio.CancelledError, "append": TimeoutError}.get(fault, HTTPException)
+    if fault == "cutoff":
+        asyncio.run(observer._observe(plan, group, items, interval))
+    else:
+        with pytest.raises(expected):
+            asyncio.run(observer._observe(plan, group, items, interval))
+    assert reads == [0] and not observer.owners
+    state = stream_store.audit(key)
+    assert state["batches"] == 1
+    assert state["cursor"] == (sim.now if fault == "append" else 0)
+    assert state["active"] == (fault == "replaced")
+    if state["active"]:
+        assert state["owner"] == "b"*32
+
+
 @pytest.mark.parametrize("mixed",[False,True])
 def test_four_symbols_three_rotations_resume_and_offline_peer(sim,monkeypatch,mixed):
     saved = registration(mixed)

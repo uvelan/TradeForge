@@ -284,6 +284,40 @@ def test_unprice_then_recover(monkeypatch):
     assert s.step("recover")["results"][key]["trigger"] == "UNRESOLVED"
 
 
+@pytest.mark.parametrize("ticks", [1, 2])
+def test_fx_adverse_tick_cannot_increase_reserved_risk(monkeypatch, ticks):
+    s = start(monkeypatch)
+    key = s.ids["NZDUSD"]
+    assert s.step("reserve")["results"][key]["status"] == "RESERVED"
+    before = ledger.audit("example")
+    s.tick({"NZDUSD": s.prices["NZDUSD"] + ticks})
+    assert s.step("adverse")["results"][key]["reason"] == "RISK_INCREASE"
+    after = ledger.audit("example")
+    assert before["account"] == after["account"]
+    assert not after["positions"] and not after["pending"] and not after["risk_held"]
+
+
+@pytest.mark.parametrize("short", [False, True])
+def test_fx_unpriced_exit_cannot_execute_on_pre_loss_catchup(monkeypatch, short):
+    s = start(monkeypatch, short=short)
+    key = s.ids["NZDUSD"]
+    s.step("reserve")
+    s.tick()
+    assert s.step("entry")["results"][key]["status"] == "OPEN"
+    s.now += 10001
+    assert s.step("lost")["results"][key]["status"] == "UNPRICED"
+    # Recently received history can still predate the decision to exit.
+    before_loss = s.now - 1
+    s.now += 500
+    s.append([(before_loss, s.prices)], received_ms=s.now)
+    cut = s.step("backlog")
+    assert cut["results"][key]["status"] == "EXIT_WAIT"
+    assert not cut["actions"]
+    s.tick()
+    assert s.step("fresh")["results"][key]["status"] == "CLOSED"
+    assert len(ledger.audit("example")["episodes"]) == 1
+
+
 def test_registry_members_do_not_automatically_get_a_slot(monkeypatch):
     s = start(monkeypatch, PAIRS, active=["AUDUSD"], rr=30000)
     assert list(s.step("only")["results"]) == [s.ids["AUDUSD"]]
