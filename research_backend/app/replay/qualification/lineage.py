@@ -34,6 +34,8 @@ class Lineage:
 
     def add(self, item: Artifact) -> None:
         with self._lock:
+            if isinstance(item.kind, str) and item.kind.strip().casefold() == "holdout" and item.sealed is not True:
+                raise ValueError("holdout must be sealed")
             if (not _ids((item.key,)) or not _ids((item.kind,)) or item.key in self._nodes
                     or not _ids(item.parents) or not all(k in self._nodes for k in item.parents)
                     or (not item.parents and item.kind not in ("snapshot", "label", "holdout"))

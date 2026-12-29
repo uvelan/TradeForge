@@ -91,10 +91,14 @@ class Branch:
                  and costs.keys() == parents and all(map(_natural, costs.values()))
                  and all(r.basis == "simulated" and type(r.net_cents) is int
                          and (r.status == "settled" or (r.status == "no_trade" and r.net_cents == 0)) for r in rows))
-        net = None
+        net = drawdown = None
         if known:
-            net = sum(r.net_cents for r in rows if r.net_cents is not None) - sum(c for c in costs.values() if c is not None)
-        return cls(net, settled, report.peak_holds, report.drawdown_cents, known,
+            charges = sum(c for c in costs.values() if c is not None)
+            net = sum(r.net_cents for r in rows if r.net_cents is not None) - charges
+            # Native drawdown excludes compute. Without charge times all debits could fall in the same decline.
+            if _natural(report.drawdown_cents) and report.drawdown_cents is not None:
+                drawdown = report.drawdown_cents + charges
+        return cls(net, settled, report.peak_holds, drawdown, known,
                    report.interrupted or any(r.interrupted for r in rows))
 
 

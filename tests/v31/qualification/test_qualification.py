@@ -164,6 +164,36 @@ def test_sealed_ancestry_blocks_direct_and_indirect_learning_and_prompt_reuse():
     assert not tree.allowed(("model",), "evaluation")
 
 
+def test_explicit_holdout_cannot_be_registered_unsealed_or_disclosed_by_descendants():
+    graph = Lineage()
+    graph.add(Artifact("public", "snapshot", disclose=True))
+    for parents in ((), ("public",)):
+        with pytest.raises(ValueError, match="sealed"):
+            graph.add(Artifact("hidden", "holdout", parents=parents, disclose=True))
+    assert not graph.allowed(("hidden",), "fit")
+    graph.add(Artifact("hidden", "holdout", sealed=True, disclose=True))
+    graph.add(Artifact("journal", "journal", parents=("hidden",), disclose=True))
+    graph.add(Artifact("summary", "summary", parents=("journal", "public"), disclose=True))
+    for key in ("hidden", "journal", "summary"):
+        assert graph.allowed((key,), "evaluation")
+        for purpose in ("fit", "proposal", "release", "prompt"):
+            assert not graph.allowed((key,), purpose)
+        with pytest.raises(ValueError, match="denied"):
+            graph.register_prompt((key,), b"withheld")
+
+
+def test_earlier_loss_and_intraday_recovery_can_breach_cumulative_drawdown():
+    trial, rows = fixture()
+    trial = replace(trial, drawdown_limit_cents=150)
+    rows = tuple(replace(r, candidate=replace(r.candidate, net_cents=-100 if i == 0 else 100,
+                                              drawdown_cents=100 if i < 2 else 1))
+                 for i, r in enumerate(rows))
+    result = evaluate(trial, rows)
+    assert result.worst_drawdown_cents == 200
+    assert not result.eligible and "RISK_LIMIT" in result.reasons
+    assert evaluate(replace(trial, drawdown_limit_cents=200), rows).eligible
+
+
 def test_holdout_ancestry_must_be_sealed_before_registration():
     plan, _ = fixture()
     graph = Lineage()
@@ -202,7 +232,34 @@ def test_interrupted_days_still_compound_in_economic_drawdown():
                    for r in rows[:2])
     result = evaluate(replace(plan, drawdown_limit_cents=200), (*stress, *rows[2:]))
     assert result.sessions == 30 and result.mean_session_r == .09
-    assert result.worst_drawdown_cents == 250 and not result.eligible and "RISK_LIMIT" in result.reasons
+    # The next session could still dip one cent before recovering.
+    assert result.worst_drawdown_cents == 251 and not result.eligible and "RISK_LIMIT" in result.reasons
+
+
+def test_intraday_high_can_precede_later_interrupted_trough():
+    plan, rows = fixture(31, 120)
+    first = replace(rows[0], candidate=replace(rows[0].candidate, net_cents=10, drawdown_cents=95))
+    second = replace(rows[1], interrupted=True, candidate=replace(rows[1].candidate, net_cents=0, drawdown_cents=90))
+    result = evaluate(replace(plan, drawdown_limit_cents=180), (first, second, *rows[2:]))
+    assert result.worst_drawdown_cents == 185 and "RISK_LIMIT" in result.reasons
+    assert result.sessions == 30 and not result.eligible
+
+
+@pytest.mark.parametrize("name", ["candidate", "gap", "incumbent"])
+def test_inconsistent_daily_decline_cannot_certify_drawdown(name):
+    plan, rows = fixture(31, 120)
+    evidence = replace(getattr(rows[1], name), net_cents=-12, drawdown_cents=1)
+    fault = replace(rows[1], interrupted=True, **{name: evidence})
+    result = evaluate(plan, (rows[0], fault, *rows[2:]))
+    assert not result.eligible and "UNVERIFIED_DRAWDOWN" in result.reasons
+    if name == "candidate":
+        assert result.worst_drawdown_cents is None
+
+
+def test_missing_session_never_bridges_the_drawdown_path():
+    plan, rows = fixture(31, 120)
+    missing = evaluate(plan, rows[1:])
+    assert missing.worst_drawdown_cents is None and not missing.eligible
 
 
 def test_distinct_parent_union_cannot_exceed_assessments_or_settle_without_holds():
@@ -222,7 +279,7 @@ def test_chronological_bridge_charges_compute_and_retains_missing_or_interrupted
     report = Report((row,), (), 1010, 1, 2, None, True)
     review = attribution.ReviewEvidence("p", "PASS", 10, 20, 3)
     branch = attribution.Branch("trend", report, (review,))
-    assert Branch.from_attribution(branch) == Branch(7, ("p",), 1, 2, True, True)
+    assert Branch.from_attribution(branch) == Branch(7, ("p",), 1, 5, True, True)
     for missing in (
         replace(branch, reviews=()),
         replace(branch, reviews=(replace(review, compute_cents=None),)),

@@ -1,6 +1,7 @@
 """Disposable evaluator for sealed, paired venue sessions. No fitting or policy activation."""
 
 import json
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 from random import Random
@@ -32,6 +33,8 @@ class Day:
 
 @dataclass(frozen=True)
 class Verdict:
+    """worst_drawdown_cents is a conservative upper bound, unavailable for an incomplete candidate path."""
+
     registration: str
     evidence: str
     sessions: int
@@ -42,7 +45,7 @@ class Verdict:
     days: tuple[Day, ...]
     bounds: tuple[Bound, ...]
     mean_session_r: float | None
-    worst_drawdown_cents: int
+    worst_drawdown_cents: int | None
     worst_loss_cents: int
 
 
@@ -79,6 +82,25 @@ def _bounds(trial: Trial, sessions: list[Session]) -> tuple[Bound, ...]:
                  for j, name in enumerate(metrics))
 
 
+def _drawdown_bound(path: Iterable[Branch | None]) -> int | None:
+    """Conservative peak-to-trough bound when the within-session ordering is unavailable.
+
+    A session's trough can be D below its opening balance, and its peak can be
+    D above its closing balance. Carry the largest possible prior peak relative
+    to the next opening. Never bridge a gap or accept an impossible reported D.
+    """
+    carry = worst = 0
+    for branch in path:
+        if not isinstance(branch, Branch) or not branch.known:
+            return None
+        cash, decline = branch.net_cents, branch.drawdown_cents
+        if cash is None or decline is None or decline < -cash:
+            return None
+        worst = max(worst, carry + decline)
+        carry = max(decline, carry - cash)
+    return worst
+
+
 def _evaluate(trial: Trial, rows: tuple[Session, ...], passed: tuple[str, ...]) -> Verdict:
     by_day = {s.day: s for s in rows}
     if len(rows) != len(by_day) or by_day.keys() - set(trial.calendar):
@@ -86,36 +108,35 @@ def _evaluate(trial: Trial, rows: tuple[Session, ...], passed: tuple[str, ...]) 
     days = []
     clean = []
     reasons = []
-    trades = balance = peak = drawdown = worst_loss = 0
-    economic_balance = economic_peak = 0
+    trades = balance = worst_loss = 0
     for day in trial.calendar:
         row = by_day.get(day)
         reason = row.exclusion(trial) if row else "MISSING_SESSION"
         candidate = row.candidate if row else None
-        cash = candidate.net_cents if candidate and candidate.known else None
-        count = len(set(candidate.settled)) if candidate and candidate.known else 0
+        cash = candidate.net_cents if isinstance(candidate, Branch) and candidate.known else None
+        count = len(set(candidate.settled)) if isinstance(candidate, Branch) and candidate.known else 0
         days.append(Day(day, reason, cash, count))
         if reason and reason != "INTERRUPTED":
             reasons.append(reason)
         if cash is not None:
-            # Interrupted sessions affect the economic path even when excluded from resampling.
-            economic_balance += cash
-            economic_peak = max(economic_peak, economic_balance)
-            drawdown = max(drawdown, economic_peak-economic_balance)
             worst_loss = max(worst_loss, -cash)
-            if candidate and candidate.drawdown_cents is not None:
-                drawdown = max(drawdown, candidate.drawdown_cents)
         if row and not reason and cash is not None:
             clean.append(row)
             trades += count
             balance += cash
-            peak = max(peak, balance)
-            drawdown = max(drawdown, peak-balance)
+    # Never let a break in a paired control or an interrupted loss disappear from risk evidence.
+    full = [by_day.get(day) for day in trial.calendar]
+    economic = _drawdown_bound(r.candidate if r else None for r in full)
+    clean_bound = _drawdown_bound(r.candidate for r in clean)
+    drawdown = max(economic, clean_bound) if economic is not None and clean_bound is not None else None
+    if drawdown is None or any(_drawdown_bound(getattr(r, name, None) for r in full) is None
+                               for name in ("gap", "incumbent", "flat")):
+        reasons.append("UNVERIFIED_DRAWDOWN")
     if len(clean) < 30:
         reasons.append("SESSION_COUNT")
     if trades < 100:
         reasons.append("TRADE_COUNT")
-    if drawdown > trial.drawdown_limit_cents or worst_loss > trial.tail_loss_cents:
+    if (drawdown is not None and drawdown > trial.drawdown_limit_cents) or worst_loss > trial.tail_loss_cents:
         reasons.append("RISK_LIMIT")
     bounds = _bounds(trial, clean)
     if not bounds:
