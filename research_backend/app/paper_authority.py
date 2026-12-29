@@ -115,6 +115,7 @@ class Guard:
         self._blocked = protection_only or pinned.stopped
         self._fenced = not pinned.reconciled
         self._lost = pinned.first_loss_ms
+        self._boundary = self._lost
         self._revoked: set[str] = set()
         self._last = -1
         self._tickets: dict[str, Ticket] = {}
@@ -125,6 +126,12 @@ class Guard:
     def binding(self) -> State:
         """Immutable opening scope for native session and source checks."""
         return self._pin
+
+    @property
+    def loss_ms(self) -> int | None:
+        """Loss boundary latched by the most recent authenticated checks."""
+        with self._lock:
+            return self._boundary
 
     @property
     def receipts(self) -> tuple[Receipt, ...]:
@@ -139,8 +146,17 @@ class Guard:
             return "GRANT_TIME"
         return None
 
-    def _check(self, state: State, action: str, pool: str, instrument: str,
-               reservation: str | None, quantity: int) -> str | None:
+    def _read(self) -> tuple[State, int]:
+        current = self._latest()
+        now = self._clock()
+        if type(current) is not State or not _number(now):
+            raise ValueError("missing authority or clock")
+        if now < self._last:
+            self._fenced = True
+        self._last = now
+        return current, now
+
+    def _owner(self, state: State) -> str | None:
         pin = self._pin
         if self._fenced or state.generation != pin.generation or not state.reconciled:
             self._fenced = True
@@ -150,11 +166,27 @@ class Guard:
             return "BINDING_CHANGED"
         self._blocked |= state.stopped
         if state.first_loss_ms is not None:
+            # Keep the first incident for escalation. A later gap fences earlier quotes too.
             self._lost = state.first_loss_ms if self._lost is None else min(self._lost, state.first_loss_ms)
+            self._boundary = max(self._boundary or 0, state.first_loss_ms)
         for grant in state.grants:
             if grant.revoked or grant != pin.grant(grant.action):
                 self._revoked.add(grant.action)
         self._revoked.update(g.action for g in pin.grants if not state.grant(g.action))
+        return None
+
+    def owner_valid(self) -> bool:
+        """Check writer identity only. This never authorizes a read or economic effect."""
+        with self._lock:
+            try:
+                state, _ = self._read()
+                return self._owner(state) is None
+            except Exception:
+                return False
+
+    def _check(self, state: State, action: str, pool: str, instrument: str,
+               reservation: str | None, quantity: int) -> str | None:
+        pin = self._pin
         if (action not in ACTIONS or pool != pin.pool or instrument not in pin.instruments
                 or instrument not in state.instruments or not _number(quantity)):
             return "OUT_OF_SCOPE"
@@ -184,19 +216,39 @@ class Guard:
 
     def __call__(self, action: str, pool: str, instrument: str,
                  reservation: str | None, quantity: int) -> str | None:
+        return self._authorize(action, pool, instrument, reservation, quantity, None)
+
+    def authorize_quote(self, action: str, pool: str, instrument: str, reservation: str | None,
+                        quantity: int, observed_ms: int, received_ms: int, max_age_ms: int) -> str | None:
+        """Revalidate a source-bound quote and the economic scope against a single fresh snapshot."""
+        return self._authorize(action, pool, instrument, reservation, quantity, (observed_ms, received_ms, max_age_ms))
+
+    def _quote(self, state: State, action: str, observed: int, received: int, age: int) -> str | None:
+        if action not in ("INCREASE", "REDUCE"):
+            return "OUT_OF_SCOPE"
+        consent = state.grant("OBSERVE")
+        if not consent or self._permission(state, "OBSERVE"):
+            return "OBSERVATION_REQUIRED"
+        if not all(map(_number, (observed, received, age))) or not observed <= received <= self._last:
+            return "INVALID_QUOTE_CLOCK"
+        if received < consent.effective_ms:
+            return "OBSERVATION_REQUIRED"
+        if self._boundary is not None and observed <= self._boundary:
+            return "PRE_LOSS_QUOTE"
+        if self._last - observed > age:
+            return "STALE_QUOTE"
+        return None
+
+    def _authorize(self, action: str, pool: str, instrument: str, reservation: str | None,
+                   quantity: int, quote: tuple[int, int, int] | None) -> str | None:
         with self._lock:
             state = self._pin
             at = None
             try:
-                current = self._latest()
-                now = self._clock()
-                if type(current) is not State or not _number(now):
-                    raise ValueError
-                state, at = current, now
-                if now < self._last:
-                    self._fenced = True
-                self._last = now
-                reason = self._check(state, action, pool, instrument, reservation, quantity)
+                state, at = self._read()
+                reason = self._owner(state) or self._check(state, action, pool, instrument, reservation, quantity)
+                if reason is None and quote is not None:
+                    reason = self._quote(state, action, *quote)
             except Exception:
                 # No source exceptions or provider details cross the receipt boundary.
                 reason = "AUTHORITY_UNAVAILABLE"
@@ -216,7 +268,7 @@ class Guard:
             if source != self._pin.source or self("OBSERVE", self._pin.pool, instrument, None, 0):
                 return None
             if reconnect:
-                if self._lost is None or self._retries >= 5 or self._last < max(self._lost, self._next_retry):
+                if self._boundary is None or self._retries >= 5 or self._last < max(self._boundary, self._next_retry):
                     return None
                 self._next_retry = self._last + 250 * 2**self._retries
                 self._retries += 1
@@ -236,4 +288,4 @@ class Guard:
             del self._tickets[ticket.instrument]
             if source != self._pin.source or self("OBSERVE", self._pin.pool, ticket.instrument, None, 0):
                 return False
-            return self._lost is None or ticket.issued_ms >= self._lost
+            return self._boundary is None or ticket.issued_ms >= self._boundary

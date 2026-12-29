@@ -152,6 +152,68 @@ def test_changed_binding_fences_old_writer(updates):
     assert all(guard(a, *args) for a, args in REQUESTS.items())
 
 
+def test_owner_check_independent_of_grants_and_latches_loss():
+    latest = replace(START, grants=())
+    now = 6000
+    guard = Guard(START, lambda: latest, lambda: now)
+    assert guard.owner_valid() and guard.loss_ms is None
+    assert guard("OBSERVE", *REQUESTS["OBSERVE"]) == "GRANT_REVOKED"
+    latest = replace(latest, first_loss_ms=5900)
+    assert guard.owner_valid() and guard.loss_ms == 5900
+    latest = START
+    assert guard.owner_valid() and guard.loss_ms == 5900
+    now -= 1
+    assert not guard.owner_valid()
+    now += 2
+    assert not guard.owner_valid()
+
+
+@pytest.mark.parametrize("updates", [dict(reconciled=False), dict(session="other"), dict(generation=2)])
+def test_owner_rechecks_latest_snapshot(updates):
+    current = START
+    guard = Guard(START, lambda: current, lambda: 6000)
+    assert guard.owner_valid()
+    current = replace(START, **updates)
+    assert not guard.owner_valid()
+    assert not Guard(START, lambda: None, lambda: 6000).owner_valid()
+
+
+@pytest.mark.parametrize(("observed", "received", "now", "reason"), [
+    (110, 111, 112, "PRE_LOSS_QUOTE"), (109, 111, 112, "PRE_LOSS_QUOTE"),
+    (111, 112, 116, None), (111, 112, 500, "STALE_QUOTE"), (111, 110, 112, "INVALID_QUOTE_CLOCK"),
+    (111, 113, 112, "INVALID_QUOTE_CLOCK"), (True, 111, 112, "INVALID_QUOTE_CLOCK"),
+])
+def test_commit_quote_uses_one_latest_snapshot_and_clock(observed, received, now, reason):
+    states = iter([replace(START, first_loss_ms=110)])
+    times = iter([now])
+    guard = Guard(START, lambda: next(states), lambda: next(times))
+    assert guard.authorize_quote("REDUCE", *REQUESTS["REDUCE"], observed, received, 5) == reason
+    assert guard.loss_ms == 110 and guard.receipts[-1].reason == reason
+    assert len(guard.receipts) == 1
+
+
+def test_later_gap_does_not_reopen_earlier_quotes_or_erase_first_loss():
+    current = replace(START, first_loss_ms=100)
+    guard = Guard(current, lambda: current, lambda: 112)
+    current = replace(current, first_loss_ms=110)
+    assert guard.authorize_quote("REDUCE", *REQUESTS["REDUCE"], 110, 111, 5) == "PRE_LOSS_QUOTE"
+    assert guard.loss_ms == 110 and guard.receipts[-1].first_loss_ms == 100
+
+
+@pytest.mark.parametrize("action", ["INCREASE", "REDUCE"])
+def test_quote_requires_active_observation_at_receive_and_commit(action):
+    pinned = change(START, "OBSERVE", effective_ms=5900, expiry_ms=6000)
+    latest = pinned
+    now = 5999
+    guard = Guard(pinned, lambda: latest, lambda: now, protection_only=False)
+    assert guard.authorize_quote(action, *REQUESTS[action], 5898, 5899, 500) == "OBSERVATION_REQUIRED"
+    assert guard.authorize_quote(action, *REQUESTS[action], 5900, 5901, 500) is None
+    now = 6000
+    assert guard.authorize_quote(action, *REQUESTS[action], 5900, 5901, 500) == "OBSERVATION_REQUIRED"
+    latest = replace(pinned, grants=tuple(g for g in pinned.grants if g.action != "OBSERVE"))
+    assert guard.authorize_quote(action, *REQUESTS[action], 5999, 6000, 500) == "OBSERVATION_REQUIRED"
+
+
 def test_unavailable_authority_is_sanitized():
     def missing():
         raise OSError("private-string")
