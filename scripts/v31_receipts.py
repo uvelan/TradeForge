@@ -11,6 +11,41 @@ from research_backend.app.replay import coverage, receipts
 from research_backend.app.replay.contracts import SOURCES, snapshot
 
 
+def limitations() -> dict:
+    """Reviewed parents cannot establish the set of all eligible formations."""
+    return {
+        "expected_active_boundaries": None,
+        "valid_assessments": None,
+        "formation_coverage": None,
+        "missing": ["pre_filter_calendar", "complete_quote_path", "publication_sequence",
+                    "consumer_delivery", "decision_tick_order"],
+        "blocked": {
+            "wait_only": "delivery_unknown",
+            "matched_time_selection": "delivery_unknown",
+            "chronological_counterfactual": "opportunity_and_quote_coverage_unknown",
+            "promotion": "interrupted_session",
+        },
+    }
+
+
+def diagnostic(error: Exception) -> str:
+    if isinstance(error, OSError):
+        return "INPUT_UNREADABLE"
+    message = str(error)
+    for label, terms in {
+        "PIN_MISMATCH": ("untrusted", "manifest hash"),
+        "SNAPSHOT_INTEGRITY": ("snapshot", "inventory"),
+        "DUPLICATE_KEY": ("duplicate",),
+        "INVALID_CHRONOLOGY": ("clock", "expiry", "chronology", "time order"),
+        "INVALID_JOIN": ("parent", "link", "join", "orphan", "unmatched"),
+        "MISSING_RECEIPT": ("missing or malformed receipt", "incomplete", "missing"),
+        "LEDGER_MISMATCH": ("reservation", "net", "balance", "cash", "fee", "posting"),
+    }.items():
+        if any(term in message for term in terms):
+            return label
+    return "INVALID_EVIDENCE_SCHEMA"
+
+
 def report(raw: dict[str, bytes]) -> dict:
     projection = coverage.verify(raw)
     ledger = receipts.reconcile({key: raw[key] for key in SOURCES})
@@ -36,7 +71,7 @@ def report(raw: dict[str, bytes]) -> dict:
     baseline = {family: {p for f, k, p in holds if family == f and names[f, k] == "Gap Retest"}
                 for family in ("Original", "V3")}
     original, overnight = baseline.values()
-    return dict(version=1, mode="observed", ledger=ledger, coverage=projection,
+    return dict(version=1, mode="observed", ledger=ledger, coverage=projection, limitations=limitations(),
                 gap_retest=dict(shared=sorted(original & overnight), original_only=sorted(original - overnight),
                                 overnight_only=sorted(overnight - original)),
                 provenance={k: sha256(data).hexdigest() for k, data in sorted(raw.items())})
@@ -53,7 +88,7 @@ def main() -> int:
         payload = json.dumps(report(raw), sort_keys=True, separators=(",", ":"), allow_nan=False)
     except (OSError, ValueError, KeyError, IndexError, TypeError, csv.Error, OverflowError) as exc:
         # Never echo raw payloads, paths, grant IDs or provider errors.
-        print(f"QUARANTINE: evidence rejected ({type(exc).__name__})", file=sys.stderr)
+        print(f"QUARANTINE: {diagnostic(exc)}", file=sys.stderr)
         return 2
     print(payload)
     return 0
