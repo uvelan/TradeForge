@@ -44,6 +44,7 @@ def _admit(action, session, arm, lookup):
         check("setup_id" not in action, "unexpected direct link")
     review = session["reviews"][parent]
     check(close <= observed and review["at"] <= action["at"] < close + 60_000, "reservation clock")
+    check(action["at"] < clock(data["expires_ms"]), "reservation expiry")
     check(data["registry_id"] == session["config"]["registry_id"], "registry mismatch")
     for name in VOTES.get(arm, (arm,)):
         vote = review[name]
@@ -72,7 +73,7 @@ def _fill(action, reserve, entering):
           and integer(data["quantity"]) == proposal["quantity"]
           and integer(data["fee"]) == proposal["fee_per_side"], "fill economics")
     if entering:
-        check(reserve["at"] < quote["observed_ms"] and action["at"] < clock(proposal["expires_ms"]), "entry clock")
+        check(reserve["at"] < quote["observed_ms"] and action["at"] < proposal["expires_ms"], "entry clock")
         worse = direction * (data["price"] - reserve["result"]["entry"]) > 0
         check(worse == (action["result"]["status"] == "REJECTED"), "risk result mismatch")
     return data

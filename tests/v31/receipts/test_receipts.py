@@ -176,6 +176,14 @@ def test_invalid_joins_and_external_receipts(change):
         reconcile(_raw(bundle))
 
 
+@pytest.mark.parametrize("expiry", [None, "900", True, 900.0, 109, 110])
+def test_cancelled_reservation_requires_valid_future_expiry(expiry):
+    bundle = _bundle("STALE")
+    bundle["Original"]["books"]["A"]["actions"][0]["data"]["expires_ms"] = expiry
+    with pytest.raises(ValueError):
+        reconcile(_raw(bundle))
+
+
 def test_untrusted_cancellation_text_is_never_exported():
     with pytest.raises(ValueError, match="^unknown cancellation$"):
         reconcile(_raw(_bundle("private-text")))
