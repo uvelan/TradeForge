@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import replace
 from threading import Barrier
+from types import SimpleNamespace
 
 import pytest
 
@@ -206,3 +207,50 @@ def test_projection_parity_and_prefix_rebuild(store, tmp_path):
     missing.rebuild(state)
     assert not store.deliver(missing, generation=1, revision=3)
     assert state == store.read()
+
+
+class PinnedGuard:
+    """Even a permissive callback cannot overrule the durable ledger's ownership."""
+
+    def __init__(self, source="source", generation=1, first_loss_ms=None, pool="book"):
+        self.binding = SimpleNamespace(source=source, generation=generation, first_loss_ms=first_loss_ms, pool=pool)
+
+    def __call__(self, *args):
+        return allow(*args)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        dict(source="another"),
+        dict(pool="another"),
+        dict(generation=2),
+        dict(generation=True),
+        dict(first_loss_ms=110),
+        dict(first_loss_ms=111),
+    ],
+)
+def test_guard_binding_at_commit_preserves_checkpoint(store, changes):
+    before = store.backup()
+    guard = PinnedGuard()
+
+    def switch_binding(stage):
+        assert stage == "before_commit"
+        guard.binding = PinnedGuard(**changes).binding
+
+    with pytest.raises(RecoveryError, match="authority"):
+        settle(store, command(), guard=guard, fault=switch_binding)
+    assert store.backup() == before
+    assert json.loads(store.incidents.read_bytes())["remaining"]["r0"] == 3
+    assert settle(store, command(), guard=PinnedGuard(first_loss_ms=109))["price"] == 900
+
+
+def test_restored_successor_rejects_old_guard_even_with_fresh_command(store, tmp_path):
+    restored = Store(tmp_path / "successor", store.kind)
+    restored.restore(*store.backup())
+    successor = restored.claim(1, 1)
+    with pytest.raises(RecoveryError, match="authority binding"):
+        settle(restored, command(generation=2), guard=PinnedGuard())
+    assert restored.read() == successor
+    settle(restored, command(generation=2), guard=PinnedGuard(generation=2))
+    assert len(restored.read()["positions"]) == 11

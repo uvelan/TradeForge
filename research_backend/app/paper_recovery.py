@@ -25,7 +25,7 @@ def _require(condition: bool, reason: str) -> None:
         raise RecoveryError(reason)
 
 
-def _natural(*values: int) -> bool:
+def _natural(*values: object) -> bool:
     return all(type(v) is int and v >= 0 for v in values)
 
 
@@ -158,6 +158,23 @@ def _decode(data: bytes) -> dict:
 def _fence(state: dict, generation: int, revision: int) -> None:
     _require(_natural(generation, revision) and generation == state["generation"], "stale generation")
     _require(revision == state["revision"], "stale revision")
+
+
+def _check_binding(guard: Guard, receipt: dict) -> None:
+    """The guard's own authority callback cannot establish which ledger owns this quote."""
+    binding = getattr(guard, "binding", ...)
+    if binding is ...:  # Synthetic callbacks have no pinned authority state.
+        return
+    generation = getattr(binding, "generation", None)
+    _require(
+        _natural(generation)
+        and generation == receipt["generation"]
+        and getattr(binding, "source", None) == receipt["source"]
+        and getattr(binding, "pool", None) == receipt["pool"],
+        "authority binding mismatch",
+    )
+    loss = getattr(binding, "first_loss_ms", None)
+    _require(loss is None or (_natural(loss) and receipt["observed_ms"] > loss), "quote before authority recovery")
 
 
 class Store:
@@ -319,6 +336,7 @@ class Store:
             def authorize() -> None:
                 _stage(fault, "before_commit")
                 try:
+                    _check_binding(guard, receipt)
                     reason = guard(
                         "REDUCE", state["pool"], receipt["instrument"], command.reservation, command.quantity
                     )
