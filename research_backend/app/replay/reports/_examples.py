@@ -52,7 +52,7 @@ def synthetic() -> dict:
     now = 1_700_000_000_000
     snapshot = Surveillance(
         now,
-        (Pool("Original", 0, 0, 0, 0, None, 3, now-3000, "active", 45_000, 1200, "blocked", "protection_only"),
+        (Pool("Original", 0, 0, 0, 0, None, 3, now-3000, "active", 45_000, 0, "blocked", "protection_only"),
          Pool("V3", 2, 1, 1, 0, 12_000, 7, now-9000, "expired", 0, None, "blocked", "unpriced")),
         Health(200, 900, 1400, 6000, 8000, 212, 7, False, 2, True, now-8000, 1100),
         Research(9, 22, "sealed", 3900, 8200, 85_000_000, "inconclusive", False),

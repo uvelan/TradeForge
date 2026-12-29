@@ -93,6 +93,9 @@ def test_unverified_source_or_surveillance_does_not_grant_health():
 def test_independent_late_receipt_and_expired_reduction():
     report = synthetic()
     assert report["mode"] == "synthetic" and report["pools"][1]["reduction"] == "expired"
+    flat, unpriced = report["pools"]
+    assert flat["open"] == flat["pending"] == flat["unsettled"] == flat["risk_cents"] == 0
+    assert unpriced["unpriced"] and unpriced["risk_cents"] is None
     assert report["health"]["service_age_ms"] < 5000 <= report["health"]["recorder_age_ms"]
     assert report["health"]["observer_age_ms"] >= 5000 and report["health"]["projection_stale"]
     assert len(report["windows"]) == 2
