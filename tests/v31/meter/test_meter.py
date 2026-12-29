@@ -245,3 +245,41 @@ def test_rate_expiry_and_consent_revocation_during_admission(meter):
     with pytest.raises(MeterError, match="disabled"):
         g.submit(request())
     assert g.snapshot().dispatches == 0
+
+
+def test_lineage_correction_during_pricing_leaves_no_charge_or_dispatch(meter):
+    req = request()
+    allowed = {(req.sources, req.prompt.encode())}
+    checks = []
+
+    def authorize(ids, payload):
+        checks.append((ids, payload))
+        return (ids, payload) in allowed
+
+    def correct(_model):
+        allowed.clear()
+        return EXPENSIVE
+
+    gateway_with_correction = gateway(meter.path, authorize_prompt=authorize, rate=correct)
+    with pytest.raises(MeterError, match="disclosure"):
+        gateway_with_correction.submit(req)
+    assert checks == [(req.sources, req.prompt.encode())] * 2
+    state = meter.snapshot()
+    assert state.dispatches == state.reserved == state.spent == 0
+
+
+def test_final_clock_callback_can_revoke_consent(meter):
+    policy = ENABLED
+    calls = 0
+
+    def clock():
+        nonlocal calls, policy
+        calls += 1
+        if calls == 2:
+            policy = replace(policy, data_consent=1)
+        return MONTH - 1
+
+    with pytest.raises(MeterError, match="disabled"):
+        gateway(meter.path, clock=clock, policy=lambda: policy).submit(request())
+    state = meter.snapshot()
+    assert state.dispatches == state.reserved == state.spent == 0

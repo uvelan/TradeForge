@@ -274,6 +274,12 @@ class Gateway:
             ceiling = rate.cost(plan.inputs, plan.outputs)
             if ceiling > state.remaining:
                 raise MeterError("work limit")
+            admitted, current_day = self._now()
+            if admitted < now or current_day != day:
+                _freeze(db, "CLOCK_BOUNDARY")
+            if not rate.valid(admitted):
+                _freeze(db, "UNKNOWN_RATE")
+            db.execute("UPDATE meter SET last_ms=?", (admitted,))
             policy = self._policy()
             if (
                 type(policy) is not Policy
@@ -283,12 +289,9 @@ class Gateway:
                 or _id(policy.project) != db.execute("SELECT project FROM meter").fetchone()[0]
             ):
                 raise MeterError("dispatch disabled")
-            admitted, current_day = self._now()
-            if admitted < now or current_day != day:
-                _freeze(db, "CLOCK_BOUNDARY")
-            if not rate.valid(admitted):
-                _freeze(db, "UNKNOWN_RATE")
-            db.execute("UPDATE meter SET last_ms=?", (admitted,))
+            # Pricing, clock and policy callbacks can invalidate an earlier disclosure decision.
+            if self._authorize(request.sources, payload) is not True:
+                raise MeterError("disclosure not authorized")
             db.execute(
                 "INSERT INTO calls VALUES(?,?,?,?,?,?,?,NULL,NULL,NULL)",
                 (key, fingerprint, day[:7], admitted, payload, _encode(asdict(rate)), ceiling),
