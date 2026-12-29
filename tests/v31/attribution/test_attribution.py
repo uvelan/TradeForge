@@ -174,3 +174,38 @@ def test_missed_winner_and_flat_control():
     flat = compare(COVERAGE, tape, LIMITS, BUNDLES, candidate="flat")
     assert flat.candidate.report.cash_cents == LIMITS.capital_cents and flat.candidate.participation == 0
     assert flat.paired_delta_cents == -291
+
+
+@pytest.mark.parametrize("name", ["immediate", "trend", "matched", "wait_trend", "quality", "wait_quality"])
+def test_latency_matches_reference_at_venue_cutoff(name):
+    grid = replace(GRID, first_close_ms=Y, instruments=("Y",))
+    coverage = detect(
+        grid, [b for b in COVERAGE.bars if b.instrument == "Y"], [q for q in COVERAGE.quotes if q.instrument == "Y"]
+    )
+    (parent,) = coverage.parents
+    origin = Y + 4000
+    access = replace(ACCESS, cutoff_ms=origin + 1000)
+    tape = tuple(
+        replace(event("Y", origin + dt, bid), access=access) for dt, bid in ((800, 1000), (900, 1000), (950, 903))
+    )
+    result = compare(
+        coverage, tape, replace(LIMITS, latency_ms=100), {parent.formation_id: evidence(parent)}, candidate=name
+    )
+    assert result.paired_delta_cents == 0
+    for branch in (result.reference, result.candidate):
+        (trade,) = branch.report.results
+        assert trade.net_cents == -109 and trade.entry_ms == origin + 900 and trade.reason == "STOP"
+    assert result.matched[0].delta_cents == 0
+
+
+def test_independent_exposure_studies_have_no_review_dependency():
+    limits = replace(LIMITS, capital_cents=7000)
+    hold = compare(COVERAGE, EVENTS, limits, {}, candidate="hold_only")
+    assert hold.paired_delta_cents == 0 and hold.candidate.report == hold.reference.report
+    full = compare(COVERAGE, EVENTS, limits, {}, reference="hold_only", candidate="full")
+    assert full.reference.report == hold.candidate.report
+    assert [r.reason for r in full.candidate.report.results] == ["RISK_GROSS_LIMIT", "RISK_GROSS_LIMIT"]
+    assert full.reference.compute_cents == full.candidate.compute_cents == 0
+    assert full.paired_delta_cents == full.after_compute_delta_cents == 109
+    assert [row.delta_cents for row in full.matched] == [109, 218]
+    assert full == compare(COVERAGE, EVENTS, limits, BUNDLES, reference="hold_only", candidate="full")

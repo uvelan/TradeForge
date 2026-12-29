@@ -93,7 +93,7 @@ class Event(Protocol):
     def access(self) -> Access: ...
 
 
-def policy(name: str, bundles: Mapping[str, Bundle]) -> Callable[[Parent, Event], Decision]:
+def policy(name: str, bundles: Mapping[str, Bundle], *, latency_ms: int = 250) -> Callable[[Parent, Event], Decision]:
     """Review hook for a portfolio that independently checks the retest, access and deadlines."""
     if name not in POLICIES:
         raise ValueError("unknown reviewer policy")
@@ -133,6 +133,7 @@ def policy(name: str, bundles: Mapping[str, Bundle]) -> Callable[[Parent, Event]
                 event.access,
                 snapshot_digest=parent.snapshot_digest,
                 touch=True,
+                latency_ms=latency_ms,
             )
             if decision.status != "PROVEN" or name != "matched":
                 return decision

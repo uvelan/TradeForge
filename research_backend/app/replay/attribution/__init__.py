@@ -4,6 +4,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 from ..clock import Decision
+from ..exposure import Guard
 from ..opportunities import Coverage, Parent, detect
 from ..portfolio import Event, Limits, Overlay, Report, Result, simulate
 from ..reviewers import Bundle, policy, trend_rule
@@ -76,7 +77,7 @@ class Comparison:
 
 def _evidence(name: str, parent: Parent, bundle: Bundle | None) -> ReviewEvidence:
     key = parent.formation_id
-    if name in ("gap", "flat"):
+    if name in ("gap", "flat", "hold_only", "full"):
         return ReviewEvidence(key, "NOT_REQUIRED", None, None, 0)
     model = name in ("trend", "quality")
     if bundle is None:
@@ -160,14 +161,22 @@ def compare(
     """Compare candidate minus reference. Inputs are synthetic, complete acting ticks after detection.
 
     Each isolated parent starts with identical free capacity. The two chronological runs
-    instead carry their own ledger across parents. Overlays must be fresh per invocation.
+    instead carry their own ledger across parents. The two exposure studies use their own
+    guard. For other policies overlay_factory must return a fresh overlay per invocation.
     Trading cash already includes fees and slippage. Compute charges are reported separately.
     """
     frozen = dict(bundles)
     _validate(coverage, events, frozen)
 
     def run(name: str, parents: tuple[Parent, ...], tape: tuple[Event, ...]) -> Report:
-        evaluate = policy(name, frozen) if name != "flat" else None
+        overlay: Overlay | None
+        if name in ("hold_only", "full"):
+            overlay = Guard("full" if name == "full" else "hold_only", name)
+            reviewer = "gap"
+        else:
+            overlay = overlay_factory(name) if overlay_factory else None
+            reviewer = name
+        evaluate = policy(reviewer, frozen, latency_ms=limits.latency_ms) if reviewer != "flat" else None
 
         def check(parent: Parent, event: Event) -> Decision:
             if evaluate is None:
@@ -176,7 +185,6 @@ def compare(
                 return Decision("DENIED", "PERMISSION")
             return evaluate(parent, event)
 
-        overlay = overlay_factory(name) if overlay_factory else None
         return simulate(parents, tape, limits, review=check, overlay=overlay)
 
     def branch(name: str) -> Branch:
