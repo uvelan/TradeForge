@@ -141,12 +141,19 @@ def _trigger(position, events, target):
             return "TARGET"
 
 
+def _record_loss(slot, stamp):
+    # Escalation starts at the first loss. A recovery quote must clear every later loss too.
+    first = slot.get("unpriced_ms", stamp)
+    slot["unpriced_ms"] = min(first, stamp)
+    slot["last_loss_ms"] = max(slot.get("last_loss_ms", first), stamp)
+
+
 def _protect(book, config, lane, slot, view, rate, error, flatten):
     key = slot["reservation"]
     position = book.state["positions"][key]
     fence = getattr(book, "fence", None)
     if fence is not None and fence.loss_ms is not None:
-        slot.setdefault("unpriced_ms", fence.loss_ms)
+        _record_loss(slot, fence.loss_ms)
         slot["exit"] = slot["exit"] or "UNRESOLVED"
     if book.goals and (book.counters[lane.identity]["session_id"] !=
                        paper_goals.session_id(position["item"], book.at)):
@@ -156,7 +163,8 @@ def _protect(book, config, lane, slot, view, rate, error, flatten):
         if position["item"]["venue"] == "FX":
             # A reconnect may replay recent history. Preserve the first loss
             # time across polls and restarts without chasing each new quote.
-            slot.setdefault("unpriced_ms", book.at)
+            if "unpriced_ms" not in slot:
+                _record_loss(slot, book.at)
         if not position["unpriced"]:
             book.post("UNPRICE", dict(reservation=key))
         return dict(status="UNPRICED", reason=error)
@@ -164,7 +172,7 @@ def _protect(book, config, lane, slot, view, rate, error, flatten):
     if position["item"]["venue"] == "FX":
         for event in view["events"]:
             if event["kind"] == "GAP" and event["reason"] != "NO_TICKS":
-                slot.setdefault("unpriced_ms", event["received_ms"])
+                _record_loss(slot, event["received_ms"])
                 slot["exit"] = slot["exit"] or "GAP"
     # Never backdate a fill. An intervening touch latches the exit until executable depth returns.
     reason = (slot["exit"] or ("FLATTEN" if flatten else None) or view.get("break")
@@ -175,7 +183,7 @@ def _protect(book, config, lane, slot, view, rate, error, flatten):
     slot["exit"] = reason
     row = view["row"]
     if (view["quiet"] or row["kind"] != "QUOTE" or row.get("late")
-            or row["observed_ms"] <= slot.get("unpriced_ms", -1)
+            or row["observed_ms"] <= slot.get("last_loss_ms", slot.get("unpriced_ms", -1))
             or row["observed_ms"] <= position["quote"]["observed_ms"]):
         return dict(status="EXIT_WAIT", reason=reason)
     try:
@@ -191,6 +199,7 @@ def _protect(book, config, lane, slot, view, rate, error, flatten):
             paper_goals.close(book.counters, book.goals, item, book.at, key, result["episode_net"], reason)
             _notify_lock(book, item, key)
         slot.pop("unpriced_ms", None)
+        slot.pop("last_loss_ms", None)
         slot.update(reservation=None, exit=None, depth={})
     elif result["status"] == "REDUCED":
         price = row["bid" if position["side"] > 0 else "ask"]

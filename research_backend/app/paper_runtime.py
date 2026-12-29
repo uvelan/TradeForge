@@ -105,16 +105,13 @@ def cycle(conn, data, owners, *, evaluation=None, protect_only=False,
         results = paper_cycle.advance(book,active,slots,None,data["state"] == "EMERGENCY")
         # Retain changes, new known-at decisions and all economic effects.
         # Do not write an identical idle receipt on every poll or every tick.
-        changed = any(s["last_close"] != previous["slots"][k]["last_close"] or
-                      s.get("retest") != previous["slots"][k].get("retest") or
-                      s["exit"] != previous["slots"][k]["exit"] for k,s in slots.items())
+        tracked = ("last_close", "retest", "exit", "cancel_wait", "unpriced_ms", "last_loss_ms")
+        changed = any(s.get(field) != previous["slots"][k].get(field)
+                      for k, s in slots.items() for field in tracked)
         checkpoint = any(s["reservation"] and s["pin"] and
                          s["pin"]["seq"] - ((previous["slots"][k]["pin"] or {}).get("seq",0)) >= 1024
                          for k,s in slots.items())
         first_error = getattr(book,"study_error",None) and not previous.get("study_error")
-        if fences is not None:
-            changed |= any(s.get("cancel_wait") != previous["slots"][k].get("cancel_wait") or
-                           s.get("unpriced_ms") != previous["slots"][k].get("unpriced_ms") for k,s in slots.items())
         if book.actions or changed or rollover or checkpoint or book.study or first_error or results != previous["results"]:
             book.record(config.model_dump(),slots,results)
     # All native ledger mutations, projections and receipts still share the writer transaction.
