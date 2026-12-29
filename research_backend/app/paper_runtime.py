@@ -9,7 +9,8 @@ from pydantic import ValidationError
 
 from . import db, paper_cycle, paper_desk as desk, paper_goals, paper_orders, paper_session
 from .markets import instrument_registry as registry, providers, stream_plan
-from .markets.contracts import check
+from .markets.contracts import check, digest
+from .paper_authority import Guard
 from .paper_budget import Blocked, require
 
 router = APIRouter(prefix="/paper-controls",route_class=registry.RegistryRoute)
@@ -52,13 +53,26 @@ def _later(conn, config, book, plan):
     return desk.new_slots(items,book.previous["slots"])
 
 
+def _bind(book, config, name, fences, revalidate):
+    if fences is None:
+        return
+    fence = fences.get(name)
+    require(isinstance(fence, Guard), "MISSING_AUTHORITY")
+    binding = fence.binding
+    require(binding.pool == name and binding.session == config.registry_id
+            and binding.policy == digest(config.model_dump()), "BINDING_CHANGED")
+    book.pool_name, book.fence, book.revalidate = name, fence, revalidate
+
+
 def cycle(conn, data, owners, *, evaluation=None, protect_only=False,
-          failure="EVALUATION_CHANGED", stopping=None):
+          failure="EVALUATION_CHANGED", stopping=None, fences=None):
     if not data["pools"]:
         return
+    revalidate = []
     plan = desk.available(conn)
     for name in data["pools"]:
         book, config = _book(conn,name,data)
+        _bind(book, config, name, fences, revalidate)
         require(book.at >= data["at"], "CLOCK_REVERSED")
         book.owners = owners if isinstance(owners,dict) else {}
         book.evaluation = evaluation
@@ -69,7 +83,8 @@ def cycle(conn, data, owners, *, evaluation=None, protect_only=False,
         book.protect_only = protect_only
         book.paused = data["state"] == "PAUSED"
         previous = book.previous
-        rollover = _later(conn,config,book,plan)
+        # A new session requires new authority. Never carry a guard across a rollover.
+        rollover = _later(conn,config,book,plan) if fences is None else None
         slots = rollover or deepcopy(previous["slots"])
         # A fresh, separately consented observation plan may only reduce the old
         # book under a persistent emergency. Keep the original paper scope pinned.
@@ -92,11 +107,20 @@ def cycle(conn, data, owners, *, evaluation=None, protect_only=False,
                          s["pin"]["seq"] - ((previous["slots"][k]["pin"] or {}).get("seq",0)) >= 1024
                          for k,s in slots.items())
         first_error = getattr(book,"study_error",None) and not previous.get("study_error")
+        if fences is not None:
+            changed |= any(s.get("cancel_wait") != previous["slots"][k].get("cancel_wait") or
+                           s.get("unpriced_ms") != previous["slots"][k].get("unpriced_ms") for k,s in slots.items())
         if book.actions or changed or rollover or checkpoint or book.study or first_error or results != previous["results"]:
             book.record(config.model_dump(),slots,results)
+    # All native ledger mutations, projections and receipts still share the writer transaction.
+    # Raising here rolls them all back. Never treat an ambiguous commit as an authorized retry.
+    for fence, args in revalidate:
+        reason = fence(*args)
+        if reason is not None:
+            raise Blocked(reason)
 
 
-def _candidates(conn, data, owners):
+def _candidates(conn, data, owners, fences=None):
     """Release the read snapshot before scheduling any strategy computation."""
     views = {}
     managing = False
@@ -106,14 +130,16 @@ def _candidates(conn, data, owners):
     stamp = providers.now()
     for name in data["pools"]:
         book,config = _book(conn,name,data)
+        _bind(book, config, name, fences, [])
         require(book.at >= stamp >= data["at"], "CLOCK_REVERSED")
         book.at,book.owners = stamp,owners if isinstance(owners,dict) else {}
-        slots = _later(conn,config,book,plan) or book.previous["slots"]
+        slots = (_later(conn,config,book,plan) if fences is None else None) or book.previous["slots"]
         for identity,slot in slots.items():
             if slot["reservation"]:
                 managing = True
                 continue
             try:
+                paper_cycle._allowed(book, "INCREASE", identity)
                 view = paper_cycle._snapshot(book,config,dict(slot,pin=None),identity)
             except Blocked:
                 continue
@@ -126,14 +152,15 @@ def _candidates(conn, data, owners):
     return views,managing
 
 
-def tick(owners, pool=None, stopping=None):
+def tick(owners, pool=None, stopping=None, *, fences=None):
+    """Explicit guard injection for isolated trials only. No route can configure grants."""
     with db.transaction() as conn:
         conn.execute("BEGIN")
         initial = desk.settings(conn)
         if not initial["pools"]:
             return "OFF"
         require(initial["profile"] == stream_plan._profile(), "RECONFIRM_PROFILE")
-        views,managing = _candidates(conn,initial,owners)
+        views,managing = _candidates(conn,initial,owners,fences)
     evaluation = None
     failure = "EVALUATION_CHANGED"
     if views:
@@ -144,7 +171,7 @@ def tick(owners, pool=None, stopping=None):
                 current = desk.settings(conn)
                 if current["revision"] != initial["revision"]:
                     return "CONTROL_CHANGED"
-                cycle(conn,current,owners,protect_only=True,stopping=stopping)
+                cycle(conn,current,owners,protect_only=True,stopping=stopping,fences=fences)
         from . import strategy_dispatch
         owned = pool is None
         if owned:
@@ -169,7 +196,7 @@ def tick(owners, pool=None, stopping=None):
         require(data["profile"] == stream_plan._profile(), "RECONFIRM_PROFILE")
         if data["revision"] != initial["revision"]:
             evaluation = None
-        cycle(conn,data,owners,evaluation=evaluation,failure=failure,stopping=stopping)
+        cycle(conn,data,owners,evaluation=evaluation,failure=failure,stopping=stopping,fences=fences)
         return "MONITORING" if desk.available(conn) else "CHECK_OBSERVATION"
 
 
