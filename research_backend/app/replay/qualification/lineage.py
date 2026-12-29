@@ -28,6 +28,7 @@ class Lineage:
     def __init__(self) -> None:
         self._nodes: dict[str, Artifact] = {}
         self._revoked: set[str] = set()
+        self._reserved_roots: set[str] = set()
         self._prompts: set[tuple[tuple[str, ...], bytes]] = set()
         self._lock = RLock()
 
@@ -40,6 +41,31 @@ class Lineage:
                     or not _ids(item.purposes) or not set(item.purposes) <= set(PURPOSES)):
                 raise ValueError("invalid lineage or unknown ancestry")
             self._nodes[item.key] = item
+
+    def reserve_holdout(self, manifest: str, sources: tuple[str, ...]) -> None:
+        """Claim sealed roots once, including against siblings and future derivatives."""
+        with self._lock:
+            if not _ids(sources) or (sources and not self.allowed(sources, "evaluation")):
+                raise ValueError("evaluation source denied")
+            todo = list(sources)
+            visited: set[str] = set()
+            roots = set() if sources else {manifest}
+            while todo:
+                key = todo.pop()
+                if key in visited:
+                    continue
+                visited.add(key)
+                item = self._nodes[key]
+                if item.parents:
+                    todo.extend(item.parents)
+                elif not item.sealed:
+                    raise ValueError("holdout ancestry must be sealed")
+                else:
+                    roots.add(key)
+            if roots & self._reserved_roots:
+                raise ValueError("holdout ancestry already reserved")
+            self.add(Artifact(manifest, "holdout", sources, sealed=True))
+            self._reserved_roots.update(roots)
 
     def correct(self, key: str) -> None:
         """Invalidate the old revision, including every descendant. Corrected evidence needs a new ID."""

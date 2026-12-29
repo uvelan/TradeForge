@@ -164,6 +164,59 @@ def test_sealed_ancestry_blocks_direct_and_indirect_learning_and_prompt_reuse():
     assert not tree.allowed(("model",), "evaluation")
 
 
+def test_holdout_ancestry_must_be_sealed_before_registration():
+    plan, _ = fixture()
+    graph = Lineage()
+    graph.add(Artifact("train", "label", disclose=True))
+    graph.add(Artifact("sealed-child", "summary", ("train",), sealed=True))
+    graph.add(Artifact("held", "snapshot", sealed=True))
+    registry = Registry(graph)
+    for sources in (("train",), ("sealed-child",), ("held", "train")):
+        with pytest.raises(ValueError, match="sealed"):
+            registry.register(plan, sources=sources)
+    registry.register(plan, sources=("held",))
+
+
+@pytest.mark.parametrize("consume", [True, False])
+def test_neither_changed_calendar_nor_new_descendant_reopens_holdout(consume):
+    plan, rows = fixture()
+    graph = Lineage()
+    graph.add(Artifact("held", "label", sealed=True))
+    graph.add(Artifact("summary", "summary", ("held",)))
+    book = Registry(graph)
+    book.register(plan, sources=("summary",))
+    if consume:
+        book.evaluate(plan.trial_id, rows)
+    graph.add(Artifact("new", "model", ("held",)))
+    future = replace(plan, trial_id="next", source_manifest="new-cohort", calendar=("2030-01-01",))
+    for origin in ("held", "summary", "cohort", "new"):
+        with pytest.raises(ValueError, match="reserved"):
+            book.register(future, sources=(origin,))
+    with pytest.raises(ValueError, match="reserved"):
+        Registry(graph).register(future, sources=("new",))
+
+
+def test_interrupted_days_still_compound_in_economic_drawdown():
+    plan, rows = fixture(32, 120)
+    stress = tuple(replace(r, interrupted=True, candidate=replace(r.candidate, net_cents=-125, drawdown_cents=125))
+                   for r in rows[:2])
+    result = evaluate(replace(plan, drawdown_limit_cents=200), (*stress, *rows[2:]))
+    assert result.sessions == 30 and result.mean_session_r == .09
+    assert result.worst_drawdown_cents == 250 and not result.eligible and "RISK_LIMIT" in result.reasons
+
+
+def test_distinct_parent_union_cannot_exceed_assessments_or_settle_without_holds():
+    plan, rows = fixture()
+    inflated = tuple(replace(r, expected=1, assessed=1) for r in rows)
+    result = evaluate(plan, inflated)
+    assert not result.eligible and "COVERAGE" in result.reasons
+    first = rows[0]
+    size = len(first.candidate.settled)
+    unpaired = replace(first, expected=size, assessed=size, incumbent=replace(first.incumbent, settled=("extra",)))
+    assert unpaired.exclusion(plan) == "COVERAGE"
+    assert replace(first, candidate=replace(first.candidate, peak_holds=0)).exclusion(plan) == "UNRESOLVED"
+
+
 def test_chronological_bridge_charges_compute_and_retains_missing_or_interrupted_state():
     row = Result("p", 1, "settled", "TARGET", 10, "simulated")
     report = Report((row,), (), 1010, 1, 2, None, True)

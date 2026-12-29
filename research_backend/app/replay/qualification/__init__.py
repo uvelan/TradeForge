@@ -87,6 +87,7 @@ def _evaluate(trial: Trial, rows: tuple[Session, ...], passed: tuple[str, ...]) 
     clean = []
     reasons = []
     trades = balance = peak = drawdown = worst_loss = 0
+    economic_balance = economic_peak = 0
     for day in trial.calendar:
         row = by_day.get(day)
         reason = row.exclusion(trial) if row else "MISSING_SESSION"
@@ -97,6 +98,10 @@ def _evaluate(trial: Trial, rows: tuple[Session, ...], passed: tuple[str, ...]) 
         if reason and reason != "INTERRUPTED":
             reasons.append(reason)
         if cash is not None:
+            # Interrupted sessions affect the economic path even when excluded from resampling.
+            economic_balance += cash
+            economic_peak = max(economic_peak, economic_balance)
+            drawdown = max(drawdown, economic_peak-economic_balance)
             worst_loss = max(worst_loss, -cash)
             if candidate and candidate.drawdown_cents is not None:
                 drawdown = max(drawdown, candidate.drawdown_cents)
@@ -149,9 +154,7 @@ class Registry:
         with self._lock:
             if trial.trial_id in self._trials or self._reserved.intersection(trial.calendar):
                 raise ValueError("trial identity or holdout already reserved")
-            if sources and not self.lineage.allowed(sources, "evaluation"):
-                raise ValueError("evaluation source denied")
-            self.lineage.add(Artifact(trial.source_manifest, "holdout", sources, sealed=True))
+            self.lineage.reserve_holdout(trial.source_manifest, sources)
             self._reserved.update(trial.calendar)
             self._trials[trial.trial_id] = trial
             return _digest(asdict(trial))

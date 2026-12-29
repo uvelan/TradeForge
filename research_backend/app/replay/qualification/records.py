@@ -75,6 +75,7 @@ class Branch:
                 and all(type(k) is str and k.strip() for k in self.settled)
                 and (bool(self.settled) or self.net_cents <= 0)
                 and _natural(self.peak_holds) and _natural(self.drawdown_cents)
+                and (not self.settled or bool(self.peak_holds))
                 and type(self.interrupted) is bool)
 
     @classmethod
@@ -118,6 +119,8 @@ class Session:
             return "UNRESOLVED"
         if any((self.flat.net_cents, self.flat.settled, self.flat.peak_holds, self.flat.drawdown_cents)):
             return "INVALID_FLAT"
+        if len({key for branch in branches for key in branch.settled}) > self.assessed:
+            return "COVERAGE"
         if self.interrupted or any(b.interrupted for b in branches):
             return "INTERRUPTED"
         return None
