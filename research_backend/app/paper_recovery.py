@@ -8,6 +8,7 @@ from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass
 from hashlib import sha256
+from inspect import getattr_static
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Literal
@@ -160,11 +161,16 @@ def _fence(state: dict, generation: int, revision: int) -> None:
     _require(revision == state["revision"], "stale revision")
 
 
-def _check_binding(guard: Guard, receipt: dict) -> None:
-    """The guard's own authority callback cannot establish which ledger owns this quote."""
-    binding = getattr(guard, "binding", ...)
-    if binding is ...:  # Synthetic callbacks have no pinned authority state.
-        return
+def _authorize_quote(guard: Guard, receipt: dict, max_age_ms: int) -> str | None:
+    """Bound guards must recheck observation and reduction authority against their current clock."""
+    _require(callable(guard), "invalid authority guard")
+    args = ("REDUCE", receipt["pool"], receipt["instrument"], receipt["reservation"], receipt["quantity"])
+    missing = object()
+    binding = getattr(guard, "binding", missing)
+    check = getattr(guard, "authorize_quote", missing)
+    if binding is missing and check is missing and getattr_static(guard, "binding", missing) is missing:
+        # Only plain synthetic callbacks lack both a binding and a quote authorization method.
+        return guard(*args)
     generation = getattr(binding, "generation", None)
     _require(
         _natural(generation)
@@ -173,8 +179,11 @@ def _check_binding(guard: Guard, receipt: dict) -> None:
         and getattr(binding, "pool", None) == receipt["pool"],
         "authority binding mismatch",
     )
-    loss = getattr(binding, "first_loss_ms", None)
+    loss = getattr(binding, "first_loss_ms", missing)
     _require(loss is None or (_natural(loss) and receipt["observed_ms"] > loss), "quote before authority recovery")
+    if not callable(check):
+        raise RecoveryError("missing quote authorization")
+    return check(*args, receipt["observed_ms"], receipt["received_ms"], max_age_ms)
 
 
 class Store:
@@ -336,10 +345,8 @@ class Store:
             def authorize() -> None:
                 _stage(fault, "before_commit")
                 try:
-                    _check_binding(guard, receipt)
-                    reason = guard(
-                        "REDUCE", state["pool"], receipt["instrument"], command.reservation, command.quantity
-                    )
+                    reason = _authorize_quote(guard, receipt, max_age_ms)
+                    _require(reason is None or _text(reason), "invalid authorization result")
                 except Exception:
                     incident(self.incidents, original, "AUTHORITY_UNAVAILABLE", now_ms)
                     raise

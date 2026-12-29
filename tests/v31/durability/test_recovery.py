@@ -216,7 +216,22 @@ class PinnedGuard:
         self.binding = SimpleNamespace(source=source, generation=generation, first_loss_ms=first_loss_ms, pool=pool)
 
     def __call__(self, *args):
-        return allow(*args)
+        raise AssertionError("a bound guard must check quote authority")
+
+    def authorize_quote(self, action, pool, instrument, reservation, quantity, observed, received, max_age):
+        allow(action, pool, instrument, reservation, quantity)
+        assert (observed, received, max_age) == (110, 111, 5)
+        if self.now_ms - observed > max_age:
+            return "STALE"
+        if self.now_ms >= self.observe_until:
+            return "OBSERVE_EXPIRED"
+        if self.latest_loss is not None and observed <= self.latest_loss:
+            return "OBSERVATION_BEFORE_LOSS"
+        return None
+
+    now_ms = 115
+    observe_until = 120
+    latest_loss = None
 
 
 @pytest.mark.parametrize(
@@ -254,3 +269,27 @@ def test_restored_successor_rejects_old_guard_even_with_fresh_command(store, tmp
     assert restored.read() == successor
     settle(restored, command(generation=2), guard=PinnedGuard(generation=2))
     assert len(restored.read()["positions"]) == 11
+
+
+@pytest.mark.parametrize(
+    ("attribute", "value", "reason"),
+    [
+        ("now_ms", 116, "STALE"),
+        ("observe_until", 115, "OBSERVE_EXPIRED"),
+        ("latest_loss", 110, "OBSERVATION_BEFORE_LOSS"),
+        ("authorize_quote", None, "missing quote authorization"),
+        ("binding", None, "authority binding mismatch"),
+    ],
+)
+def test_quote_authorization_revoked_immediately_before_commit(store, attribute, value, reason):
+    guard = PinnedGuard()
+    before = store.backup()
+
+    def revoke(stage):
+        assert stage == "before_commit"
+        setattr(guard, attribute, value)
+
+    with pytest.raises(RecoveryError, match=reason):
+        settle(store, command(), guard=guard, fault=revoke)
+    assert store.backup() == before
+    assert json.loads(store.incidents.read_bytes())["remaining"]["r0"] == 3
