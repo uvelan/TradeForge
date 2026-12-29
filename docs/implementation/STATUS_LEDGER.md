@@ -2,6 +2,7 @@
 
 | Task | State | Evidence |
 |---|---|---|
+| TF-V31 | Offline candidate, pending release review | [Acceptance and rollback](TF-V31-ACCEPTANCE.md), tests/v31 and frontend/e2e/v31. No activation. |
 | TF-000 (TF-D01 preflight) | DONE for isolated drawing fixture | Fetched main, recorded baseline results, backed up both SQLite stores online, copied and verified Parquet, and rehearsed isolated restore. Private live-browser preferences were not exported. |
 | TF-D01 | DONE locally, pending review | Actual pointer placement, preview, cancellation and four golden shapes using existing saved scene format. See the [acceptance notes](TF-D01-ACCEPTANCE.md). |
 | TF-D01 review feedback | DONE locally, pending re-review | Six more browser tests and local validation for invalid risk/reward edits. [Evidence](TF-D01-REVIEW-FOLLOWUP.md). |

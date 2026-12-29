@@ -1,5 +1,9 @@
 # Decisions
 
+## TF-V31
+
+Keep the native books authoritative. Separate verified observations from simulated alternatives and preserve missing delivery times as unknown. Bind writer checks to the specific action and opening obligation so a stale observer can block new exposure while permitted protection remains available. See [acceptance and rollback](TF-V31-ACCEPTANCE.md).
+
 ## TF-D01
 
 Retain chart instance ownership, time/price conversion, DrawingLayer and the existing versioned scene API. Add a small primary-plot pointer adapter with gesture ownership, pointer capture, cancel/lost-capture teardown and atomic anchor commits. Restore the unchanged chart gesture paths when unarmed. Keep previews on the top primitive layer so ordinary snapshot capture excludes them.

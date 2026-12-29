@@ -76,6 +76,20 @@ class BrokerImport(BaseModel):
     end: int
 
 
+def _evaluation_report() -> dict:
+    """Read a separately prepared, pinned snapshot. Never open the active paper ledger."""
+    directory = os.environ.get("TRADEFORGE_V31_SNAPSHOT")
+    manifest = os.environ.get("TRADEFORGE_V31_MANIFEST_SHA256")
+    names = os.environ.get("TRADEFORGE_V31_NAMES_SHA256")
+    if not (directory and manifest and names and Path(directory).is_absolute()):
+        raise ValueError("No pinned snapshot")
+    from research_backend.app.replay.contracts import snapshot
+    from research_backend.app.replay.reports import project
+    from scripts.v31_receipts import report
+    inputs = snapshot(Path(directory), manifest_digest=manifest, names_digest=names)
+    return project(report(inputs), sources=inputs)
+
+
 def create_app(storage: Path | None = None, broker: MT5Connection | None = None) -> FastAPI:
     root = storage or Path(os.environ.get("TRADEFORGE_STORAGE", "storage"))
     mt5 = broker or MT5Connection(os.environ.get("TRADEFORGE_MT5_TERMINAL"))
@@ -123,6 +137,17 @@ def create_app(storage: Path | None = None, broker: MT5Connection | None = None)
     app.add_middleware(ObservationOnly)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
     app.add_middleware(OriginPolicyMiddleware)
+
+    @app.get("/api/v31/report")
+    def evaluation():
+        # The test server can supply its own fixture at startup. Requests cannot
+        # select files, profiles, grant scopes, or operational commands.
+        headers = {"Cache-Control": "no-store"}
+        try:
+            provider = getattr(app.state, "v31_report", _evaluation_report)
+            return JSONResponse(provider(), headers=headers)
+        except Exception:
+            return JSONResponse({"detail": "Verified evaluation unavailable"}, status_code=503, headers=headers)
 
     @app.get("/api/health")
     def health():
