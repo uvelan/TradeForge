@@ -1,5 +1,5 @@
 """Disposable authority and observation states. No ledger writes or service calls."""
-from dataclasses import replace
+from dataclasses import FrozenInstanceError, replace
 
 import pytest
 
@@ -18,6 +18,19 @@ REQUESTS = {
 
 def change(state, action, **values):
     return replace(state, grants=tuple(replace(g, **values) if g.action == action else g for g in state.grants))
+
+
+@pytest.mark.parametrize(("reservation", "quantity"), [(None, 0), (None, 1000), ("p", 1000)])
+def test_increases_require_protection_before_any_position_exists(reservation, quantity):
+    pinned = replace(START, inventory=START.inventory[:1] if reservation else ())
+    latest = pinned
+    guard = Guard(pinned, lambda: latest, lambda: 6000, protection_only=False)
+    assert guard("INCREASE", "book", "A", reservation, quantity) is None
+    latest = change(pinned, "REDUCE", revoked=True)
+    assert guard("INCREASE", "book", "A", reservation, quantity) == "PROTECTION_REQUIRED"
+    assert guard.binding is pinned
+    with pytest.raises(FrozenInstanceError):
+        guard.binding.source = "changed"
 
 
 @pytest.mark.parametrize("action", ACTIONS)

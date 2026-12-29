@@ -122,6 +122,11 @@ class Guard:
         self._next_retry = 0
 
     @property
+    def binding(self) -> State:
+        """Immutable opening scope for native session and source checks."""
+        return self._pin
+
+    @property
     def receipts(self) -> tuple[Receipt, ...]:
         with self._lock:
             return tuple(self._receipts)
@@ -162,7 +167,7 @@ class Guard:
                 return "INCREASE_FENCED"
             if self._permission(state, "OBSERVE"):
                 return "OBSERVATION_REQUIRED"
-            if any(i.remaining for i in state.inventory) and self._permission(state, "REDUCE"):
+            if self._permission(state, "REDUCE"):
                 return "PROTECTION_REQUIRED"
             if not state.trusted or state.health_ms is None or not 0 <= self._last - state.health_ms < 5000:
                 return "OBSERVER_UNHEALTHY"
