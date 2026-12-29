@@ -50,3 +50,23 @@ def test_lineage_and_budget_both_apply_to_the_exact_prompt(tmp_path):
     meter.settle("trial-two", usage)
     assert meter.snapshot() == before
     assert before.spent == before.reserved == 45_000_000
+
+
+def test_correction_while_pricing_cannot_admit_a_previously_authorized_summary(tmp_path):
+    lineage = Lineage()
+    lineage.add(Artifact("settlement", "snapshot", disclose=True))
+    lineage.add(Artifact("summary", "summary", parents=("settlement",), disclose=True))
+    prompt = Prompt("audit", "settlement", 1)
+    lineage.register_prompt(("summary",), prompt.encode())
+    now = 1_700_000_000_000
+
+    def price(_):
+        lineage.correct("settlement")
+        return Rate(5_000_000_000, 10_000_000_000, now - 100, now + 3600000)
+
+    meter = Gateway(tmp_path / "meter.db", clock=lambda: now, authorize_prompt=lineage.authorize_prompt,
+                    policy=lambda: Policy(True, True, True, True), rate=price)
+    meter.initialize()
+    with pytest.raises(MeterError):
+        meter.submit(Request("trial-corrected", ("summary",), prompt))
+    assert meter.snapshot().reserved == 0
