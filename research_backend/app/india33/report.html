@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>India research | TradeForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#172e45;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102e49;color:white}header>div,main{max-width:1500px;margin:auto;padding:0 4%}
+header>div,.bar,nav,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header>div{padding-block:15px}header strong{font-size:19px;letter-spacing:-.5px}header span{color:#c5d6e4}
+header b{color:#ffdf9d;margin-left:auto;font-size:13px}button,input,select{font:inherit;color:inherit;border:1px solid #c9d4df;background:white;border-radius:7px;padding:8px 13px}button{cursor:pointer;font-weight:550}
+button:hover{background:#e7f5f3}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d17922}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,3vw,39px);letter-spacing:-1.3px;line-height:1.2}h2{font-size:20px;letter-spacing:-.45px}
+p,small,.muted{color:#506378}small{display:block;font-size:13px}.bar{justify-content:space-between;padding:26px 0 19px}
+nav{border-bottom:1px solid #bfccd8;gap:20px}nav button{background:none;border:0;border-radius:0;padding:11px 5px;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{color:#006f68;border-color:#007d71}
+#gate{margin:17px 0;padding:12px 16px;border-left:4px solid #b96c17;background:#fff6de;color:#6f481a}
+.workspace{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(320px,1fr);gap:18px;align-items:start}
+section,aside{background:white;border:1px solid #d5dfe8;border-radius:13px;overflow:hidden;min-width:0}
+.tools{padding:16px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}.tools input{min-width:100px;width:40%}.tools span{margin-left:auto}
+.scroll{overflow:auto;max-height:565px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:12px 15px;text-align:left;border-bottom:1px solid #e4eaf0}
+th{font-weight:550;background:#f4f7fa;color:#506378;position:sticky;top:0}
+td button{border:0;background:none;color:#173e61;padding:0;text-align:left;font-weight:650}
+tr.selected{background:#e3f4f1;box-shadow:inset 4px 0 #007d71}.positive{color:#006860}
+aside{padding:20px}aside p{margin:10px 0}aside h2{font-size:24px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:12px 0}dl div{border-top:1px solid #dee5ec;padding-top:9px;min-width:0}
+dt{font-size:13px;color:#52667b}dd{margin:2px 0;font-weight:620;overflow-wrap:anywhere}
+svg{display:block;width:100%;max-height:145px}figure{margin:16px 0;padding:12px;background:#f2f8fa;border-radius:8px}
+figcaption{display:flex;justify-content:space-between;font-size:13px;color:#456074}
+details{border-top:1px solid #dce5ed;padding:12px 0}summary{cursor:pointer;font-weight:600}
+.wide{margin-top:18px;padding:18px;overflow:auto}.wide p{margin:8px 0 15px}.wide table{min-width:620px}
+footer{padding:16px 0 35px;color:#566a7b;font-size:13px}#empty{padding:15px}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.scroll{max-height:360px}.tools input{width:100%}nav{gap:9px}.actions button{font-size:13px}header b{margin-left:0}th,td{padding:10px}aside{padding:15px}}
+</style></head>
+<body><header><div><strong>TradeForge</strong><span>India research / 3.3</span><b>Offline simulation · ₹0 operational allocation</b></div></header>
+<main><div class="bar"><div><h1>Stock selection</h1><p>Explore synthetic issuers and the evidence behind each decision.</p></div>
+<div class="actions"><button data-export="csv">Export CSV</button><button data-export="md">Export journal</button></div></div>
+<nav aria-label="Investment horizon"><button data-h="intraday">Intraday</button><button data-h="swing">Swing</button><button data-h="ownership">Ownership</button></nav>
+<div id="gate" role="status"></div>
+<div class="workspace"><section aria-label="Research universe"><div class="tools">
+<input type="search" id="search" aria-label="Search by issuer or sector" placeholder="Issuer or sector">
+<select id="filter" aria-label="Decision"><option value="all">All decisions</option><option value="yes">Selected</option><option value="no">Watch only</option></select>
+<span id="count"></span></div>
+<div class="scroll"><table><thead><tr><th>Issuer</th><th>Score</th><th>Decision</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="empty" hidden>Nothing matches these filters. Clear the search or choose all decisions.</p></div></section>
+<aside id="dossier" aria-label="Selected issuer"></aside></div>
+<section class="wide" id="paper"></section><section class="wide" id="coverage"></section>
+<footer>Invented instruments, bars and financial statements. No broker connection or orders. Each simulation has its own cash history.</footer></main>
+<script type="application/json" id="evidence">__EVIDENCE__</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($("evidence").textContent);
+const INR=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"});
+const money=n=>n==null?"Unavailable":INR.format(n/100),num=n=>n==null?"—":Number(n).toFixed(3);
+const esc=v=>String(v??"Unavailable").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const dl=pairs=>"<dl>"+pairs.map(([a,b])=>"<div><dt>"+esc(a)+"</dt><dd>"+esc(b)+"</dd></div>").join("")+"</dl>";
+function grid(labels,rows){return "<table><thead><tr>"+labels.map(a=>"<th>"+esc(a)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map(x=>"<td>"+esc(x)+"</td>").join("")+"</tr>").join("")+"</tbody></table>"}
+let h="swing",selected=0;
+function plot(r){
+ const own=h==="ownership",y=(r.history||[]).map(x=>own?x.pat:x/100).filter(Number.isFinite);
+ if(y.length<2)return "<p>Insufficient chart history.</p>";
+ const lo=Math.min(...y),hi=Math.max(...y);
+ const path=y.map((n,i)=>(i?"L":"M")+(i*400/(y.length-1)).toFixed(2)+" "+(117-108*(n-lo)/(hi-lo||1)).toFixed(2)).join(" ");
+ return '<figure><figcaption><span>'+(own?"Annual profit after tax (₹ million)":"Completed closes")+'</span><strong>'+INR.format(y.at(-1))+(own?"M":"")+'</strong></figcaption><svg viewBox="0 0 400 130" role="img" aria-label="Synthetic history"><path d="'+path+' L400 130 L0 130Z" fill="#d3edeb"/><path d="'+path+'" fill="none" stroke="#007d71" stroke-width="2.7" /></svg><figcaption><span>'+y.length+(own?" fiscal periods":h==="swing"?" daily bars":" five-minute bars")+'</span><span>At decision cutoff</span></figcaption></figure>'
+}
+function show(r){
+ if(!r){$("dossier").innerHTML="<p>Select an issuer to review the evidence.</p>";return}
+ const own=h==="ownership",v=r.valuation||{};
+ let text="<small>"+esc(r.sector)+"</small><h2>"+esc(r.issuer)+"</h2><p>"+esc(r.explanation)+"</p>"+plot(r);
+ text+=dl([["NSE example",money(r.quote_example.NSE)],["BSE example",money(r.quote_example.BSE)]]);
+ if(own){
+ text+=dl([["Rank",r.rank],["Model weight",(r.weight_bp/100).toFixed(2)+"%"],["Quality",num(r.quality)],["Value",num(r.value)],["Bear case",money(v.bear*100||null)],["Base case",money(v.base*100||null)],["Bull case",money(v.bull*100||null)],["Next review",r.next_review]]);
+ text+="<p>"+esc(v.method)+"</p><p>"+esc(r.governance_reason)+"</p><p>"+esc(r.counterevidence)+"</p><details><summary>Financial metrics and assumptions</summary>"+dl(Object.entries(r.metrics||{}).map(([k,x])=>[k,num(x)]))+"<p>"+esc(JSON.stringify(v.assumptions))+"</p></details>";
+ }else{
+ text+=dl([["Study limit",money(r.limit)],["Stressed loss",money(r.stressed_loss)],["Stop",money(r.stop)],["Net reward target",money(r.target)],["Illustrative charges",money(r.fees)],["Spread",money(r.spread)],["Sector excess",(100*r.sector_relative).toFixed(2)+"%"],["Whole share",r.affordable?"Affordable":"Over budget"]]);
+ text+="<p>"+esc(r.setup)+" · "+esc(r.calibration_sessions)+" calibration sessions</p>"
+ }
+ $("dossier").innerHTML=text+"<small>"+esc(r.source)+" · "+(own?"Cutoff "+new Date(r.cutoff).toISOString()+(r.source_age_ms==null?" · Evidence unavailable":" · received "+r.source_age_ms+" ms earlier"):"As of the last completed bar. Source age unavailable.")+"</small>"
+}
+function rows(){
+ const key=$("search").value.toLowerCase().trim(),filter=$("filter").value;
+ const r=data.screens[h],idx=r.map((_,i)=>i).filter(i=>(r[i].issuer+" "+r[i].sector).toLowerCase().includes(key)&&(filter==="all"||r[i].eligible===(filter==="yes")));
+ if(!idx.includes(selected))selected=idx[0];
+ $("count").textContent=idx.length+" of "+r.length;
+ $("empty").hidden=!!idx.length;
+ $("rows").innerHTML=idx.map(i=>'<tr class="'+(selected===i?"selected":"")+'"><td><button data-i="'+i+'" aria-pressed="'+(i===selected)+'">'+esc(r[i].issuer)+'</button><small>'+esc(r[i].sector)+'</small></td><td>'+num(r[i].score)+'</td><td class="'+(r[i].eligible?"positive":"")+'">'+esc(r[i].reason)+'</td></tr>').join("");
+ show(r[selected])
+}
+function render(){
+ for(let b of document.querySelectorAll("[data-h]"))b.setAttribute("aria-pressed",b.dataset.h===h);
+ const q=data.qualification[h],run=data.runs[h];
+ $("gate").textContent="HOLD · "+q.comparator+" comparison requires at least "+q.required_units+" complete "+q.unit+"s and sufficient independent evidence. No holdout used.";
+ rows();
+ let p="<h2>Paper exit comparison</h2>";
+ if(run){
+ p+="<p>"+esc(run.issuer)+" · Identical synthetic price path. ₹1,000 ceiling per alternative. Sale proceeds await confirmation.</p>"+grid(["Rule","Exit","Held","Fees","Loss","Receivable","Locked"],Object.entries(run.arms).map(([a,x])=>[a,x.exit,x.hold,money(x.fees),money(x.loss),money(x.outstanding),money(x.lock)]));
+ p+="<details><summary>Bracket execution journal</summary>"+grid(["Event","Time (UTC)","Price","Evidence"],run.arms.bracket.journal.map(x=>[x.kind,new Date(x.at).toISOString(),money(x.fields.price),x.fields.quote||x.id]))+"</details>";
+ }else p+="<p>Ownership weights are unfunded. No purchase instructions were created.</p>";
+ $("paper").innerHTML=p;
+ let c="<h2>Coverage and capacity</h2><p>Legacy request estimates before network delays. A timing fit cannot establish provider access.</p>"+grid(["Issuers","Requests","Pause floor","Budget check"],data.capacity.map(x=>[x.names,x.requests,(x.elapsed_ms/1000).toFixed(2)+" s",x.fits?"Within estimate":"Blocked"]));
+ if(data.development)c+="<h2>Prior development panel</h2><p>Overlapping observations from 30 December. No investment performance inference.</p>"+grid(["Rule","Observations","Mean difference vs timer"],Object.entries(data.development).map(([a,x])=>[a,x.parents,money(x.mean_delta_paise)]));
+ $("coverage").innerHTML=c
+}
+$("search").oninput=rows;$("filter").onchange=rows;
+$("rows").onclick=e=>{const b=e.target.closest("button");if(b){selected=Number(b.dataset.i);rows();document.querySelector('button[data-i="'+selected+'"]').focus()}};
+for(let b of document.querySelectorAll("[data-h]"))b.onclick=()=>{h=b.dataset.h;selected=0;$("filter").value="all";$("search").value="";render()};
+for(let b of document.querySelectorAll("[data-export]"))b.onclick=()=>{let type=b.dataset.export,a=document.createElement("a");a.download="india33."+type;a.href=URL.createObjectURL(new Blob([data[type]],{type:"text/plain;charset=utf-8"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+render()
+</script></body></html>
