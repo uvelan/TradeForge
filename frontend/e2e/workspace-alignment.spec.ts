@@ -83,17 +83,30 @@ test('narrow navigation keeps focus and long strategy actions inside the workspa
 });
 
 test('restored terminal tabs stay visible on narrow screens and support keyboard travel', async ({page}) => {
+  // Reflow the labels after keyboard travel, while the strip itself stays the same width.
+  const font = Promise.withResolvers<void>();
+  await page.route(/dm-sans.*\.woff2/, async route => {
+    await font.promise;
+    await route.continue();
+  });
   await page.setViewportSize({width: 390, height: 844});
   await page.addInitScript(() => {
     localStorage.setItem('tradeforge.workspace.page', 'terminal');
     localStorage.setItem('tradeforge.workspace.terminal-tab', 'journal');
   });
-  await page.goto('/');
+  await page.goto('/', {waitUntil: 'domcontentloaded'});
   const active = page.getByRole('tab', {selected: true});
   await expect(active).toHaveText('Trade Journal & Analytics');
   await expect(active).toBeInViewport({ratio: 1});
   await active.press('End');
   await expect(active).toHaveText('Connected markets');
+  await expect(active).toBeFocused();
+  await expect(active).toBeInViewport({ratio: 1});
+  const tabFontReady = () => page.evaluate(() => document.fonts.check('600 13px "DM Sans"'));
+  expect(await tabFontReady()).toBe(false);
+  font.resolve();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await tabFontReady()).toBe(true);
   await expect(active).toBeFocused();
   await expect(active).toBeInViewport({ratio: 1});
 });
