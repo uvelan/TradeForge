@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from scripts.verify_changes import LINUX_WORKERS
+
 seen = {}
 skips = {}
 expected = set()
@@ -17,29 +19,50 @@ def pytest_collection_modifyitems(session, config, items):
     if config.option.collectonly:
         Path(os.environ["TF_COLLECTION"]).write_text(json.dumps(sorted(identities)), encoding="utf8")
         return
-    reference=json.loads(Path(os.environ["TF_COLLECTION"]).read_text(encoding="utf8"))
-    assert sorted(identities)==reference, "Collection changed"
-    module_names=sorted({node.split("::",1)[0] for node in reference})
     suite=os.environ.get("SUITE","")
-    if suite == "backend" or suite.startswith("backend-"):
-        shard = 0 if suite == "backend" else int(suite.split("-")[1])
-        assert 0 <= shard < 6
-        # Keep all optional runtimes on the runner with the pinned workers and PG16.
-        special = {"research_backend/tests/test_research_lean.py",
-                   "research_backend/tests/test_research_nautilus.py",
-                   "tests/test_research_restore.py"}
-        assert special.issubset(module_names), "Missing required integration modules"
-        module_names = [name for name in module_names if name not in special][shard::6]
+    public = os.name=="nt" and suite=="windows-public"
+    if public:
+        reference=sorted(identities)
+        Path(os.environ["TF_COLLECTION"]).write_text(json.dumps(reference),encoding="utf8")
+    else:
+        reference=json.loads(Path(os.environ["TF_COLLECTION"]).read_text(encoding="utf8"))
+        assert sorted(identities)==reference, "Collection changed"
+    windows = public or (os.name=="nt" and suite.startswith("backend-"))
+    assigned = assignment(reference, suite, windows=windows)
+    expected.update(assigned)
+    # The Windows push workflow loads tf_shard, which slices whole modules itself.
+    # Leave sibling tests in place until that plugin has computed the module order.
+    external_shard = windows and not public
+    selected, other = [], []
+    for item in items:
+        keep = item.nodeid not in LINUX_WORKERS if external_shard else item.nodeid in assigned
+        (selected if keep else other).append(item)
+    config.hook.pytest_deselected(items=other)
+    items[:] = selected
+
+
+def assignment(reference, suite, *, windows):
+    nodes = set(reference)
+    assert len(nodes)==len(reference) and nodes, "Empty or duplicate collection"
+    if suite not in ("backend", "windows-public") and not suite.startswith("backend-"):
+        return nodes
+    assert set(LINUX_WORKERS) <= nodes, "Missing required integration test"
+    modules = sorted({node.split("::",1)[0] for node in nodes})
+    special = {node.split("::",1)[0] for node in LINUX_WORKERS}
+    if windows:
+        nodes.difference_update(LINUX_WORKERS)
+        assert special <= {n.split("::",1)[0] for n in nodes}, "Missing portable sibling tests"
+        if suite == "windows-public":
+            return nodes
+    shard = 0 if suite == "backend" else int(suite.split("-")[1])
+    assert 0 <= shard < 6
+    if windows:
+        assigned = set(modules[shard::6])
+    else:
+        assigned = set([m for m in modules if m not in special][shard::6])
         if shard == 0:
-            module_names.extend(sorted(special))
-        selected, other = [], []
-        assigned = set(module_names)
-        for item in items:
-            (selected if item.nodeid.split("::", 1)[0] in assigned else other).append(item)
-        config.hook.pytest_deselected(items=other)
-        items[:] = selected
-    modules=set(module_names)
-    expected.update(node for node in reference if node.split("::",1)[0] in modules)
+            assigned.update(special)
+    return {node for node in nodes if node.split("::",1)[0] in assigned}
 
 
 def pytest_runtest_logreport(report):

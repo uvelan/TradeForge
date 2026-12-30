@@ -2,6 +2,7 @@
 
 | Scenario | Baseline | Fixed |
 |---|---|---|
+| TF-V31 evidence and protection | Missed observations and delayed receipts complicate decision attribution. | Verify pinned replay, stale writer refusal, protective reduction, recovery, late settlement and read-only presentation with [offline fixtures](TF-V31-ACCEPTANCE.md). |
 | DEMO trendline press, drag, release at 1366×768 and 1920×1080 | Preview absent; zero saved items. | One saved trendline each; tests inspect draft and saved canvas pixels. |
 | Click-click rectangle | Existing placement path | Valid two-click rectangle after outside release and Escape; actual rendered pixels. |
 | Touch horizontal | No baseline touch assertion | Touch placement, click stroke selection, touch anchor edit, then persisted price after reload. |

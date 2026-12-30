@@ -9,6 +9,49 @@ import time
 import pytest
 
 from scripts import verify_changes as runner
+from scripts import market_collection as collection
+
+
+def test_windows_and_linux_public_partition():
+    workers = set(runner.LINUX_WORKERS)
+    assert len(workers) == 4
+    portable = {n.split("::")[0]+"::test_portable" for n in workers}
+    portable.update(f"tests/test_unit_{i}.py::test_portable" for i in range(17))
+    all_ids = sorted(workers | portable)
+    assert collection.assignment(all_ids, "windows-public", windows=True) == portable
+    for windows in (False, True):
+        groups = [collection.assignment(all_ids, "backend" if not windows and i == 0 else f"backend-{i}",
+                                        windows=windows) for i in range(6)]
+        assert all(groups)
+        assert sorted(n for group in groups for n in group) == (sorted(portable) if windows else all_ids)
+        if windows:
+            modules = sorted({n.split("::")[0] for n in all_ids})
+            for index, group in enumerate(groups):
+                assert group == {n for n in portable if n.split("::")[0] in modules[index::6]}
+        else:
+            assert workers <= groups[0]
+        for missing in workers:
+            with pytest.raises(AssertionError, match="Missing required integration test"):
+                collection.assignment([n for n in all_ids if n != missing], "backend-0", windows=windows)
+
+
+def test_worker_skip_cannot_pass_as_linux_evidence(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    session = SimpleNamespace(config=SimpleNamespace(option=SimpleNamespace(collectonly=False)), exitstatus=0)
+    # Restore the real plugin before pytest records this test's call outcome.
+    with monkeypatch.context() as local:
+        local.setenv("TF_COLLECTION", str(tmp_path / "collection.json"))
+        nodes = set(runner.LINUX_WORKERS)
+        local.setattr(collection, "expected", nodes)
+        local.setattr(collection, "seen", dict.fromkeys(nodes, 1))
+        local.setattr(collection, "skips", {})
+        collection.pytest_sessionfinish(session, 0)
+        assert session.exitstatus == 0
+        for node in nodes:
+            session.exitstatus = 0
+            local.setattr(collection, "skips", {node: "worker unavailable"})
+            collection.pytest_sessionfinish(session, 0)
+            assert session.exitstatus == 1
 
 
 def test_pr65_correction_includes_both_workflows():

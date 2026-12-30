@@ -2,9 +2,31 @@
 from datetime import datetime, time, timedelta
 
 from . import event_store, paper_baselines as rules, paper_goals, paper_orders as orders
-from .markets import paper_quotes, stream_store
+from .markets import eligibility, paper_quotes, stream_store
 from .markets.contracts import digest
 from .paper_budget import Blocked, require
+
+
+def _permission(book, action, identity, key=None, quantity=0, *, commit=False, quote=None):
+    # Only an explicitly scoped writer can install this extra constraint.
+    fence = getattr(book, "fence", None)
+    if fence is None:
+        return None
+    args = (action, book.pool_name, identity, key, quantity)
+    check = fence
+    if quote is not None:
+        args += (quote.observed_ms, quote.received_ms, eligibility.MAX_AGE_MS)
+        check = fence.authorize_quote
+    reason = check(*args)
+    if reason is None and commit:
+        book.revalidate.append((check, args))
+    return reason
+
+
+def _allowed(book, *args, **kwargs):
+    reason = _permission(book, *args, **kwargs)
+    if reason is not None:
+        raise Blocked(reason)
 
 
 def _snapshot(book, config, slot, identity):
@@ -12,13 +34,20 @@ def _snapshot(book, config, slot, identity):
     kwargs = dict(lookback=slot["definition"]["lookback"], after=pin["seq"] if pin else None,
                   protecting=slot["reservation"] in book.state["positions"])
     args = book.conn, config.revision, identity, book.at
+    _allowed(book, "OBSERVE", identity)
     try:
         view = paper_quotes.read(*args, **kwargs)
     except Blocked as error:
         if str(error) not in ("EVENT_OVERFLOW", "OFF_TICK"):
             raise
+        _allowed(book, "OBSERVE", identity)
         view = paper_quotes.read(*args, lookback=kwargs["lookback"])
         view["break"] = str(error)
+    _allowed(book, "OBSERVE", identity)
+    if getattr(book, "fence", None) is not None:
+        scope = book.fence.binding
+        require((view["pin"]["generation"], view["pin"]["source_id"]) ==
+                (scope.generation, scope.source), "SOURCE_CHANGED")
     if view["registry_id"] != config.registry_id:
         position = book.state["positions"].get(slot["reservation"])
         require(position and book.owners is not None and
@@ -84,7 +113,14 @@ def _cancel(book, slot, reason):
     key = slot["reservation"]
     pending = book.state["pending"][key]
     expired = book.at >= pending["proposal"]["expires_ms"]
+    if not expired and getattr(book, "fence", None) is not None:
+        blocked = _permission(book, "CANCEL", pending["item"]["identity"], key, pending["remaining"], commit=True)
+        if blocked is not None:
+            # Lost cancellation scope must never turn a refused fill into a later entry.
+            slot["cancel_wait"] = reason
+            return dict(status="CANCEL_WAIT", reason=reason, blocked=blocked)
     result = book.post("EXPIRE" if expired else "CANCEL", dict(reservation=key))
+    slot.pop("cancel_wait", None)
     if book.goals:
         paper_goals.cancel(book.counters, book.goals, pending["item"], book.at, key)
         _notify_lock(book, pending["item"], key)
@@ -105,9 +141,20 @@ def _trigger(position, events, target):
             return "TARGET"
 
 
+def _record_loss(slot, stamp):
+    # Escalation starts at the first loss. A recovery quote must clear every later loss too.
+    first = slot.get("unpriced_ms", stamp)
+    slot["unpriced_ms"] = min(first, stamp)
+    slot["last_loss_ms"] = max(slot.get("last_loss_ms", first), stamp)
+
+
 def _protect(book, config, lane, slot, view, rate, error, flatten):
     key = slot["reservation"]
     position = book.state["positions"][key]
+    fence = getattr(book, "fence", None)
+    if fence is not None and fence.loss_ms is not None:
+        _record_loss(slot, fence.loss_ms)
+        slot["exit"] = slot["exit"] or "UNRESOLVED"
     if book.goals and (book.counters[lane.identity]["session_id"] !=
                        paper_goals.session_id(position["item"], book.at)):
         slot["exit"] = slot["exit"] or "SESSION_BOUNDARY"
@@ -116,10 +163,17 @@ def _protect(book, config, lane, slot, view, rate, error, flatten):
         if position["item"]["venue"] == "FX":
             # A reconnect may replay recent history. Preserve the first loss
             # time across polls and restarts without chasing each new quote.
-            slot.setdefault("unpriced_ms", book.at)
+            if "unpriced_ms" not in slot:
+                _record_loss(slot, book.at)
         if not position["unpriced"]:
             book.post("UNPRICE", dict(reservation=key))
         return dict(status="UNPRICED", reason=error)
+    # An entire outage can fit between two polls. Do not price the exit on its loss boundary.
+    if position["item"]["venue"] == "FX":
+        for event in view["events"]:
+            if event["kind"] == "GAP" and event["reason"] != "NO_TICKS":
+                _record_loss(slot, event["received_ms"])
+                slot["exit"] = slot["exit"] or "GAP"
     # Never backdate a fill. An intervening touch latches the exit until executable depth returns.
     reason = (slot["exit"] or ("FLATTEN" if flatten else None) or view.get("break")
               or _trigger(position, view["events"], slot["target"])
@@ -129,12 +183,13 @@ def _protect(book, config, lane, slot, view, rate, error, flatten):
     slot["exit"] = reason
     row = view["row"]
     if (view["quiet"] or row["kind"] != "QUOTE" or row.get("late")
-            or row["observed_ms"] <= slot.get("unpriced_ms", -1)
+            or row["observed_ms"] <= slot.get("last_loss_ms", slot.get("unpriced_ms", -1))
             or row["observed_ms"] <= position["quote"]["observed_ms"]):
         return dict(status="EXIT_WAIT", reason=reason)
     try:
         fill, costs = orders.execution(lane, view, key, position, digest([book.command,key,"exit"]),
                                         rate, used=slot["depth"])
+        _allowed(book, "REDUCE", lane.identity, key, fill.quantity, commit=True, quote=fill.quote)
     except Blocked as failure:
         return dict(status="EXIT_WAIT", reason=reason, blocked=str(failure))
     result = book.post("FILL", fill)
@@ -144,6 +199,7 @@ def _protect(book, config, lane, slot, view, rate, error, flatten):
             paper_goals.close(book.counters, book.goals, item, book.at, key, result["episode_net"], reason)
             _notify_lock(book, item, key)
         slot.pop("unpriced_ms", None)
+        slot.pop("last_loss_ms", None)
         slot.update(reservation=None, exit=None, depth={})
     elif result["status"] == "REDUCED":
         price = row["bid" if position["side"] > 0 else "ask"]
@@ -168,6 +224,7 @@ def _entry_view(view, after):
 def _entry(book, config, lane, slot, views, rate):
     key = slot["reservation"]
     pending = book.state["pending"][key]
+    _allowed(book, "INCREASE", lane.identity, key, pending["remaining"])
     view = views[lane.identity]
     if book.goals:
         require(book.counters[lane.identity]["session_id"] == paper_goals.session_id(view["item"], book.at),
@@ -183,6 +240,7 @@ def _entry(book, config, lane, slot, views, rate):
     marks = _marks(book, views, lane.identity)
     fill, costs = orders.execution(lane, view, key, pending, digest([book.command,key,"entry"]),
                                    rate, marks=marks)
+    _allowed(book, "INCREASE", lane.identity, key, fill.quantity, commit=True, quote=fill.quote)
     result = book.post("FILL", fill)
     if result["status"] == "REJECTED":
         _cancel(book, slot, result["reason"])
@@ -236,6 +294,7 @@ def _retested(gap, view):
 
 
 def _propose(book, config, lane, slot, views, rate):
+    _allowed(book, "INCREASE", lane.identity)
     view = views[lane.identity]
     assessment = view["assessment"]
     close = assessment["primary"]["last_close_ms"]
@@ -273,6 +332,7 @@ def _propose(book, config, lane, slot, views, rate):
     require(book.at + config.latency_ms < cutoff, "ENTRY_CUTOFF")
     proposal = orders.propose(lane, view, direction, min(cutoff, book.at+config.expiry_ms),
                               rate, _marks(book, views, lane.identity))
+    _allowed(book, "INCREASE", lane.identity, None, proposal.quantity, commit=True, quote=proposal.quote)
     result = book.post("RESERVE", proposal)
     if result["status"] == "RESERVED":
         if book.goals:
@@ -357,6 +417,8 @@ def _advance_views(book, config, slots, rate, flatten, views, errors):
                 reason = "ENTRY_CUTOFF"
             elif not view["assessment"]["ready"]:
                 reason = view["assessment"]["reasons"][0]
+        if key and slot.get("cancel_wait"):
+            reason = slot["cancel_wait"]
         if key and book.at >= book.state["pending"][key]["proposal"]["expires_ms"]:
             reason = "EXPIRED"
         if reason:
@@ -378,6 +440,7 @@ def _advance_views(book, config, slots, rate, flatten, views, errors):
         lane, slot = lanes[identity], slots[identity]
         try:
             require(not any(s["exit"] for s in slots.values()), "EXIT_PENDING")
+            require(not any(s.get("cancel_wait") for s in slots.values()), "CANCELLATION_PENDING")
             require(not getattr(book,"stopping",None) or not book.stopping(), "STOPPING")
             if slot["reservation"]:
                 results[identity] = _entry(book, config, lane, slot, entry_views, rate)

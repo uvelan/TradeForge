@@ -16,12 +16,19 @@ import './workspaceDensity.css';
 import {completeKiteLogin} from './markets/kiteCallback';
 
 const MidnightStudy = React.lazy(()=>import('./MidnightStudy'));
+const EvaluationReport = React.lazy(()=>import('./v31/Report'));
+const evaluationOnly = new URLSearchParams(location.search).has('v31');
 const lesson=location.search ? undefined : pinned(location.hash);
-if(!lesson)await completeKiteLogin();
+if(!lesson && !evaluationOnly)await completeKiteLogin();
 
 function Terminal(){
   const [reading,select]=React.useState(lesson);
   const params=new URLSearchParams(location.search);
+  if(evaluationOnly)return <ErrorBoundary label="Paper evaluation" fullPage>
+    <React.Suspense fallback={<p role="status">Loading evaluation…</p>}>
+      <EvaluationReport/>
+    </React.Suspense>
+  </ErrorBoundary>;
   if(params.has('midnight-study'))return <ErrorBoundary label="Midnight Study" resetKey={params.toString()}>
     <React.Suspense fallback={<p>Loading chart…</p>}>
       <ContextHelp/><MidnightStudy/>

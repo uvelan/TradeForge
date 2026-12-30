@@ -80,9 +80,14 @@ async def _next_batch(feed, remaining):
         raise stream_sources.SourceError("SOURCE_TIMEOUT") from None
 
 
+class ObservationDenied(Exception):
+    """End a scoped capture without publishing the late response or retrying."""
+
+
 class Observer:
-    def __init__(self, *, app=None, max_rows=50000, segment_ms=28_800_000):
+    def __init__(self, *, app=None, max_rows=50000, segment_ms=28_800_000, observation_guard=None):
         self.app = app
+        self.observation_guard = observation_guard
         self.bounds = dict(max_rows=max_rows, segment_ms=segment_ms)
         self.tasks = {}
         self.owners = {}
@@ -154,6 +159,9 @@ class Observer:
                     continue
                 await self._observe(plan,group,items,interval)
                 delay = 1
+            except ObservationDenied:
+                self.states[key] = "OBSERVATION_DENIED"
+                return
             except stream_sources.SourceError as exc:
                 self.states[key] = exc.code
                 if not exc.retryable:
@@ -168,7 +176,19 @@ class Observer:
 
     async def _observe(self, plan, group, items, interval):
         key, owner = group["stream_id"],uuid4().hex
-        guard = partial(_guard,plan=plan,group=group,interval=interval)
+        window = partial(_guard,plan=plan,group=group,interval=interval)
+        scope = self.observation_guard
+
+        def authorized():
+            if scope is not None:
+                for item in items:
+                    if scope("OBSERVE", scope.binding.pool, item["identity"], None, 0) is not None:
+                        raise ObservationDenied
+
+        def guard(conn):
+            authorized()
+            return window(conn)
+
         state = await asyncio.to_thread(stream_store.claim,key,owner,guard=guard,**self.bounds)
         lease = key,owner,state["generation"]
         self.owners[key] = (owner, state["generation"])
@@ -182,6 +202,10 @@ class Observer:
             cursor = until
 
         def check_access(opening=False):
+            authorized()
+            if scope is not None and (lease[2] != scope.binding.generation or
+                                      state["source_id"] not in (None, scope.binding.source)):
+                raise ObservationDenied
             if group["provider"] == "KITE":
                 venue = group["venue"]
                 info = kite.status(SimpleNamespace(app=self.app)) if self.app else {}
@@ -194,6 +218,7 @@ class Observer:
         async def before_read():
             check_access()
             await asyncio.to_thread(stream_store.heartbeat,*lease,guard=guard)
+            authorized()
 
         try:
             self.states[key] = "CONNECTING"
@@ -206,7 +231,8 @@ class Observer:
             # a transient MT5 read failure would strand their protective readers.
             delay = 1
             while True:
-                feed = stream_sources.batches(items, cursor, interval[1], expected_source=state["source_id"],
+                source = scope.binding.source if scope is not None else state["source_id"]
+                feed = stream_sources.batches(items, cursor, interval[1], expected_source=source,
                                               before_read=before_read)
                 async with aclosing(feed):
                     while True:
@@ -227,6 +253,9 @@ class Observer:
                         if not cursor < until <= min(providers.now()+1,interval[2]):
                             raise ValueError("Invalid high water mark")
                         check_access()
+                        if scope is not None and any(r["kind"] == "QUOTE" and r.get("source_id") != source
+                                                     for r in rows):
+                            raise ObservationDenied
                         await write(until,_checked(items,rows,interval))
                         delay = 1
                         self.states[key] = "OBSERVING" if any(r["kind"] == "QUOTE" for r in rows) else "GAP"

@@ -126,14 +126,26 @@ def test_blocked_terminal_timeout_releases_lock(client, native):
 
 @pytest.mark.parametrize("mode,action", [("block","stop"), ("between","stop"), ("block","shutdown"),
                                          ("init","stop"), ("block","sample")])
-def test_cancel_at_terminal_boundary(client, native, mode, action):
+def test_cancel_at_terminal_boundary(client, native, mode, action, monkeypatch):
     native.mode = mode
     key = client.post(URL, json=CONFIG.model_dump() | ({"mode":"SAMPLES"} if action=="sample" else {})).json()["id"]
     with native.listener.accept()[0]:
         assert MT5_LOCK.locked()
         start = time.monotonic()
         if action == "shutdown":
+            # Observe submission, before thread scheduling can hide a race
+            # between the worker's SQLite reader and the final state write.
+            submit = asyncio.to_thread
+            reaped = []
+
+            async def observe(func, *args, **kwargs):
+                if func is rec.finish and args[0] == key:
+                    reaped.append(native.processes[0].poll() is not None)
+                return await submit(func, *args, **kwargs)
+
+            monkeypatch.setattr(asyncio, "to_thread", observe)
             client.portal.call(client.app.state.quote_recorder.shutdown)
+            assert reaped == [True]
         else:
             assert client.post(URL+"/"+key+"/stop").status_code == 200
         elapsed = time.monotonic()-start

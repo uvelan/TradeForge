@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 import pytest
 
 from research_backend.app import db, event_store, paper_desk as desk, paper_runtime as runtime
-from research_backend.app import paper_session, paper_ledger
+from research_backend.app import evaluation_pool, paper_session, paper_ledger
 from research_backend.app.markets import providers, routes, stream_plan, instrument_registry as registry
 from research_backend.app.paper_budget import Blocked
 from scripts.paper_example import Example
@@ -32,6 +32,10 @@ def prepare(monkeypatch,symbols=("AUDUSD",),active=None,**limits):
     monkeypatch.setattr(providers,"now",lambda:s.now)
     s.setup()
     s.warm()
+    # Keep the real worker pool and its deadlines on the scenario clock.
+    # Host scheduling delays must not consume simulated evaluation time.
+    start_ms = s.now
+    monkeypatch.setattr(evaluation_pool, "monotonic", lambda: (s.now - start_ms) / 1000)
     s.owners = {stream:("1"*32,gen) for stream,(gen,_) in s.books.items()}
     change("ENABLE",s,active,policy=POLICY|limits)
     return s
@@ -48,6 +52,22 @@ def change(action,s=None,names=None,**extra):
 def refresh(s):
     runtime.tick(s.owners)
     return runtime.snapshot("TEST")["lanes"]
+
+
+def test_simulated_evaluation_overrun_still_blocks_entry(monkeypatch):
+    from research_backend.app import paper_baselines
+
+    s = prepare(monkeypatch)
+    signal = paper_baselines.signal
+
+    def delayed_signal(item, assessment):
+        s.now += 151
+        return signal(item, assessment)
+
+    monkeypatch.setattr(paper_baselines, "signal", delayed_signal)
+    row, = refresh(s)
+    assert (row["status"], row["reason"], row["attempts"]) == ("BLOCKED", "TIMEOUT", 0)
+    assert not paper_ledger.audit(desk.FX)["pending"]
 
 
 def test_gap_waits_for_fresh_retest_without_spending_attempt(monkeypatch):

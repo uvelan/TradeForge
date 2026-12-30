@@ -54,3 +54,11 @@ routes.selection_catalog = fixture_catalog
 
 historical_strategy_inputs.selection_catalog = fixture_catalog
 historical_strategy_routes.selection_catalog = fixture_catalog
+
+
+def _synthetic_report():
+    from research_backend.app.replay.reports import synthetic
+    return synthetic()
+
+
+app.state.v31_report = _synthetic_report

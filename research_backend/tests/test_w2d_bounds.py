@@ -314,8 +314,19 @@ def test_read_package_bytes_rejects_oversized_directory_and_symlink(tmp_path, mo
     link_path = tmp_path / f"{link_id}.zip"
     try:
         link_path.symlink_to(outside)
-    except OSError:
-        pytest.skip("OS does not permit creating symlinks in this environment")
+    except OSError as exc:
+        if os.name != "nt" or getattr(exc, "winerror", None) != 1314:
+            raise
+        # Unprivileged Windows desktops can still exercise a real NTFS redirect.
+        # The provisioned Linux job always requires the file symlink itself.
+        import _winapi
+        elsewhere = tmp_path.parent / f"{tmp_path.name}-junction"
+        elsewhere.mkdir()
+        _winapi.CreateJunction(str(elsewhere), str(link_path))
+        assert link_path.is_junction() and link_path.resolve() == elsewhere.resolve()
+        print("Windows file symlink privilege unavailable. Exercising NTFS junction.")
+    else:
+        assert link_path.is_symlink() and link_path.resolve() == outside.resolve()
     with pytest.raises(HTTPException) as sym_exc:
         domain.read_package_bytes(
             {"id": link_id, "location": str(link_path), "sha256": sha256(data).hexdigest()},

@@ -17,6 +17,8 @@ export function useActiveStrip<T extends HTMLElement>(active: string, selector: 
     };
     const observer = new ResizeObserver(revealActive);
     observer.observe(strip);
+    // A font swap can widen the tab list without resizing the scroll viewport.
+    for (const child of strip.children) observer.observe(child);
     revealActive();
     return () => observer.disconnect();
   }, [active, selector]);

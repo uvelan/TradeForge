@@ -166,10 +166,13 @@ class QuoteRecorder:
     async def shutdown(self):
         self.closing = True
         jobs = list(self.tasks.items())
-        for key, task in jobs:
+        # As in stop(), let native helpers release their SQLite readers
+        # before submitting a write for the final recording state.
+        for _, task in jobs:
             task.cancel()
-            await asyncio.to_thread(finish, key, "INTERRUPTED", "SHUTDOWN")
         await asyncio.gather(*(task for _, task in jobs), return_exceptions=True)
+        for key, _ in jobs:
+            await asyncio.to_thread(finish, key, "INTERRUPTED", "SHUTDOWN")
 
     async def _run(self, key, config):
         clock = CaptureClock()
