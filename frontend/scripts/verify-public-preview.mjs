@@ -32,8 +32,8 @@ async function serve(work) {
   port.listen(4196,'127.0.0.1');
   await once(port,'listening');
   await new Promise(resolve=>port.close(resolve));
-  const server = spawn(python,['-m','scripts.market_preview','start','--expect',head],
-    {stdio:'inherit',windowsHide:true});
+  const server = spawn(python,['-m','scripts.market_preview','start','--expect',head,'--exit-on-stdin-eof'],
+    {stdio:['pipe','inherit','inherit'],windowsHide:true});
   const exit = once(server,'exit');
   try {
     const deadline = Date.now()+60000;
@@ -53,8 +53,11 @@ async function serve(work) {
     }
     return await work();
   } finally {
-    if (server.exitCode === null) server.kill();
-    await exit;
+    // A Windows venv launcher can exit before its Python worker. Have the
+    // worker release its socket and finish shutdown before launching again.
+    server.stdin.end();
+    const [code] = await exit;
+    assert.equal(code,0,'Preview failed to shut down cleanly');
   }
 }
 
@@ -206,17 +209,34 @@ async function browserJourney(records) {
     done('Bank Nifty rewind, SENSEX replay and GBPUSD quote replay');
     await click('India');
     await click('NSE');
+    // Non-macro series use PriceView. Check the two latest observations
+    // against the source, including keyboard movement in both directions.
+    const inspectHistory = async key => {
+      const {rows} = await get('/catalog/series?'+new URLSearchParams({key}));
+      assert(rows.length>=2, 'Insufficient public history for '+key);
+      const value = ([date,close]) =>
+        new Date(date).toISOString().slice(0,16).replace('T',' ')+' · '+close.toFixed(2);
+      const plot = page.locator('.market-desk .pv-plot');
+      const chart = plot.getByRole('img');
+      const readout = plot.locator('.pv-value');
+      await expect(chart).toBeVisible();
+      await expect(readout).toHaveText(value(rows.at(-1)));
+      await chart.press('ArrowLeft');
+      await expect(readout).toHaveText(value(rows.at(-2)));
+      await chart.press('ArrowRight');
+      await expect(readout).toHaveText(value(rows.at(-1)));
+    };
     await click('Market history');
     await page.getByPlaceholder('Symbol or company').fill('ICICILIFE');
     await title(/^ICICILIFE/);
-    await page.getByLabel('Inspect historical price').waitFor();
+    await inspectHistory('NSE/ICICILIFE');
     await layout(320);
     await click('Gold');
     await title(/^Gold 24K/);
-    await page.getByLabel('Inspect historical price').waitFor();
+    await inspectHistory('Gold 24K');
     await click('International indices');
     await title(/^DJIA/);
-    await page.getByLabel('Inspect historical price').waitFor();
+    await inspectHistory('DJIA');
     await click('Calendar');
     await page.locator('tbody tr').first().waitFor();
     await choose(/^Record type/,'Schedule');
@@ -296,13 +316,22 @@ async function browserJourney(records) {
       const text=await readout.locator('span').filter({hasText:label+' · '}).innerText();
       assert(Math.abs(Number(text.split(' · ')[1])-expected)<(key==='RSI'?.050001:.005001),label);
     }
-    await primary.getByRole('img').focus();
-    const previous=await readout.locator('strong').first().innerText();
-    await page.keyboard.press('ArrowLeft');
-    await expect(readout.locator('strong').first()).not.toHaveText(previous);
+    // Inspecting the prior candle moves the cursor, never the replay cutoff.
+    const chart = primary.getByRole('img',{name:'RELIANCE candle chart'});
+    const through = readout.locator('strong').first();
+    const inspected = readout.locator('span').first();
+    await chart.press('Escape');
+    await expect(inspected).toHaveText('15:29:00');
+    const cutoff = await through.innerText();
+    assert.match(cutoff,/through .*15:29:00$/);
+    await chart.press('ArrowLeft');
+    await expect(inspected).toHaveText('15:28:00');
+    await expect(through).toHaveText(cutoff);
     await expect(replay).toHaveValue('374');
-    await page.keyboard.press('Escape');
-    await expect(readout.locator('strong').first()).toHaveText(previous);
+    await chart.press('Escape');
+    await expect(inspected).toHaveText('15:29:00');
+    await expect(through).toHaveText(cutoff);
+    await expect(replay).toHaveValue('374');
     for(const [width,height] of [[390,844],[844,390]]){
       await page.setViewportSize({width,height});
       await button('Back').tap();

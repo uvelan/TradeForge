@@ -149,11 +149,15 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("prepare","start","sync"))
     parser.add_argument("--expect", required=True, help="Exact commit for this worktree")
+    parser.add_argument("--exit-on-stdin-eof", action="store_true",
+                        help="Stop the disposable preview when the verifier closes its pipe")
     parser.add_argument("--data", choices=("public","synthetic","csv"), help="Preparation only. Defaults to public history")
     parser.add_argument("--group", choices=("all","equities","benchmarks","events"), default="all")
     parser.add_argument("--latest", action="store_true", help="Sync updated public history from the same repositories")
     parser.add_argument("--symbols", nargs="+", help="Sync a subset of the current stock directory")
     args=parser.parse_args()
+    if args.exit_on_stdin_eof and args.mode != "start":
+        parser.error("The shutdown pipe applies only to start")
     if args.mode!="sync" and (args.latest or args.symbols or args.group!="all"):
         parser.error("Download filters apply only to sync")
     if args.symbols and args.group!="equities":
@@ -198,7 +202,24 @@ def main():
             return
         import uvicorn
         print(f"Offline preview at {ORIGIN} · {mode} history",flush=True)
-        uvicorn.run(application(mode),host="127.0.0.1",port=4196,access_log=False)
+        if not args.exit_on_stdin_eof:
+            uvicorn.run(application(mode),host="127.0.0.1",port=4196,access_log=False)
+            return
+        from threading import Thread
+        server = uvicorn.Server(uvicorn.Config(application(mode), host="127.0.0.1",
+                                                port=4196, access_log=False))
+
+        def watch_parent():
+            try:
+                while os.read(sys.stdin.fileno(), 1024):
+                    pass
+            finally:
+                server.should_exit = True
+
+        Thread(target=watch_parent, daemon=True).start()
+        server.run()
+        if not server.started:
+            raise RuntimeError("The public preview did not start")
 
 
 if __name__ == "__main__":
