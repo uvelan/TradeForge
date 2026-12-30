@@ -73,6 +73,13 @@ def _checked(items, rows, interval):
     return rows
 
 
+async def _next_batch(feed, remaining):
+    try:
+        return await asyncio.wait_for(anext(feed), timeout=min(25, remaining))
+    except (TimeoutError, StopAsyncIteration):
+        raise stream_sources.SourceError("SOURCE_TIMEOUT") from None
+
+
 class Observer:
     def __init__(self, *, app=None, max_rows=50000, segment_ms=28_800_000):
         self.app = app
@@ -168,10 +175,10 @@ class Observer:
         cursor = state["cursor"]
 
         async def write(until, rows):
-            nonlocal cursor
-            await asyncio.to_thread(stream_store.append,*lease,expected_cursor=cursor,
-                                    cursor=until,rows=rows,guard=guard,
-                                    transition=lambda conn,*args:event_transitions.observations(conn,items,*args))
+            nonlocal cursor, state
+            state = await asyncio.to_thread(
+                stream_store.append, *lease, expected_cursor=cursor, cursor=until, rows=rows, guard=guard,
+                transition=lambda conn,*args:event_transitions.observations(conn,items,*args))
             cursor = until
 
         def check_access(opening=False):
@@ -195,23 +202,43 @@ class Observer:
                 gap = [dict(row,start_ms=cursor,end_ms=interval[1]) for row in
                        _gap(items,providers.now(),"WINDOW_BOUNDARY")]
                 await write(interval[1],gap)
-            feed = stream_sources.batches(items,cursor,interval[1],expected_source=state["source_id"],
-                                          before_read=before_read)
-            async with aclosing(feed):
-                while True:
-                    check_access()
-                    try:
+            # Direct paper observers pin this generation. Replacing the owner on
+            # a transient MT5 read failure would strand their protective readers.
+            delay = 1
+            while True:
+                feed = stream_sources.batches(items, cursor, interval[1], expected_source=state["source_id"],
+                                              before_read=before_read)
+                async with aclosing(feed):
+                    while True:
+                        check_access()
                         remaining = (interval[2]-providers.now())/1000
                         if remaining <= 0:
                             return
-                        until, rows = await asyncio.wait_for(anext(feed), timeout=min(25,remaining))
-                    except (TimeoutError, StopAsyncIteration):
-                        raise stream_sources.SourceError("SOURCE_TIMEOUT") from None
-                    if not cursor < until <= min(providers.now()+1,interval[2]):
-                        raise ValueError("Invalid high water mark")
-                    check_access()
-                    await write(until,_checked(items,rows,interval))
-                    self.states[key] = "OBSERVING" if any(r["kind"] == "QUOTE" for r in rows) else "GAP"
+                        try:
+                            until, rows = await _next_batch(feed, remaining)
+                        except stream_sources.SourceError as exc:
+                            if group["provider"] != "MT5" or not exc.retryable:
+                                raise
+                            self.states[key] = exc.code
+                            # Fence the old quote immediately. Never advance the
+                            # cursor over a failed read or retry an ambiguous write.
+                            await write(cursor, _gap(items, providers.now(), exc.code))
+                            break
+                        if not cursor < until <= min(providers.now()+1,interval[2]):
+                            raise ValueError("Invalid high water mark")
+                        check_access()
+                        await write(until,_checked(items,rows,interval))
+                        delay = 1
+                        self.states[key] = "OBSERVING" if any(r["kind"] == "QUOTE" for r in rows) else "GAP"
+                remaining = (interval[2] - providers.now()) / 1000
+                if remaining <= 0:
+                    return
+                await asyncio.sleep(min(delay, remaining))
+                if providers.now() >= interval[2]:
+                    return
+                delay = min(10, delay * 2)
+                # Recheck consent and lease before reopening the same source.
+                await before_read()
         except stream_sources.SourceError as exc:
             await write(cursor,_gap(items,providers.now(),exc.code))
             raise
