@@ -33,15 +33,20 @@ test('synthetic receipts keep the two venue books and protective state distinct'
 
 test('the isolated API exposes only an explicitly bound rehearsal', async ({page, request}) => {
   const response = await request.get('/api/paper-rehearsal');
-  expect(response.headers()['cache-control']).toBe('no-store');
   if (!process.env.TRADEFORGE_REHEARSAL_DIR) {
     expect(response.status()).toBe(404);
     return;
   }
   expect(response.status()).toBe(200);
-  const view = await response.json();
-  expect(view).toMatchObject({source:'SYNTHETIC', order_authority:false, enabled:false, paper_only:true});
+  expect(response.headers()['cache-control']).toBe('no-store');
+  const initial = await response.json();
+  const receipt = page.waitForResponse(r => new URL(r.url()).pathname === '/api/paper-rehearsal' && r.ok());
   await page.goto('/?paper-rehearsal');
+  const view = await (await receipt).json();
+  expect(view.campaign).toBe(initial.campaign);
+  expect(view.revision).toBe(initial.revision);
+  expect(view.checkpoint).toBeGreaterThanOrEqual(initial.checkpoint);
+  expect(view).toMatchObject({source:'SYNTHETIC', order_authority:false, enabled:false, paper_only:true});
   await expect(page.getByText('Run '+view.campaign, {exact:false})).toBeVisible();
   await expect(page.getByRole('status')).toContainText('Checkpoint '+view.checkpoint);
   for (const venue of ['NSE','BSE']) {

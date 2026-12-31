@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from scripts import paper_engine, paper_reporting as reporting
-from tradeforge.api import create_app
+from scripts.paper_viewer import app as viewer
 
 ORIGIN = 1_700_000_000_123
 
@@ -63,7 +63,7 @@ def test_reject_inconsistent_evidence(change):
 
 def test_report_api_is_disabled_by_default_and_never_uses_request_paths(tmp_path, monkeypatch):
     monkeypatch.delenv("TRADEFORGE_REHEARSAL_DIR", raising=False)
-    api = TestClient(create_app(storage=tmp_path), base_url="http://localhost")
+    api = TestClient(viewer, base_url="http://localhost")
     url = "/api/paper-rehearsal?profile=other&pin=other"
     assert api.get(url).status_code == 404
     monkeypatch.setenv("TRADEFORGE_REHEARSAL_DIR", str(tmp_path))
@@ -77,6 +77,9 @@ def test_report_api_is_disabled_by_default_and_never_uses_request_paths(tmp_path
     monkeypatch.setattr(reporting.controller, "status", status)
     monkeypatch.setattr(reporting.controller, "now", lambda: ORIGIN + 10)
     monkeypatch.setattr(reporting, "_pages", lambda *a: [pulse(1)])
+    monkeypatch.setenv("TRADEFORGE_DATA_DIR", str(tmp_path / "research"))
+    assert api.get(url).status_code == 503
+    monkeypatch.delenv("TRADEFORGE_DATA_DIR")
     response = api.get(url)
     assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
     assert response.json()["source"] == "SYNTHETIC"
@@ -116,3 +119,22 @@ def test_read_allows_later_tick_and_rechecks_health(tmp_path, monkeypatch):
         reporting.report(tmp_path, "test")
     result = reporting.report(tmp_path, "test")
     assert result["halt"] and not result["healthy"] and calls == [None, 1]
+
+
+def test_standalone_viewer_has_no_operational_routes_or_providers(monkeypatch):
+    import subprocess
+    import sys
+    monkeypatch.delenv("TRADEFORGE_REHEARSAL_DIR", raising=False)
+    subprocess.run([sys.executable, "-B", "-c", """
+import sys
+from fastapi.testclient import TestClient
+from scripts.paper_viewer import app
+with TestClient(app, base_url="http://127.0.0.1") as client:
+    assert client.get("/api/health").json() == {"viewer": "synthetic"}
+    assert client.get("/api/paper-rehearsal").status_code == 404
+    assert client.get("/research/api/operations/jobs").status_code == 404
+    assert client.post("/api/paper-rehearsal").status_code == 405
+    assert "tradeforge.api" not in sys.modules
+    assert "research_backend.app.main" not in sys.modules
+    assert "research_backend.app.markets.providers" not in sys.modules
+"""], check=True, timeout=30)

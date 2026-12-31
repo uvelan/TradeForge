@@ -32,7 +32,7 @@ $env:TRADEFORGE_REHEARSAL_DIR = $folder
 $env:TRADEFORGE_REHEARSAL_PIN = $pin
 ```
 
-Start only the approved isolated test server, with operational bindings disabled. Visit `/?paper-rehearsal` and compare `GET /api/paper-rehearsal` against the local controller at the same checkpoint. Confirm SYNTHETIC, the expected revision, venue-level fills, settlements and open exposure. The endpoint is disabled without both variables. Remove the variables from the test shell when finished.
+Build the frontend first with `npm ci` and `npm run build` inside `frontend`. From the checkout root run `python -B -m uvicorn scripts.paper_viewer:app --host 127.0.0.1 --port 18487`. This dedicated read-only viewer has no terminal lifespan, provider setup or account routes. It rejects overlap with configured storage directories. Visit `http://127.0.0.1:18487/?paper-rehearsal` and compare `GET /api/paper-rehearsal` against the local controller at the same checkpoint. Confirm SYNTHETIC, the expected revision, venue-level fills, settlements and open exposure. The endpoint is disabled without both variables. Remove the variables from the test shell when finished.
 
 ```powershell
 Remove-Item Env:TRADEFORGE_REHEARSAL_DIR

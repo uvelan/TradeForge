@@ -138,22 +138,6 @@ def create_app(storage: Path | None = None, broker: MT5Connection | None = None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
     app.add_middleware(OriginPolicyMiddleware)
 
-    @app.get("/api/paper-rehearsal")
-    def paper_rehearsal():
-        """Synthetic controller only. Neither the pin nor the path is a request parameter."""
-        headers = {"Cache-Control": "no-store"}
-        folder = os.environ.get("TRADEFORGE_REHEARSAL_DIR")
-        pin = os.environ.get("TRADEFORGE_REHEARSAL_PIN")
-        if not folder or not pin:
-            return JSONResponse({"detail": "Rehearsal disabled"}, status_code=404, headers=headers)
-        try:
-            from scripts.paper_reporting import report
-
-            return JSONResponse(report(Path(folder).resolve(), pin), headers=headers)
-        except Exception:
-            # Never leak a profile path, raw receipt or a stale cached healthy response.
-            return JSONResponse({"detail": "Rehearsal evidence unavailable"}, status_code=503, headers=headers)
-
     @app.get("/api/v31/report")
     def evaluation():
         # The test server can supply its own fixture at startup. Requests cannot
