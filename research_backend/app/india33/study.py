@@ -119,6 +119,8 @@ def _check_family(f, graph):
             previous = parent.decision_ms
             unit = bisect_right(starts, previous) - 1
             _require(unit >= 0 and previous <= p.units[unit][1])
+            if p.plan.horizon == "intraday":
+                _require(parent.end_ms <= p.units[unit][1])
             key = parent.issuer.strip().casefold(), previous, parent.setup.strip().casefold()
             _require(key[0] and key[2] and key not in seen)
             seen.add(key)

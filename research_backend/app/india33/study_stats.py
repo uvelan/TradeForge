@@ -203,9 +203,13 @@ def training_power(p, training_pairs, n, coverage):
     return Feasibility(digest(training_pairs), n, coverage, successes, digest(p))
 
 
-def _drawdown(values):
-    nav = np.cumprod(np.r_[1, 1 + values / 10_000])
-    return float(np.max(1 - nav / np.maximum.accumulate(nav)))
+def _wealth(values):
+    """Compound unit returns without allowing a wiped-out path to restart."""
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        nav = np.cumprod(np.r_[1, 1 + values / 10_000])
+    if not np.isfinite(nav).all() or (nav <= 0).any():
+        return None
+    return float(nav[-1]), float(np.max(1 - nav / np.maximum.accumulate(nav)))
 
 
 def qualify(panel, control, trial, checks, *, actual_coverage=None):
@@ -241,6 +245,8 @@ def qualify(panel, control, trial, checks, *, actual_coverage=None):
     report.update(turnover=checks.turnover, fees_bp=checks.fees_bp, exposure=checks.exposure)
     if (
         not checks.complete
+        or a.ndim != 1
+        or b.ndim != 1
         or len(a) != len(b)
         or len(a) != len(panel.units)
         or not len(a)
@@ -248,7 +254,8 @@ def qualify(panel, control, trial, checks, *, actual_coverage=None):
         or not np.isfinite(b).all()
     ):
         return finish("HOLD", "Incomplete reconciled path")
-    if min(a.min(), b.min()) < -10000 or checks.cost_breach or b.mean() <= 0 or _drawdown(b) > _drawdown(a):
+    baseline, candidate = _wealth(a), _wealth(b)
+    if baseline is None or candidate is None or checks.cost_breach or candidate[0] <= 1 or candidate[1] > baseline[1]:
         return finish("FAIL", "Absolute result, drawdown or cost limit")
     report["normalized_bp"] = float(b.mean() / checks.exposure) if checks.exposure else None
     if not feasible(panel) or not checks.exposure or (p.horizon != "intraday" and checks.regimes < 2):

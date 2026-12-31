@@ -526,6 +526,9 @@ class Transition:
             ticks = item[name] / ratio / tick
             item[name] = (ceil(ticks) if name in ("stop", "target") else int(ticks)) * tick
         item.update(held=whole, tick=tick, adjusted=self.at)
+        # Fractional claims retain their own valuation and settlement fences.
+        if not whole and lot in self.s["unknown_marks"]:
+            self.s["unknown_marks"].remove(lot)
         if whole and (not 0 < item["stop"] < item["target"] or not item["mark"] or not item["limit"]):
             item["blocked"] = True
             self.s["alerts"].append("reconcile adjusted barriers")

@@ -118,3 +118,23 @@ def test_benchmark_external_flows_and_dates():
     assert result["equal_weight"] == pytest.approx(0.09)
     for bad in (replace(marks[1], index=None), replace(marks[1], day=1), replace(marks[1], verified=False)):
         assert h.compare([marks[0], bad]) is None
+
+
+def test_prior_revision_conflict_is_order_independent():
+    from itertools import permutations
+
+    companies = o.examples()[:10]
+    first = companies[0]
+    annual = first.annual[-1]
+    for perm in permutations((annual, replace(annual, data={}), replace(annual, revision=2))):
+        company = replace(first, annual=first.annual[:-1] + perm)
+        result = facts.rank([company, *companies[1:]], o.CUTOFF)
+        assert all(r["score"] is None for r in result)
+
+
+@pytest.mark.parametrize("change", [dict(verified="false"), dict(veto=0), dict(verified=1)])
+def test_rebalance_requires_boolean_approvals(change):
+    with pytest.raises(ValueError):
+        o.rebalance([o.Member("X", "Y", 1, 0, **change)], 10000, 1000)
+    with pytest.raises(ValueError):
+        o.rebalance([o.Member("X", "Y", 1, 0)], 10000, 1000, review="false")

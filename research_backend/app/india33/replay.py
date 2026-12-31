@@ -122,16 +122,16 @@ def replay(plan, observations, calendar, universe, *, confirmed_payment=None):
             book.apply("trigger-timer", "trigger", p.due, lot="one", reason="timer", price=None, quote="clock")
             trigger = ("timer", p.due)
 
-        bought = False
+        bought_at = None
         for event in events:
             t, q = event.at, event.quote
             # A late gap report can invalidate an apparent no-fill through expiry.
-            if not bought and not event.continuous:
+            if bought_at is None and (event.continuous is not True or type(event.veto) is not bool):
                 outcome = "unknown entry path"
                 break
             if t >= p.close:
                 break
-            if not bought:
+            if bought_at is None:
                 if t >= op.expiry:
                     break
                 if event.veto:
@@ -140,7 +140,7 @@ def replay(plan, observations, calendar, universe, *, confirmed_payment=None):
                 if t <= op.decision or not calendar.contains(t):
                     continue
                 try:
-                    batch = entry_batch(event.batch or (q,), universe, t, p.generation)
+                    batch = entry_batch(event.batch or (q,), universe, t, p.generation, session=op.session)
                     require(batch[listing.key] == q, "selected listing")
                     if q.ask.at < op.decision + op.latency:
                         continue
@@ -171,7 +171,7 @@ def replay(plan, observations, calendar, universe, *, confirmed_payment=None):
                     received=q.ask.received,
                     quote=q.ref,
                 )
-                bought = True
+                bought_at = t
                 outcome = "held"
                 continue
             if p.due < t:
@@ -180,14 +180,15 @@ def replay(plan, observations, calendar, universe, *, confirmed_payment=None):
                 notes.append("closed observation ignored")
                 continue
             try:
-                bid = reduction(q, listing, t, p.generation, 1)
+                bid = reduction(q, listing, t, p.generation, 1, session=op.session)
+                require(q.bid.at - q.error > bought_at, "pre-purchase bid")
             except ValueError:
                 bid = None
                 notes.append("unavailable protective bid")
             reason = None
             if bid is not None and p.variant != "time" and bid <= op.stop:
                 reason = "stop"
-            elif event.veto or not event.continuous:
+            elif event.veto is not False or event.continuous is not True:
                 reason = "mandatory"
             elif bid is not None and p.variant == "bracket" and bid >= p.target:
                 reason = "target"
@@ -208,7 +209,7 @@ def replay(plan, observations, calendar, universe, *, confirmed_payment=None):
             if trigger is None:
                 continue
             # A breached stop stays due. An unfilled target cannot override it or a timer.
-            if trigger[0] == "target" and (bid is None or bid < p.target):
+            if trigger[0] == "target" and (bid is None or bid < p.target or reason == "mandatory"):
                 if reason in {"stop", "mandatory", "timer"}:
                     book.apply("cancel-target", "commit", t, lot="one", intent="unfilled", quantity=1)
                     book.apply("no-fill", "release", t, lot="one", intent="unfilled", cumulative=0, definitive=True)
@@ -249,15 +250,16 @@ def replay(plan, observations, calendar, universe, *, confirmed_payment=None):
             )
             outcome = trigger[0]
             break
-        if not bought and outcome != "unknown entry path":
+        if bought_at is None and outcome != "unknown entry path":
             book.apply("no-purchase", "cancel", op.expiry, lot="one", definitive=True)
-        if bought:
+        if bought_at is not None:
             if book.snapshot()["held"]:
                 clock()
                 book.apply("unknown-mark", "mark", p.close, lot="one", price=None)
             book.apply("close", "deadline", p.close, lot="one")
         frozen = book.snapshot()
-        if confirmed_payment:
+        if confirmed_payment is not None:
+            require("sale" in frozen["claims"], "no sale to settle")
             ref, when, amount = confirmed_payment
             require(day(when) >= calendar.settlement(frozen["claims"]["sale"]["executed"]), "premature credit")
             book.apply(ref, "payment", when, execution="sale", amount=amount)

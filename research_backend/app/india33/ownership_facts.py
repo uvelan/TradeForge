@@ -44,22 +44,22 @@ def _number(value):
 
 def _asof(reports, cutoff, count, step):
     valid = {}
+    revisions = {}
     for r in reports:
         if not all(type(t) is int and 0 < t < cutoff for t in (r.published, r.received)):
             continue  # No common order is asserted for these fixture sources.
         key = date.fromisoformat(r.period)
         _check(key <= datetime.fromtimestamp(r.published / 1000, UTC).date(), "Future statement period")
-        if key in valid:
-            _check(valid[key].revision != r.revision or valid[key] == r, "Conflicting revisions")
-            if valid[key].revision > r.revision:
-                continue
-        valid[key] = r
+        _check(type(r.revision) is int and r.revision >= 0, "Invalid revision")
+        _check(revisions.setdefault((key, r.revision), r) == r, "Conflicting revisions")
+        if key not in valid or valid[key].revision < r.revision:
+            valid[key] = r
     dates = sorted(valid)[-count:]
     _check(len(dates) == count, "Incomplete point-in-time history")
     rows = [valid[d] for d in dates]
     for i, r in enumerate(rows):
         _check(
-            not r.disputed and r.comparable and r.scope == "consolidated" and r.units == Report.units,
+            r.disputed is False and r.comparable is True and r.scope == "consolidated" and r.units == Report.units,
             "Disputed units, scope or comparability",
         )
         if i:

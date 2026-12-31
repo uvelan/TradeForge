@@ -64,7 +64,7 @@ def rebalance(
     No unverified sale creates headroom, cash or a preview slot. Caller supplies
     cash before pending reserves and after executed fees, with no unsettled credit.
     """
-    _check(version == expected_version and _int(version))
+    _check(type(review) is bool and version == expected_version and _int(version) and _int(expected_version))
     _check(
         all(
             _int(v)
@@ -78,6 +78,7 @@ def rebalance(
     members = {r.issuer: r for r in rows}
     _check(len(members) == len(rows))
     for r in rows:
+        _check(type(r.verified) is bool and type(r.veto) is bool)
         _check(r.issuer and r.sector and all(_int(v) for v in (r.held, r.pending, r.pending_sale, r.cap)))
         _check(r.pending_sale <= r.held and r.held + r.pending <= 10000)
         _check(r.score is None or (isfinite(r.score) and 0 <= r.score <= 1))

@@ -430,3 +430,33 @@ def test_replacement_requires_observation_after_release():
             )
         fresh = sale(intent="j", observed=T + 101, received=T + 102, executed=T + 103)
         assert b.apply("fresh", "simulate", T + 103, **fresh)["held"] == 0
+
+
+def test_reverse_split_retires_unknown_share_mark_after_fraction_reconciles(tmp_path):
+    path = tmp_path / "reverse.india33.sqlite"
+    with Ledger(path) as b:
+        buy(b)
+        b.apply("unknown", "mark", T + 6, lot="a", price=None)
+        split = b.apply("reverse", "split", T + 7, lot="a", new=1, old=2, tick=1)
+        assert split["held"] == 0 and split["nav"] is None and split["locked"] == 60000
+        terms = b.apply(
+            "terms", "fractional", T + 8, action="reverse", execution="half", gross=59800, fees=0, clears="2026-01-02"
+        )
+        assert terms["locked"] == 60000 and terms["outstanding"] == 59800
+        b.apply("paid", "payment", T + DAY, execution="half", amount=59800)
+    with Ledger(path) as restored:
+        state = restored.snapshot()
+        assert state["nav"] == state["cash"] == 99800 and state["loss"] == 200
+        assert not state["unknown_marks"] and not state["locked"]
+
+
+def test_partial_reverse_split_still_needs_whole_share_mark():
+    with Ledger() as b:
+        buy(b)
+        b.apply("unknown", "mark", T + 6, lot="a", price=None)
+        b.apply("split", "split", T + 7, lot="a", new=3, old=2, tick=1)
+        terms = b.apply(
+            "terms", "fractional", T + 8, action="split", execution="half", gross=20000, fees=0, clears="2026-01-02"
+        )
+        assert terms["held"] == 1 and terms["nav"] is None
+        assert b.apply("mark", "mark", T + 9, lot="a", price=40000)["nav"] == 100000

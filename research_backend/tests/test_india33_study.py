@@ -253,3 +253,22 @@ def test_paired_blocks_and_hard_vetoes():
     assert s.qualify(panel(), baseline, [-2] * 100, CHECKS)["verdict"] == "FAIL"
     assert s.qualify(panel(), baseline, trial, replace(CHECKS, complete=False))["verdict"] == "HOLD"
     assert s.qualify(panel(), [], [], replace(CHECKS, breach=True))["verdict"] == "FAIL"
+
+
+@pytest.mark.parametrize("loss", [-10000, -9500])
+def test_positive_average_cannot_mask_ruin_or_compounded_loss(loss):
+    baseline = [loss if i % 20 == 1 else 600 for i in range(100)]
+    trial = [loss if i % 20 == 1 else 610 for i in range(100)]
+    assert sum(trial) > 0
+    result = s.qualify(panel(), baseline, trial, CHECKS, actual_coverage=((100, 100),))
+    assert result["verdict"] == "FAIL" and not result["enabled"]
+
+
+def test_intraday_opportunity_cannot_cross_registered_unit():
+    p = panel()
+    s._check_family(family(p), DEFAULT_GRAPH)
+    for start in (p.parents[0].start_ms, p.parents[1].start_ms):
+        parents = (replace(p.parents[0], start_ms=start, end_ms=p.parents[1].end_ms), *p.parents[1:])
+        changed = replace(p, parents=parents, partitions=s.shards(parents))
+        with pytest.raises(ValueError, match="stale"):
+            s._check_family(family(changed), DEFAULT_GRAPH)
