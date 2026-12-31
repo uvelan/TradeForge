@@ -1,7 +1,7 @@
 """Only synthetic candles, no provider access."""
 
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 
 import numpy as np
@@ -183,3 +183,9 @@ def test_disallow_sub_paisa_stressed_exit():
     bars[:, 3] = 1
     with pytest.raises(ValueError, match="below one paisa"):
         replay({"ITC": (bars, {30: True})})
+
+
+@pytest.mark.parametrize("day", ["2025-01-02", datetime(2025, 1, 2, 10), 20250102])
+def test_reject_non_date_session_boundaries(day):
+    with pytest.raises(ValueError, match="exchange date"):
+        sim.study("NSE", [(day, {"ITC": (tape(), {30: True})})])

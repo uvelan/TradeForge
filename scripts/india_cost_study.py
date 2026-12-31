@@ -4,6 +4,7 @@ import argparse
 import json
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -180,6 +181,8 @@ def study(venue, sessions):
     first = last = None
     count = signals = scored = 0
     for day, session in sessions:
+        if type(day) is not date:
+            raise ValueError("Expected a single exchange date per session")
         if last is not None and day <= last:
             raise ValueError("Unordered or repeated session")
         first = first or day
