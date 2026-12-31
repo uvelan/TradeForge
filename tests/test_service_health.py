@@ -255,3 +255,15 @@ def test_record_deduplicates_consecutive_identical_incidents_ignoring_timestamp(
         assert health.record(root, events=[health.service_event("DEGRADED", "DATABASE_UNAVAILABLE", t2, None)])
         codes = [e["code"] for e in surface.snapshot(root)["history"] if e["scope"] == "Service"]
         assert codes == ["DATABASE_UNAVAILABLE", "RECOVERED", "DATABASE_UNAVAILABLE"]
+
+
+def test_republishing_venue_history_does_not_duplicate_transitions(root):
+    stamp = health.now()
+    events = [
+        health._event("NSE", "WARMING", "AWAITING_ACK", stamp.isoformat()),
+        health._event("NSE", "CLOSED", "SESSION_CLOSED", stamp.isoformat()),
+        health._event("NSE", "READY", "SESSION_OPEN", (stamp + timedelta(seconds=1)).isoformat()),
+    ]
+    for report in (events[:2], events, events):
+        health.record(root, venue_events=report)
+    assert health._history(root) == events

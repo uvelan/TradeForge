@@ -238,8 +238,12 @@ def record(root, *, events=(), metrics=None, venue_events=()):
                 if prev is None or _incident_key(event) != _incident_key(prev):
                     history.append(event)
                     last[event["scope"]] = event
+            # A heartbeat republishes a sliding window of prior transitions.
+            # Do not replay its older states as new incidents.
             for item in venue_events:
                 prev = last.get(item["scope"])
+                if item in history or (prev and item["at"] < prev["at"]):
+                    continue
                 if prev is None or _incident_key(item) != _incident_key(prev):
                     history.append(item)
                     last[item["scope"]] = item
