@@ -6,8 +6,7 @@ import './scrollbars.css';
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import './tokens.css';
-import App from './App';
-import DecisionReview from './DecisionReview';
+
 import {TimezoneProvider} from './timezone';
 import {CandleColorsProvider} from './candleColors';
 import './formControls.css';
@@ -15,15 +14,24 @@ import './workspaceDensity.css';
 
 import {completeKiteLogin} from './markets/kiteCallback';
 
+const App = React.lazy(()=>import('./App'));
+const DecisionReview = React.lazy(()=>import('./DecisionReview'));
+const PaperRehearsal = React.lazy(()=>import('./PaperRehearsal'));
+const rehearsalOnly = new URLSearchParams(location.search).has('paper-rehearsal');
 const MidnightStudy = React.lazy(()=>import('./MidnightStudy'));
 const EvaluationReport = React.lazy(()=>import('./v31/Report'));
 const evaluationOnly = new URLSearchParams(location.search).has('v31');
 const lesson=location.search ? undefined : pinned(location.hash);
-if(!lesson && !evaluationOnly)await completeKiteLogin();
+if(!lesson && !evaluationOnly && !rehearsalOnly)await completeKiteLogin();
 
 function Terminal(){
   const [reading,select]=React.useState(lesson);
   const params=new URLSearchParams(location.search);
+  if(rehearsalOnly)return <ErrorBoundary label="Paper rehearsal" fullPage>
+    <React.Suspense fallback={<p role="status">Loading rehearsal…</p>}>
+      <PaperRehearsal/>
+    </React.Suspense>
+  </ErrorBoundary>;
   if(evaluationOnly)return <ErrorBoundary label="Paper evaluation" fullPage>
     <React.Suspense fallback={<p role="status">Loading evaluation…</p>}>
       <EvaluationReport/>
@@ -40,7 +48,9 @@ function Terminal(){
       select(undefined);
     }:undefined}/>
     {!reading&&<ErrorBoundary label={params.has('practice')?'practice review':'workspace'} resetKey={params.toString()}>
-      {params.has('practice')?<DecisionReview/>:<App/>}
+      <React.Suspense fallback={<p role="status">Loading workspace…</p>}>
+        {params.has('practice')?<DecisionReview/>:<App/>}
+      </React.Suspense>
     </ErrorBoundary>}
   </CandleColorsProvider></TimezoneProvider>;
 }
