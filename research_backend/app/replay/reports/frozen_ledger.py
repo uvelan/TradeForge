@@ -62,10 +62,11 @@ def money(book, trades):
     return dict(currency="USD", gross_cents=gross, fees_cents=fees, net_cents=net)
 
 
-def ledger(name, rows, formations, cutoff, samples, limit):
+def ledger(name, rows, formations, cutoff, samples, limit, *, entry_cutoff=None, rollover=None):
     check(name in BOOKS, "unknown policy")
     postings, outcomes, actions, trades = [], {}, defaultdict(list), []
     attempts = set()
+    expiries = {}
     cash = limit["capital_cents"]
     previous = (-1, -1)
     for ref, row in rows:
@@ -105,11 +106,20 @@ def ledger(name, rows, formations, cutoff, samples, limit):
                 check(at is not None, "missing quote")
             if action == "RESERVED":
                 check(clock(form["close_ms"]) <= at <= when[0], "reservation before formation")
+                check(when[0] < form["close_ms"] + 60_000, "expired formation")
+                expiry = when[0] + 30_000
+                if entry_cutoff is not None:
+                    expiry = min(expiry, clock(entry_cutoff))
+                if rollover is not None and when[0] < clock(rollover) + 300_000:
+                    expiry = min(expiry, rollover - 300_000)
+                check(when[0] + 250 < expiry, "fill chronology")
                 check(pair not in attempts, "repeated attempt")
                 attempts.add(pair)
+                expiries[parent] = expiry
             if action == "OPEN":
                 latency = integer(limit["latency_ms"])
-                check(latency == 250 and at >= history[0]["received_ms"] + latency, "fill chronology")
+                submitted = history[0]["received_ms"]
+                check(latency == 250 and at >= submitted + latency and when[0] < expiries[parent], "fill chronology")
                 cash -= limit["fee_cents"]
             if action != "CLOSED":
                 check(row["cash_cents"] == cash, "cash discrepancy")

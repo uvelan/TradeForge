@@ -288,25 +288,30 @@ def test_invalid_boundary_counts(amount):
 
 
 @pytest.mark.parametrize(
-    ("entry", "exit_ms", "gap", "valid"),
+    ("entry", "delay", "exit_ms", "gap", "valid"),
     [
-        (100, 100, None, False),
-        (349, 351, None, False),
-        (350, 350, None, False),
-        (350, 355, 355, False),
-        (350, 356, 355, True),
-        (350, 351, None, True),
+        (100, 0, 100, None, False),
+        (349, 0, 351, None, False),
+        (350, 0, 350, None, False),
+        (350, 0, 355, 355, False),
+        (350, 0, 356, 355, True),
+        (350, 0, 351, None, True),
+        (30099, 0, 30100, None, True),
+        (30099, 1, 30101, None, False),
+        (30100, 0, 30101, None, False),
+        (30101, 0, 30102, None, False),
     ],
 )
-def test_settled_path_must_use_later_executable_quotes(entry, exit_ms, gap, valid):
+def test_settled_path_must_use_later_executable_quotes(entry, delay, exit_ms, gap, valid):
     name = BOOKS[0]
     forms = {"a": dict(instrument="X", close_ms=99, side="BUY")}
     samples = {}
     rows = []
 
-    def record(action, at, cash):
+    def record(action, at, cash, observed=None):
+        observed = at if observed is None else observed
         revision = len(rows) + 1
-        samples.setdefault(at, {"X": at})
+        samples.setdefault(at, {"X": observed})
         rows.append(
             (
                 str(revision),
@@ -317,7 +322,7 @@ def test_settled_path_must_use_later_executable_quotes(entry, exit_ms, gap, vali
                     tick=dict(ms=at, seq=revision),
                     revision=revision,
                     action=action,
-                    quote_id=None if action == "UNPRICED" else f"X-{at}",
+                    quote_id=None if action == "UNPRICED" else f"X-{observed}",
                     cash_cents=cash,
                     reason="RECOVERY" if gap else "STOP",
                 ),
@@ -325,7 +330,7 @@ def test_settled_path_must_use_later_executable_quotes(entry, exit_ms, gap, vali
         )
 
     record("RESERVED", 100, 10000)
-    record("OPEN", entry, 9996)
+    record("OPEN", entry + delay, 9996, entry)
     if gap:
         record("UNPRICED", gap, 9996)
     record("CLOSED", exit_ms, 9988)
@@ -350,9 +355,13 @@ def test_settled_path_must_use_later_executable_quotes(entry, exit_ms, gap, vali
             ),
         )
     )
-    args = (name, rows, forms, 400, samples, dict(capital_cents=10000, fee_cents=4, latency_ms=250))
+    args = (name, rows, forms, 31000, samples, dict(capital_cents=10000, fee_cents=4, latency_ms=250))
     if valid:
         assert ledger(*args)["net_cents"] == -12
+        with pytest.raises(ValueError, match="fill chronology"):
+            ledger(*args, entry_cutoff=entry)
+        with pytest.raises(ValueError, match="fill chronology"):
+            ledger(*args, rollover=entry + 300000)
     else:
         with pytest.raises(ValueError, match="fill chronology"):
             ledger(*args)

@@ -333,7 +333,16 @@ def project(files, pin, supplements=()):
     check(len(cut["partial"]["branches"]) == len(tail) and set(tail) == set(BOOKS), "partial book inventory")
     books, paths = {}, {}
     for name in BOOKS:
-        view = ledger(name, branches[name], forms, cutoff, samples, window["policy"]["limits"])
+        view = ledger(
+            name,
+            branches[name],
+            forms,
+            cutoff,
+            samples,
+            window["policy"]["limits"],
+            entry_cutoff=window["entry_cutoff"],
+            rollover=cut["partial"]["roll"],
+        )
         summary, final = cut["books"][name], tail[name]
         check(
             summary["results"] == view["reasons"]
