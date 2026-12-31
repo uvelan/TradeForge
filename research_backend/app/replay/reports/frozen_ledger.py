@@ -108,6 +108,8 @@ def ledger(name, rows, formations, cutoff, samples, limit):
                 check(pair not in attempts, "repeated attempt")
                 attempts.add(pair)
             if action == "OPEN":
+                latency = integer(limit["latency_ms"])
+                check(latency == 250 and at >= history[0]["received_ms"] + latency, "fill chronology")
                 cash -= limit["fee_cents"]
             if action != "CLOSED":
                 check(row["cash_cents"] == cash, "cash discrepancy")
@@ -143,7 +145,8 @@ def ledger(name, rows, formations, cutoff, samples, limit):
             and row["entry_ms"] == opening["observed_ms"]
             and row["exit_ms"] == close["observed_ms"]
             and row["posted_ms"] == close["received_ms"]
-            and row["entry_ms"] <= row["exit_ms"]
+            and row["entry_ms"] < row["exit_ms"]
+            and (history[-2]["action"] != "UNPRICED" or history[-2]["received_ms"] < row["exit_ms"])
             and reason == close["reason"],
             "fill chronology",
         )

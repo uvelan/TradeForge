@@ -7,7 +7,7 @@ from hashlib import sha256
 
 import pytest
 
-from research_backend.app.paper_authority import ACTIONS, Grant, Guard, State
+from research_backend.app.paper_authority import ACTIONS, Grant, Guard, Obligation, State
 from research_backend.app.paper_lifecycle import (
     DAY,
     TERMS,
@@ -223,7 +223,8 @@ def test_attempt_is_spent_and_slots_are_separate(book):
         post(book, replace(sequence("X", 120100)[0], key="new"))
 
 
-def test_late_after_flat_is_a_durable_conflict(book):
+@pytest.mark.parametrize("intent", ["X", "unknown"])
+def test_late_after_flat_is_a_durable_conflict(book, intent):
     post(book, sequence()[0])
     post(book, Evidence(REG, "stop", "STOP", 60110))
     post(book, Evidence(REG, "cancel", "CANCEL", 60120, "X", "X", 1000))
@@ -237,7 +238,7 @@ def test_late_after_flat_is_a_durable_conflict(book):
         reconciled_digest=_digest(s),
     )
     assert cancelled_flat(flat)
-    new = Evidence(REG, "new", "LATE", 60400, "X", "X", 500, 1003)
+    new = Evidence(REG, "new", "LATE", 60400, intent, "X", 500, 1003)
     for _ in range(2):
         with pytest.raises(ValueError, match="conflicting"):
             book.post(guard(flat, 60500), 2, new, now=60500)
@@ -351,3 +352,95 @@ def test_shutdown_boundary_must_already_have_elapsed(book):
             book.verify_shutdown(guard(s, 60800), s["revision"], boundary=boundary, **args)
         assert book.read() == s and not cancelled_flat(book.read())
     assert cancelled_flat(book.verify_shutdown(guard(s, 60801), s["revision"], boundary=60800, **args))
+
+
+@pytest.mark.parametrize("change", [dict(side="SELL"), dict(intent="other"), dict(at=1), dict(at=95000)])
+def test_unmatched_late_fill_preserves_hold_and_conflict(book, change):
+    post(book, sequence()[0])
+    post(book, Evidence(REG, "stop", "STOP", 60110))
+    before = book.read()
+    event = replace(Evidence(REG, "bad", "LATE", 60400, "X", "X", 500, 1003, side="BUY"), **change)
+    for _ in range(2):
+        with pytest.raises(ValueError, match="conflicting"):
+            post(book, event, now=95001)
+    after = Rehearsal(Store(book.store.path, book.store.kind), REG, WINDOW).read()
+    assert after["conflict"] and after["intents"] == before["intents"]
+    assert after["revision"] == before["revision"] + 1 and outstanding(after) == 109
+    assert after["alerts"][-1]["event"]["side"] == event.side
+
+
+def test_stop_uses_authenticated_clock_even_when_caller_is_ahead(book):
+    post(book, sequence()[0])
+    s = book.read()
+    receipt = book.post(guard(s, 60500), s["revision"], Evidence(REG, "st", "STOP", 60101), now=DAY)
+    stopped = book.read()
+    assert stopped["stopped"] and stopped["cutoff"] == stopped["last_ms"] == receipt["posted_ms"] == 60500
+    assert receipt["reported_ms"] == DAY
+    assert post(book, Evidence(REG, "cancel", "CANCEL", 60501, "X", "X", 1000))["committed"] == 0
+
+
+@pytest.mark.parametrize("mutation", ["stopped", "first_loss", "revoked", "clock", "inventory"])
+def test_commit_authorizes_on_one_final_snapshot(book, mutation):
+    reserve = sequence()[0]
+    s = book.read()
+    pin = guard(s, reserve.at).binding
+    reads = []
+
+    def latest():
+        reads.append(None)
+        # The first read establishes scope. Every subsequent snapshot is adverse.
+        if len(reads) == 1 or mutation == "clock":
+            return pin
+        if mutation == "stopped":
+            return replace(pin, stopped=True)
+        if mutation == "first_loss":
+            return replace(pin, first_loss_ms=reserve.at)
+        if mutation == "inventory":
+            return replace(pin, inventory=(Obligation("X", "alien", 1000, 0),))
+        return replace(pin, grants=tuple(replace(g, revoked=True) if g.action == "INCREASE" else g for g in pin.grants))
+
+    owner = Guard(pin, latest, lambda: reserve.at + int(mutation == "clock" and len(reads) > 1), protection_only=False)
+    with pytest.raises(ValueError):
+        book.post(owner, s["revision"], reserve, now=reserve.at)
+    assert len(reads) == 2 and book.read() == s
+
+
+def test_no_extra_owner_read_can_override_economic_authorization(book):
+    reserve = sequence()[0]
+    s = book.read()
+    pin = guard(s, reserve.at).binding
+    reads = []
+
+    def latest():
+        reads.append(None)
+        return replace(pin, stopped=len(reads) >= 4)
+
+    owner = Guard(pin, latest, lambda: reserve.at, protection_only=False)
+    book.post(owner, s["revision"], reserve, now=reserve.at)
+    assert len(reads) == 2 and book.read()["revision"] == s["revision"] + 1
+
+
+def test_late_partial_cannot_reuse_depth_from_before_delivery(book):
+    post(book, sequence()[0])
+    post(book, Evidence(REG, "stop", "STOP", 60200))
+    post(book, Evidence(REG, "a", "LATE", 60400, "X", "X", 500, 1003))
+    first = Evidence(REG, "exit", "REDUCE", 60700, "X", "X", 500, 893, quote=quote(60700, 894, 500))
+    post(book, first)
+    post(book, Evidence(REG, "b", "LATE", 60600, "X", "X", 500, 1003), now=60800)
+    reopened = Rehearsal(Store(book.store.path, book.store.kind), REG, WINDOW)
+    for stamp in (60700, 60750, 60800):
+        with pytest.raises(ValueError, match="unpriced"):
+            post(reopened, replace(first, key="again", at=60801, quote=quote(stamp, 894, 500)))
+        assert inventory(reopened.read())[0].remaining == 500
+    assert post(reopened, replace(first, key="again", at=60801, quote=quote(60801, 894, 500)))["net"] == -118
+
+
+def test_new_pending_risk_needs_cancellation_permission(book):
+    reserve = sequence()[0]
+    s = book.read()
+    pin = guard(s, reserve.at).binding
+    current = replace(pin, grants=tuple(g for g in pin.grants if g.action != "CANCEL"))
+    owner = Guard(current, lambda: current, lambda: reserve.at, protection_only=False)
+    with pytest.raises(ValueError, match="CANCELLATION_REQUIRED"):
+        book.post(owner, s["revision"], reserve, now=reserve.at)
+    assert book.read() == s

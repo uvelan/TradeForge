@@ -46,7 +46,7 @@ def lines(data):
 
 def _fx_tape(files, start, tail_hour):
     for n in range(1, tail_hour + 1):
-        lower = start + (n-1) * HOUR
+        lower = start + (n - 1) * HOUR
         for _, row, _ in lines(files[f"fx/tape-{n:02}.jsonl"]):
             check(lower <= clock(row["at"]) < lower + HOUR, "tape interval")
             yield row
@@ -146,6 +146,17 @@ def collection(rows, window, roll, cutoff):
     )
 
 
+def _states(record):
+    counts = record["states"]
+    check(
+        isinstance(counts, dict)
+        and set(counts) <= {"MISSING", "WARMUP", "NO_SIGNAL", "DETECTED"}
+        and all(integer(n) >= 0 for n in counts.values()),
+        "boundary counts",
+    )
+    return counts
+
+
 def decisions(files, hashes, window, cut, cutoff):
     hours = cut["completed_fx"]["verified"]
     partial = cut["partial"]
@@ -188,17 +199,18 @@ def decisions(files, hashes, window, cut, cutoff):
                 parent = form["formation_id"]
                 check(parent not in formations and key == (form["close_ms"], form["instrument"]), "parent identity")
                 formations[parent] = dict(form, receipt=ref, trend=row["trend"])
-        check(dict(local) == hour["states"], "boundary counts")
+        check(dict(local) == _states(hour), "boundary counts")
         states.update(local)
     check(
-        partial["parents"] == partial["assessed"] == 0 and set(partial["states"]) <= {"MISSING", "WARMUP"},
+        integer(partial["parents"]) == integer(partial["assessed"]) == 0
+        and set(_states(partial)) <= {"MISSING", "WARMUP"},
         "unverifiable tail decisions",
     )
     states.update(partial["states"])
     check(
-        dict(states) == cut["summary"]["states"]
+        dict(states) == _states(cut["summary"])
         and states["DETECTED"] == len(formations)
-        and states["NO_SIGNAL"] + len(formations) == cut["summary"]["assessed"],
+        and states["NO_SIGNAL"] + len(formations) == integer(cut["summary"]["assessed"]),
         "decision counts",
     )
     return states, formations, branches
@@ -308,13 +320,15 @@ def project(files, pin, supplements=()):
     tape = _fx_tape(files, window["start"], tail_hour)
     feed, samples = collection(tape, window, cut["partial"]["roll"], cutoff)
     check(
-        all(feed[k] == cut["summary"][k] for k in ("polls", "expected", "gaps", "healthy", "contacts"))
+        all(feed[k] == integer(cut["summary"][k]) for k in ("polls", "expected", "gaps", "healthy", "contacts"))
         and feed["last_poll_ms"] == cutoff_ms(cut["fx_last"]) == cut["partial"]["at"],
         "collection mismatch",
     )
     tail_start = window["start"] + (tail_hour - 1) * HOUR
     partial_polls = sum(t >= tail_start for t in samples)
-    check(tail_start <= cutoff < tail_start + HOUR and partial_polls == integer(cut["partial"]["polls"]), "partial polls")
+    check(
+        tail_start <= cutoff < tail_start + HOUR and partial_polls == integer(cut["partial"]["polls"]), "partial polls"
+    )
     tail = {b["name"]: b for b in cut["partial"]["branches"]}
     check(len(cut["partial"]["branches"]) == len(tail) and set(tail) == set(BOOKS), "partial book inventory")
     books, paths = {}, {}

@@ -275,3 +275,84 @@ def test_preformation_reservation_cannot_consume_attempt(close):
             {3: {"X": 2}, 5: {}},
             dict(capital_cents=10000, fee_cents=4),
         )
+
+
+@pytest.mark.parametrize("amount", [-999, 1.5, True])
+def test_invalid_boundary_counts(amount):
+    files = fixture()
+    cut = json.loads(files["review/cutoff.json"])
+    cut["partial"]["states"]["MISSING"] = cut["summary"]["states"]["MISSING"] = amount
+    files["review/cutoff.json"] = pack(cut)
+    with pytest.raises(ValueError):
+        project(files, fingerprint(files)[0])
+
+
+@pytest.mark.parametrize(
+    ("entry", "exit_ms", "gap", "valid"),
+    [
+        (100, 100, None, False),
+        (349, 351, None, False),
+        (350, 350, None, False),
+        (350, 355, 355, False),
+        (350, 356, 355, True),
+        (350, 351, None, True),
+    ],
+)
+def test_settled_path_must_use_later_executable_quotes(entry, exit_ms, gap, valid):
+    name = BOOKS[0]
+    forms = {"a": dict(instrument="X", close_ms=99, side="BUY")}
+    samples = {}
+    rows = []
+
+    def record(action, at, cash):
+        revision = len(rows) + 1
+        samples.setdefault(at, {"X": at})
+        rows.append(
+            (
+                str(revision),
+                dict(
+                    kind="posting",
+                    parent="a",
+                    branch=name,
+                    tick=dict(ms=at, seq=revision),
+                    revision=revision,
+                    action=action,
+                    quote_id=None if action == "UNPRICED" else f"X-{at}",
+                    cash_cents=cash,
+                    reason="RECOVERY" if gap else "STOP",
+                ),
+            )
+        )
+
+    record("RESERVED", 100, 10000)
+    record("OPEN", entry, 9996)
+    if gap:
+        record("UNPRICED", gap, 9996)
+    record("CLOSED", exit_ms, 9988)
+    rows.append(
+        (
+            "result",
+            dict(
+                kind="result",
+                branch=name,
+                parent="a",
+                at_ms=99,
+                status="settled",
+                reason="RECOVERY" if gap else "STOP",
+                entry_ms=entry,
+                exit_ms=exit_ms,
+                posted_ms=exit_ms,
+                entry_price=1003,
+                exit_price=999,
+                gross_cents=-4,
+                fees_cents=8,
+                net_cents=-12,
+            ),
+        )
+    )
+    args = (name, rows, forms, 400, samples, dict(capital_cents=10000, fee_cents=4, latency_ms=250))
+    if valid:
+        assert ledger(*args)["net_cents"] == -12
+    else:
+        with pytest.raises(ValueError, match="fill chronology"):
+            ledger(*args)

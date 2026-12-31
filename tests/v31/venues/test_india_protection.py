@@ -86,6 +86,7 @@ def test_missing_ask_and_peers_do_not_delay_exit():
     "change",
     [
         dict(bid=None),
+        dict(bid=50001),
         dict(bid_ms=DUE - 1),
         dict(bid_ms=None),
         dict(bid_size=0),

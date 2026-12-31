@@ -79,6 +79,15 @@ def side(session: Session, row, now, field, *, since):
         or now - stamp > 10000
     ):
         return None
+    # A missing or older opposite quote cannot delay protection. A simultaneous
+    # crossed market contradicts the executable price on the same receipt.
+    if (
+        row.get("ask_ms") == row.get("bid_ms")
+        and type(row.get("ask")) is int
+        and type(row.get("bid")) is int
+        and 0 < row["ask"] < row["bid"]
+    ):
+        return None
     return price, stamp
 
 

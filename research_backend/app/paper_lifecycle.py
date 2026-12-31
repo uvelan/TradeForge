@@ -161,10 +161,11 @@ class Rehearsal:
         with self.store._lock() as db:
             return self._load(db)
 
-    def _owner(self, s, guard, at_ms=None, *, boundary=None):
+    def _owner(self, s, guard, *, boundary=None):
         r = self.registration
+        trusted = guard.checkpoint_time(inventory(s)) if isinstance(guard, Guard) else None
         _require(
-            isinstance(guard, Guard) and guard.checkpoint_valid(inventory(s), at_ms, boundary=boundary),
+            trusted is not None and (boundary is None or boundary <= trusted),
             "owner unavailable",
         )
         pin = guard.binding
@@ -176,6 +177,7 @@ class Rehearsal:
             and pin.inventory == inventory(s),
             "owner scope mismatch",
         )
+        return trusted
 
     def handoff(self, guard, successor, revision, last_id, checkpoint_digest):
         with self.store._lock() as db:
@@ -210,12 +212,15 @@ class Rehearsal:
     def post(self, guard, revision, event, *, now, fault=None):
         with self.store._lock() as db:
             s = self._load(db)
-            self._owner(s, guard)
+            trusted = self._owner(s, guard)
+            reported = now
+            if event.action == "STOP":
+                now = trusted
             _require(
                 event.registration == self.registration
                 and _text(event.key)
                 and _natural(now, event.at, event.amount, event.price, event.close_ms)
-                and event.at <= now,
+                and (event.action == "STOP" or event.at <= now),
                 "unverified receipt",
             )
             digest = _digest([s["registration"], asdict(event)])
@@ -223,10 +228,14 @@ class Rehearsal:
             if prior and prior["digest"] == digest:
                 return prior
             new = dict(deepcopy(s), revision=s["revision"] + 1, boundary=None)
-            late_conflict = (
-                event.action == "LATE"
-                and event.intent in s["intents"]
-                and event.amount > s["intents"][event.intent]["pending"]
+            intent = s["intents"].get(event.intent)
+            late_conflict = event.action == "LATE" and (
+                intent is None
+                or event.pair != intent["pair"]
+                or event.side not in ("", "BUY" if intent["sign"] == 1 else "SELL")
+                or not 0 < event.amount <= intent["pending"]
+                or not intent["submitted"] <= event.at < intent["expiry"]
+                or event.price == 0
             )
             if prior or late_conflict:
                 self._owner(s, guard)
@@ -237,7 +246,7 @@ class Rehearsal:
                     raise ValueError("conflicting event")
                 new["conflict"] = True
                 new["alerts"].append(
-                    dict(reason="CONFLICT", key=event.key, digest=digest, event=asdict(event), posted_ms=now)
+                    dict(reason="CONFLICT", key=event.key, digest=digest, event=asdict(event), posted_ms=trusted)
                 )
                 self.store._save(db, new, lambda: self._owner(s, guard))
                 raise ValueError("conflicting event")
@@ -250,7 +259,7 @@ class Rehearsal:
                 try:
                     self._apply(new, event, now)
                 except RecoveryError:
-                    self._unresolved(db, s, event, guard, now, "UNPRICED")
+                    self._unresolved(db, s, event, guard, trusted, "UNPRICED")
                     raise
             new.update(last_id=event.key, last_ms=max(s["last_ms"], now))
             receipt = dict(
@@ -262,37 +271,40 @@ class Rehearsal:
                 net=new["net"],
                 committed=outstanding(new),
             )
+            if action == "STOP" and reported != trusted:
+                receipt["reported_ms"] = reported
             new["receipts"][event.key] = receipt
 
             def authorize():
                 _stage(fault, "before_commit")
-                self._owner(s, guard, now if action != "STOP" else None)
+                if action == "STOP":
+                    self._owner(s, guard)
+                    return
+                if action in ("RESERVE", "FILL"):
+                    _require(self._remaining(new["intents"][event.intent], now) > 0, "expired at commit")
                 if action in ("RESERVE", "FILL", "REDUCE"):
-                    side = "REDUCE" if action == "REDUCE" else "INCREASE"
                     q = event.quote
-                    reason = guard.authorize_quote(
-                        side,
+                    reason = guard.authorize_checkpoint(
+                        "REDUCE" if action == "REDUCE" else "INCREASE",
                         s["pool"],
                         event.pair,
                         None if action == "RESERVE" else event.intent,
                         event.amount,
-                        q.observed_ms,
-                        q.received_ms,
-                        10000,
+                        now,
+                        (q.observed_ms, q.received_ms, 10000),
                     )
                 elif action == "CANCEL":
-                    reason = guard("CANCEL", s["pool"], event.pair, event.intent, event.amount)
+                    reason = guard.authorize_checkpoint(
+                        "CANCEL", s["pool"], event.pair, event.intent, event.amount, now
+                    )
                 else:
-                    reason = guard("OBSERVE", s["pool"], event.pair, None, 0) if action != "STOP" else None
+                    reason = guard.authorize_checkpoint("OBSERVE", s["pool"], event.pair, None, 0, now)
                 _require(reason is None, reason or "denied")
-                if action in ("RESERVE", "FILL"):
-                    self._owner(s, guard, now)
-                    _require(self._remaining(new["intents"][event.intent], now) > 0, "expired at commit")
 
             try:
                 self.store._save(db, new, authorize)
             except RecoveryError:
-                self._unresolved(db, s, event, guard, now, "REDUCTION_DENIED")
+                self._unresolved(db, s, event, guard, trusted, "REDUCTION_DENIED")
                 raise
             _stage(fault, "after_commit")
             return receipt
@@ -310,7 +322,7 @@ class Rehearsal:
         p.update(due=True)
         p.setdefault("requested", now)
         original["alerts"].append(dict(reason=reason, key=event.key, posted_ms=now))
-        original.update(revision=state["revision"] + 1, last_ms=now, boundary=None)
+        original.update(revision=state["revision"] + 1, last_ms=max(state["last_ms"], now), boundary=None)
         self.store._save(db, original, lambda: self._owner(state, guard))
 
     def _apply(self, s, e, now):
@@ -335,6 +347,7 @@ class Rehearsal:
             p["open"] += qty
             p["basis"] += qty * e.price
             p["opened"] = max(p["opened"], e.at)
+            p["late_receipt_ms"] = now
             p["due"] = True
         elif action == "INTERRUPT":
             _require(p["open"] > 0, "no inventory")
@@ -345,7 +358,8 @@ class Rehearsal:
             _require(
                 qty == p["open"] > 0
                 and q
-                and q.observed_ms > max(p["opened"], p["interrupted"])
+                and q.observed_ms
+                > max(p["opened"], p["interrupted"], p.get("late_receipt_ms", 0), p.get("reduced_ms", 0))
                 and q.received_ms <= q.publication.ms <= now
                 and now - q.observed_ms <= 10000,
                 "unpriced reduction",
