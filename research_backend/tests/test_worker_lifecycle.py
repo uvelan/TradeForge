@@ -164,3 +164,90 @@ def test_shutdown_fences_queued_stream_before_observer_lock_is_available():
         assert not observer.tasks
 
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("kind", ["quote", "market"])
+def test_late_finalizer_keeps_owner_and_finishes_all_jobs(tmp_path, monkeypatch, kind):
+    from threading import Event
+    from research_backend.app import quote_recording
+    from research_backend.app.markets import capture
+    from research_backend.app.worker_lifecycle import ManualWorkers
+    from tradeforge import supervisor_lock
+
+    async def exercise():
+        entered, release = Event(), Event()
+        finished = []
+        timed_out = asyncio.Event()
+
+        def finish(key, *args):
+            if key == "one":
+                entered.set()
+                assert release.wait(5)
+            finished.append(key)
+
+        if kind == "quote":
+            service = quote_recording.QuoteRecorder()
+            monkeypatch.setattr(quote_recording, "finish", finish)
+        else:
+            service = capture.Recorder()
+            monkeypatch.setattr(capture.store, "finish", finish)
+        service.tasks = {key: asyncio.create_task(asyncio.sleep(10)) for key in ("one", "two")}
+
+        async def shutdown():
+            with supervisor_lock.api_owner(tmp_path):
+                workers = ManualWorkers(0.05, 0.01)
+                await workers.step("recorder", service.shutdown())
+                timed_out.set()
+                await workers.join()
+
+        task = asyncio.create_task(shutdown())
+        try:
+            assert await asyncio.to_thread(entered.wait, 2)
+            await asyncio.wait_for(timed_out.wait(), timeout=2)
+            with pytest.raises(supervisor_lock.Busy), supervisor_lock.api_owner(tmp_path):
+                pytest.fail("Released profile while finalizer was still writing")
+        finally:
+            release.set()
+            await task
+        assert finished == ["one", "two"]
+        with supervisor_lock.api_owner(tmp_path):
+            pass
+
+    asyncio.run(exercise())
+
+
+def test_cancelled_observer_claim_releases_the_exact_committed_generation(monkeypatch):
+    from threading import Event
+    from research_backend.app.markets import rolling
+
+    async def exercise():
+        started, resume = Event(), Event()
+        active = {}
+
+        def claim(key, owner, **kwargs):
+            assert key not in active
+            started.set()
+            assert resume.wait(5)
+            active[key] = (owner, 23)
+            return {"generation": 23, "cursor": 0}
+
+        def release(key, owner, generation):
+            assert active.pop(key) == (owner, generation)
+
+        monkeypatch.setattr(rolling.stream_store, "claim", claim)
+        monkeypatch.setattr(rolling.stream_store, "release", release)
+        observer = rolling.Observer()
+        task = asyncio.create_task(observer._observe({}, {"stream_id": "fixture"}, [], (0, 0, 1)))
+        try:
+            assert await asyncio.to_thread(started.wait, 2)
+            task.cancel()
+            await asyncio.sleep(0)
+        finally:
+            resume.set()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert not active and not observer.owners
+        claim("fixture", "replacement")
+        release("fixture", "replacement", 23)
+
+    asyncio.run(exercise())

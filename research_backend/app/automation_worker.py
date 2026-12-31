@@ -6,6 +6,7 @@ import logging
 from bisect import bisect_left
 from time import monotonic, time_ns
 
+from .worker_lifecycle import owned_thread
 from . import db
 from .analysis_evidence import ResourceLimit, canonical
 from .automation_source import (
@@ -280,9 +281,9 @@ async def supervise(stop):
         job = None
         delay = LOCK_BACKOFF_BASE
         try:
-            job = await asyncio.to_thread(pending)
+            job = await owned_thread(pending)
             if job:
-                await asyncio.to_thread(advance, job)
+                await owned_thread(advance, job)
                 lock_streak = 0
                 continue
             lock_streak = 0
@@ -310,7 +311,7 @@ async def supervise(stop):
                 if job:
                     try:
                         blocked = isinstance(exc, ValueError) and not isinstance(exc, ResourceLimit)
-                        await asyncio.to_thread(
+                        await owned_thread(
                             fail,
                             job,
                             str(exc) if blocked else "Processing failed. Retry from checkpoint.",

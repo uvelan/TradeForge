@@ -16,6 +16,7 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from .worker_lifecycle import owned_thread
 from . import db
 from . import quote_recording as rec
 from .recording_engine import read_frame
@@ -383,7 +384,7 @@ async def supervise(manager, stop):
 async def _schedule_loop(manager, stop):
     while not stop.is_set():
         try:
-            job = await asyncio.to_thread(claim_due)
+            job = await owned_thread(claim_due)
             if job:
                 await manager.launch(*job)
         except Exception:
@@ -397,7 +398,7 @@ async def _schedule_loop(manager, stop):
 async def _retention_loop(stop):
     while not stop.is_set():
         try:
-            await asyncio.to_thread(archive_due)
+            await owned_thread(archive_due)
         except Exception:
             log.exception("Automatic recording archive failed")
         try:

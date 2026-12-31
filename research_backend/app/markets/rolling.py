@@ -193,7 +193,16 @@ class Observer:
             authorized()
             return window(conn)
 
-        state = await owned_thread(stream_store.claim,key,owner,guard=guard,**self.bounds)
+        claim = asyncio.create_task(asyncio.to_thread(
+            stream_store.claim, key, owner, guard=guard, **self.bounds
+        ))
+        try:
+            state = await finish_cleanup(claim)
+        except asyncio.CancelledError:
+            # The thread may have committed while cancellation was pending.
+            if not claim.cancelled() and claim.exception() is None:
+                await owned_thread(stream_store.release, key, owner, claim.result()["generation"])
+            raise
         lease = key,owner,state["generation"]
         self.owners[key] = (owner, state["generation"])
         cursor = state["cursor"]

@@ -304,6 +304,15 @@ async def manual_workers(app:FastAPI):
         await finish_cleanup(workers.abort_startup())
         raise
 
+    async def stop_arrival():
+        capture = app.state.arrival_capture
+        await capture.stop()
+        # The interactive stop has a bounded response. Ownership handover must
+        # also await a provider that outlasted that response.
+        task = getattr(getattr(capture, "worker", None), "task", None)
+        if task is not None:
+            await asyncio.gather(task, return_exceptions=True)
+
     async def drain():
         await workers.tasks("paper_workers", (paper, trials, shadow, ranking, walking, activation))
         await workers.step("rolling", app.state.rolling.shutdown())
@@ -323,7 +332,7 @@ async def manual_workers(app:FastAPI):
         await workers.tasks("forward", (forward,))
         await workers.tasks("eurusd_forward", (eurusd_forward,))
         await workers.tasks("connected", (connected,))
-        await workers.step("arrival_capture", app.state.arrival_capture.stop(), timeout=SHUTDOWN_STEP_TIMEOUT * 1.2)
+        await workers.step("arrival_capture", finish_cleanup(stop_arrival()), timeout=SHUTDOWN_STEP_TIMEOUT * 1.2)
         await workers.tasks("monitor", (monitor,))
         await workers.tasks("history", (history,))
 

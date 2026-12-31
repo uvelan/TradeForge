@@ -10,6 +10,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
+from .worker_lifecycle import owned_thread, finish_cleanup
 from . import db, recording_candles, recording_source, recording_worker, tick_capture
 from .recording_lease import LEASE_MS, write_batch, expire as _expire, publish, snapshot
 from .arrival_capture import CaptureClock, CaptureConfig
@@ -135,15 +136,15 @@ class QuoteRecorder:
         self.closing = False
 
     async def start(self, config, parent=None):
-        key = await asyncio.to_thread(claim, config, parent)
+        key = await owned_thread(claim, config, parent)
         if parent:
-            info = await asyncio.to_thread(detail, key)
+            info = await owned_thread(detail, key)
             config = RecordingConfig(mode="TICKS", symbols=info["symbols"], interval_seconds=info["interval_seconds"])
         return await self.launch(key, config, recovery=bool(parent))
 
     async def launch(self, key, config, *, recovery=False):
         if self.closing:
-            await asyncio.to_thread(finish, key, "INTERRUPTED", "SHUTDOWN")
+            await owned_thread(finish, key, "INTERRUPTED", "SHUTDOWN")
             raise HTTPException(503, "API shutting down")
         task = asyncio.create_task(self._run(key, config))
         self.tasks[key] = task
@@ -161,10 +162,13 @@ class QuoteRecorder:
         if task:
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
-        await asyncio.to_thread(finish, key, "STOPPED")
+        await owned_thread(finish, key, "STOPPED")
 
     async def shutdown(self):
         self.closing = True
+        await finish_cleanup(self._drain())
+
+    async def _drain(self):
         jobs = list(self.tasks.items())
         # As in stop(), let native helpers release their SQLite readers
         # before submitting a write for the final recording state.
@@ -172,7 +176,7 @@ class QuoteRecorder:
             task.cancel()
         await asyncio.gather(*(task for _, task in jobs), return_exceptions=True)
         for key, _ in jobs:
-            await asyncio.to_thread(finish, key, "INTERRUPTED", "SHUTDOWN")
+            await owned_thread(finish, key, "INTERRUPTED", "SHUTDOWN")
 
     async def _run(self, key, config):
         clock = CaptureClock()
@@ -187,12 +191,12 @@ class QuoteRecorder:
             while True:
                 clock.sample()
                 if loop.time() >= end:
-                    await asyncio.to_thread(finish, key, "COMPLETE")
+                    await owned_thread(finish, key, "COMPLETE")
                     return
                 try:
                     feed, batch = await recording_worker.request(key, "samples", config.symbols)
                 except recording_source.FeedChanged:
-                    await asyncio.to_thread(finish, key, "FAILED", "FEED_CHANGED")
+                    await owned_thread(finish, key, "FAILED", "FEED_CHANGED")
                     return
                 except TimeoutError:
                     raise
@@ -209,11 +213,11 @@ class QuoteRecorder:
                 due += missed * config.interval_seconds
                 await asyncio.sleep(max(0, min(due, end) - loop.time()))
         except TimeoutError:
-            await asyncio.to_thread(finish, key, "FAILED", "SOURCE_TIMEOUT")
+            await owned_thread(finish, key, "FAILED", "SOURCE_TIMEOUT")
         except Exception as exc:
             reason = "CLOCK_DISCONTINUITY" if str(exc) == "CLOCK_DISCONTINUITY" else "RECORDER_ERROR"
             log.error("Quote recording %s failed (%s)", key, type(exc).__name__)
-            await asyncio.to_thread(finish, key, "FAILED", reason)
+            await owned_thread(finish, key, "FAILED", reason)
 
 
 def _summary(row):
@@ -242,7 +246,7 @@ def read_detail(conn, key):
 @router.post("", status_code=201)
 async def start_recording(config: RecordingConfig, request: Request):
     key = await request.app.state.quote_recorder.start(config)
-    return await asyncio.to_thread(detail, key)
+    return await owned_thread(detail, key)
 
 
 @router.get("")
@@ -265,7 +269,7 @@ def inspect_recording(key: str):
 @router.post("/{key}/stop")
 async def stop_recording(key: str, request: Request):
     await request.app.state.quote_recorder.stop(key)
-    return await asyncio.to_thread(detail, key)
+    return await owned_thread(detail, key)
 
 
 def sample_page(key, after, through, limit):
@@ -286,7 +290,7 @@ def samples(key: str, after: int = Query(0, ge=0, le=2**63-1), limit: int = Quer
 @router.post("/{key}/recover", status_code=201)
 async def recover(key: str, request: Request):
     child = await request.app.state.quote_recorder.start(None, parent=key)
-    return await asyncio.to_thread(detail, child)
+    return await owned_thread(detail, child)
 
 
 def tick_page(key, after, through, limit):

@@ -10,6 +10,7 @@ import sys
 from time import monotonic, time
 from uuid import uuid4
 
+from .worker_lifecycle import owned_thread
 from .analysis_evidence import ResourceLimit
 from .config import ROOT
 from .db import one
@@ -110,7 +111,7 @@ async def supervise(stop):
                 if pending_finish is None:
                     if proc is None:
                         owner = uuid4().hex
-                        run_id = await asyncio.to_thread(claim,owner)
+                        run_id = await owned_thread(claim,owner)
                         if run_id:
                             try:
                                 proc = subprocess.Popen([sys.executable,"-m",__name__,run_id,owner],
@@ -127,13 +128,13 @@ async def supervise(stop):
                         if elapsed>=HARD_SECONDS or limit is not None and limit>MEMORY_BYTES:
                             reason = "External process deadline" if elapsed>=HARD_SECONDS else "Sampled working-set limit"
                             pending_finish = ("RESOURCE_LIMIT_EXCEEDED", reason)
-                        elif not await asyncio.to_thread(heartbeat,run_id,owner):
+                        elif not await owned_thread(heartbeat,run_id,owner):
                             pending_finish = ("FAILED", "Worker lease or cancellation")
                         if pending_finish is not None:
                             proc.kill()
-                            await asyncio.to_thread(proc.wait)
+                            await owned_thread(proc.wait)
                 if pending_finish is not None:
-                    await asyncio.to_thread(finish,run_id,owner,*pending_finish)
+                    await owned_thread(finish,run_id,owner,*pending_finish)
                     pending_finish = proc = None
             except sqlite3.OperationalError as error:
                 if not _is_database_busy(error):
@@ -147,12 +148,12 @@ async def supervise(stop):
         if proc is not None:
             if proc.poll() is None:
                 proc.kill()
-            await asyncio.to_thread(proc.wait)
+            await owned_thread(proc.wait)
             if pending_finish is None:
                 pending_finish = ("FAILED", "Local service stopped; resume from the committed checkpoint")
         if pending_finish is not None:
             try:
-                await asyncio.to_thread(finish,run_id,owner,*pending_finish)
+                await owned_thread(finish,run_id,owner,*pending_finish)
             except sqlite3.OperationalError as error:
                 if not _is_database_busy(error):
                     raise

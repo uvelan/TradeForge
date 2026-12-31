@@ -7,6 +7,7 @@ import sqlite3
 from fastapi import HTTPException
 
 from . import db
+from .worker_lifecycle import finish_cleanup
 
 LEASE_MS = 45_000
 
@@ -44,10 +45,12 @@ async def write_batch(fn, *args):
     # A cancelled await cannot stop an executor thread. Signal it before
     # scheduling stop/shutdown so a staged transaction can still roll back.
     cancelled = Event()
+    write = asyncio.create_task(asyncio.to_thread(fn, *args, cancelled=cancelled))
     try:
-        return await asyncio.to_thread(fn, *args, cancelled=cancelled)
+        return await asyncio.shield(write)
     except asyncio.CancelledError:
         cancelled.set()
+        await finish_cleanup(asyncio.gather(write, return_exceptions=True))
         raise
 
 

@@ -11,6 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .worker_lifecycle import owned_thread
 from . import db
 from .recording_engine import FRAMES, MINUTE, minutes_for, slots
 from .tick_history import OVERLAP_MS
@@ -214,15 +215,15 @@ async def supervise(stop):
     while not stop.is_set():
         job = None
         try:
-            job = await asyncio.to_thread(pending)
+            job = await owned_thread(pending)
             if job:
-                await asyncio.to_thread(advance, job["id"])
+                await owned_thread(advance, job["id"])
                 continue
         except Exception:
             log.exception("Recording watch computation failed")
             if job:
                 try:
-                    await asyncio.to_thread(mark_failed, job["id"], job["processed_ms"])
+                    await owned_thread(mark_failed, job["id"], job["processed_ms"])
                 except Exception:
                     log.exception("Recording watch status unavailable")
         try:
