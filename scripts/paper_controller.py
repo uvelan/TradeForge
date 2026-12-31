@@ -388,10 +388,11 @@ def start(profile, pin):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["init", "start", "serve", "status", "stop", "repair-witness", "_worker"])
+    parser.add_argument("action", choices=["init", "start", "serve", "status", "stop", "repair-witness", "publish-window", "_worker"])
     parser.add_argument("profile", type=Path)
     parser.add_argument("pin", help="Expected clean Git revision for init, or the issued profile digest otherwise")
     parser.add_argument("epoch", nargs="?")
+    parser.add_argument("--number", type=int, help="One-based completed window for publish-window")
     args = parser.parse_args()
     folder, pin = args.profile.resolve(), args.pin
     if args.action == "init":
@@ -402,6 +403,9 @@ def main():
         if not stop(folder, pin):
             print("HALT persisted. Publication acknowledgment pending. Verify status and retry stop.")
             return 2
+    elif args.action == "publish-window":
+        from scripts.paper_reporting import publish_window
+        print(json.dumps(publish_window(folder, pin, args.number), allow_nan=False))
     elif args.action == "repair-witness":
         result = repair_witness(folder, pin)
         print(json.dumps(result))

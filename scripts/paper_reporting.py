@@ -24,6 +24,9 @@ class _Venue:
         self.changes = []
         self.protection = None
         self.fills = self.settled = self.gross = self.fees = self.net = 0
+        self.wins = self.losses = self.gains = self.loss_amount = 0
+        self.peak = self.drawdown = 0
+        self.executions = []
 
     def add(self, row, previous, venue, slot):
         observation = row["venues"].get(venue)
@@ -59,6 +62,15 @@ class _Venue:
         self.fills += len(after.keys() - before.keys())
         for key, trade in after.items():
             prior = before.get(key)
+            if prior is not None and any(prior[k] != trade[k] for k in ("buy", "opened_ms")):
+                raise ValueError("Entry changed")
+            if not prior or (prior["realized"] is None and trade["realized"] is not None):
+                self.executions.append({
+                    "id": f"{venue}:{key[0]}:{key[1]}:{row['seq']}",
+                    "entry_in_window": prior is None, "symbol": trade["symbol"],
+                    **{k: trade.get(k) for k in ("signal_ms", "opened_ms", "buy", "closed_ms",
+                                                "sell", "fees", "realized")},
+                })
             if prior and prior["realized"] is not None:
                 if trade != prior:
                     raise ValueError("Settlement changed")
@@ -70,7 +82,14 @@ class _Venue:
                 self.settled += 1
                 self.gross += gross
                 self.fees += trade["fees"]
-                self.net += trade["realized"]
+                result = trade["realized"]
+                self.net += result
+                self.wins += int(result > 0)
+                self.losses += int(result < 0)
+                self.gains += max(0, result)
+                self.loss_amount += max(0, -result)
+                self.peak = max(self.peak, self.net)
+                self.drawdown = max(self.drawdown, self.peak - self.net)
 
     def view(self, book, elapsed):
         trades = _trades(book).values()
@@ -88,6 +107,13 @@ class _Venue:
             "reserved_paise": india_book.reserved(book),
             "pending": len(india_book.pending_signals(book)),
             "gross_paise": self.gross, "fees_paise": self.fees, "net_paise": self.net,
+            "wins": self.wins, "losses": self.losses, "realized_drawdown_paise": self.drawdown,
+            "win_rate": self.wins / self.settled if self.settled else None,
+            "mean_win_paise": self.gains / self.wins if self.wins else None,
+            "mean_loss_paise": -self.loss_amount / self.losses if self.losses else None,
+            "expectancy_paise": self.net / self.settled if self.settled else None,
+            "profit_factor": self.gains / self.loss_amount if self.loss_amount else None,
+            "executions": list(self.executions),
             "blocked": dict(reasons), "decisions": list(self.changes),
         }
 
@@ -102,7 +128,7 @@ class _Window:
         self.books = {venue: _Venue() for venue in VENUES}
         self.last = None
 
-    def update(self, state, pulses, at):
+    def update(self, state, pulses, at, *, complete=False):
         if not self.start <= at < self.start + DAY or state["at"] > at:
             raise ValueError("Invalid cutoff")
         for row in pulses:
@@ -117,7 +143,7 @@ class _Window:
                 for venue in VENUES:
                     self.books[venue].protection = row["venues"].get(venue, {}).get("protection")
             else:
-                if not self.last and (self.index or row["seq"] != 1):
+                if not self.last and (self.index or (row["seq"] != 1 and not (complete and row["seq"] == 0))):
                     raise ValueError("Missing opening checkpoint")
                 slot = (row["at"] - self.start) // MINUTE
                 for venue in VENUES:
@@ -127,7 +153,7 @@ class _Window:
         if not self.last or any(self.last[k] != state[k] for k in
                                 (*controller.META, "seq", "at", "epoch", "books", "venues", "phase")):
             raise ValueError("Incomplete checkpoint sequence")
-        elapsed = (at - self.start) // MINUTE
+        elapsed = 1440 if complete else (at - self.start) // MINUTE
         return {
             "source": "SYNTHETIC", "campaign": state["campaign"], "revision": state["revision"],
             "binding_version": controller.engine.BINDING.version, "enabled": state["enabled"],
@@ -200,3 +226,36 @@ def report(profile: Path, pin: str):
         return result
     finally:
         _lock.release()
+
+
+def publish_window(profile: Path, pin: str, number: int):
+    """Seal one completed synthetic window without mutating its ledger or health."""
+    if type(number) is not int or number < 1:
+        raise ValueError("Window number must be positive")
+    manifest = controller.config(profile, pin)
+    end = manifest["origin"] + number * DAY
+    with controller.exclusive(profile, "window-publisher"):
+        # An observed checkpoint on or beyond the boundary prevents backfill.
+        latest = controller.latest(profile, pin)
+        if not end <= latest["at"] <= controller.now():
+            raise ValueError("Unconfirmed cutoff")
+        with closing(controller.connect(profile)) as db:
+            row = db.execute("SELECT * FROM pulses WHERE at < ? ORDER BY at DESC LIMIT 1", (end,)).fetchone()
+            state = controller.decode(row, manifest)
+        summary = _Window(state, end - 1)
+        state.update(healthy=None, heartbeat_current=None, halt=None)
+        rows = [state] if state["seq"] == 0 else _pages(profile, pin, summary, state["seq"])
+        result = summary.update(state, rows, end - 1, complete=True)
+        result["closed_window"] = True
+        result["checkpoint_sha"] = row[2]
+        name = f"window-{number}.json"
+        if len(controller.encode(result)) > 100_000:
+            raise ValueError("Report exceeds file limit")
+        try:
+            published = controller.read_json(profile, name)
+        except FileNotFoundError:
+            controller.write_json(profile, name, result)
+            published = controller.read_json(profile, name)
+        if controller.digest(published) != controller.digest(result):
+            raise ValueError("Conflicting published window")
+        return result

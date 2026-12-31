@@ -432,3 +432,51 @@ def test_expired_session_is_not_closed(status, authorized):
     for row in receipts.values():
         assert row["market_open"] is None and row["authorized"] is authorized
         assert row["session"] == status and not row["eligible"] and not row["admitted"]
+
+
+def test_window_replay_contention_recovery_and_conflict(owned, monkeypatch):
+    from scripts import paper_reporting as reporting
+    path, pin, clock = owned
+    for _ in range(3):
+        next_tick(owned)
+    with pytest.raises(ValueError, match="Unconfirmed"):
+        reporting.publish_window(path, pin, 1)
+    clock[0] += reporting.DAY
+    next_tick(owned)
+    with c.exclusive(path, "window-publisher"), pytest.raises(c.Busy):
+        reporting.publish_window(path, pin, 1)
+
+    def crash(*args):
+        raise OSError("storage unavailable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(c, "write_json", crash)
+        with pytest.raises(OSError):
+            reporting.publish_window(path, pin, 1)
+    confirmed = reporting.publish_window(path, pin, 1)
+    assert confirmed["healthy"] is None and confirmed["closed_window"]
+    for venue in ("NSE", "BSE"):
+        book = confirmed["books"][venue]
+        assert book["observed"] + book["missed_complete"] == 1440
+        assert book["fills"] == book["settled"] == 1
+        assert book["net_paise"] == book["expectancy_paise"]
+        assert book["net_paise"] == sum(e["realized"] or 0 for e in book["executions"])
+        assert book["realized_drawdown_paise"] == max(0, -book["net_paise"])
+    assert reporting.publish_window(path, pin, 1) == confirmed
+    c.write_json(path, "window-1.json", {"conflict": True})
+    with pytest.raises(ValueError, match="Conflicting"):
+        reporting.publish_window(path, pin, 1)
+    assert c.read_json(path, "window-1.json") == {"conflict": True}
+
+
+def test_prelaunch_window_is_all_gaps_without_a_false_health_receipt(profile):
+    from scripts import paper_reporting as reporting
+    path, pin, clock = profile
+    clock[0] += reporting.DAY
+    with c.exclusive(path, "supervisor"), c.exclusive(path, "worker"):
+        c.claim(path, pin, "a")
+    report = reporting.publish_window(path, pin, 1)
+    assert report["healthy"] is None
+    for book in report["books"].values():
+        assert book["observed"] == 0 and book["missed_complete"] == 1440
+        assert book["win_rate"] is None and book["expectancy_paise"] is None

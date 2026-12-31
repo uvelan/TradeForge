@@ -39,6 +39,16 @@ Remove-Item Env:TRADEFORGE_REHEARSAL_DIR
 Remove-Item Env:TRADEFORGE_REHEARSAL_PIN
 ```
 
+## Completed synthetic windows
+
+For a disposable run spanning a full 24 hours, seal a completed window from the checkout root. Require a verified checkpoint at or after the boundary. The command refuses an unconfirmed cutoff. Use a one-based window number.
+
+```powershell
+python -B -m scripts.paper_controller publish-window $folder $pin --number 1
+```
+
+The publisher serializes writes under a profile lock. It reconstructs the half-open interval from the original origin and emits a separate immutable receipt in the synthetic profile's .runtime directory. Identical retries return the original result. A conflict requires investigation. The heartbeat, operator stop and current health fields are unknown at a historical cutoff. Money is in paise. Drawdown uses settled results within this window only. Reported gains and losses are synthetic. An undefined ratio remains null.
+
 ## Stop and inspect
 
 ```powershell
