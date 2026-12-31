@@ -77,3 +77,10 @@ def test_feasible_targets():
     assert o.targets([replace(r[0], score=None, held=200), r[1]], 9800, 1000)["Y"] == 0
     assert o.targets([r[0]], 10000, 0)["X"] == 0
     assert o.targets([r[0]], 10000, 1000, fee_bp=10)["X"] < 500
+
+
+def test_shortlist_cannot_treat_unknown_restriction_as_clear():
+    listing = replace(m.example(1000).listing, restricted=None)
+    history = {listing.key: [m.Fact(f"{i:02}", (100, 10, 3, 2, 3), i, i + 1) for i in range(20)]}
+    chosen, excluded = m.shortlist([m.Fact(listing.key, listing, 1, 2)], history, 100, 10)
+    assert not chosen and listing.key in excluded

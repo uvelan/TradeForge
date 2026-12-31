@@ -196,12 +196,13 @@ def compare(marks):
         return None
     for m in marks:
         if (
-            not m.verified
+            m.verified is not True
+            or type(m.invested) is not bool
             or m.benchmark != "broad-INR-total-return"
             or not _positive(m.day, m.nav, m.equal_nav)
             or not all(type(x) is int for x in (m.flow, m.fee, m.cash, m.equal_fee))
             or min(m.cash, m.fee, m.equal_fee) < 0
-            or m.index is None
+            or type(m.index) not in (int, float)
             or not isfinite(m.index)
             or m.index <= 0
         ):

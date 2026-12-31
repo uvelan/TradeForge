@@ -138,3 +138,25 @@ def test_rebalance_requires_boolean_approvals(change):
         o.rebalance([o.Member("X", "Y", 1, 0, **change)], 10000, 1000)
     with pytest.raises(ValueError):
         o.rebalance([o.Member("X", "Y", 1, 0)], 10000, 1000, review="false")
+
+
+@pytest.mark.parametrize("field", ["disputed", "comparable", "data"])
+def test_duplicate_filings_cannot_hide_mistyped_evidence(field):
+    companies = o.examples()[:10]
+    first = companies[0]
+    row = first.annual[-1]
+    if field == "data":
+        row = replace(row, data={**row.data, "tax": 0})
+        bad = replace(row, data={**row.data, "tax": False})
+    else:
+        bad = replace(row, **{field: int(getattr(row, field))})
+    for order in ((row, bad), (bad, row)):
+        changed = replace(first, annual=first.annual[:-1] + order)
+        assert all(r["score"] is None for r in facts.rank([changed, *companies[1:]], o.CUTOFF))
+
+
+@pytest.mark.parametrize("field", ["verified", "invested", "index"])
+def test_benchmark_flags_and_index_require_exact_types(field):
+    start = h.Mark(1, 10000, 0, 0, 0, 100, 10000, 0, invested=True)
+    finish = replace(start, day=2, **{field: True if field == "index" else "false"})
+    assert h.compare([start, finish]) is None

@@ -193,7 +193,7 @@ def shortlist(facts, history, cutoff, limit):
         require(key == r.key, "conflicting key")
         past = sorted((f for f in history.get(key, []) if known(f, cutoff)), key=lambda x: x.key)
         past = list(asof(past, cutoff).values())[-20:]
-        if r.restricted or r.lot != 1:
+        if r.restricted is not False or r.lot != 1:
             exclusions[key] = "restricted series or lot"
         elif len(past) != 20 or any(
             len(f.value) != 5 or not all(natural(v) for v in f.value) or min(f.value[0], f.value[1], f.value[3]) <= 0

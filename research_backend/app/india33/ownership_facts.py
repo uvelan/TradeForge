@@ -51,7 +51,10 @@ def _asof(reports, cutoff, count, step):
         key = date.fromisoformat(r.period)
         _check(key <= datetime.fromtimestamp(r.published / 1000, UTC).date(), "Future statement period")
         _check(type(r.revision) is int and r.revision >= 0, "Invalid revision")
-        _check(revisions.setdefault((key, r.revision), r) == r, "Conflicting revisions")
+        _check(type(r.disputed) is bool and type(r.comparable) is bool and isinstance(r.data, dict), "Invalid filing")
+        prior = revisions.setdefault((key, r.revision), r)
+        # Python considers False and 0 equal, but only one is a financial amount.
+        _check(prior == r and all(type(prior.data[k]) is type(v) for k, v in r.data.items()), "Conflicting revisions")
         if key not in valid or valid[key].revision < r.revision:
             valid[key] = r
     dates = sorted(valid)[-count:]
