@@ -84,3 +84,20 @@ def test_shortlist_cannot_treat_unknown_restriction_as_clear():
     history = {listing.key: [m.Fact(f"{i:02}", (100, 10, 3, 2, 3), i, i + 1) for i in range(20)]}
     chosen, excluded = m.shortlist([m.Fact(listing.key, listing, 1, 2)], history, 100, 10)
     assert not chosen and listing.key in excluded
+
+
+def test_type_conflicts_cannot_hide_invalid_market_evidence():
+    listing = m.example(1000).listing
+    label = s.Label(("cell",), 1, 2, 3, 4, 5, 6)
+    for valid, invalid in (
+        (listing, replace(listing, restricted=0)),
+        (listing, replace(listing, lot=True)),
+        ((100, 10, 3, 1, 3), (100, 10, 3, True, 3)),
+        (label, replace(label, executable=1)),
+    ):
+        first = m.Fact("sample", valid, 1, 2)
+        other = replace(first, value=invalid)
+        assert m.asof([first, replace(first)], 100)["sample"] == first
+        for pair in ((first, other), (other, first)):
+            with pytest.raises(ValueError, match="conflicting"):
+                m.asof(pair, 100)

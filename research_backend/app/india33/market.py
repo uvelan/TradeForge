@@ -3,7 +3,7 @@
 Millisecond UTC instants and integer paise. Nothing here opens a feed.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, is_dataclass
 from math import ceil
 from statistics import median
 
@@ -46,6 +46,26 @@ def known(f, cutoff, sequence=None):
     return latest < cutoff or tied
 
 
+def same_evidence(a, b):
+    """Compare typed fixture values without equating a Boolean to an amount or flag code."""
+    if a is b:
+        return True
+    if type(a) is not type(b):
+        return False
+    if is_dataclass(a):
+        return all(same_evidence(getattr(a, f.name), getattr(b, f.name)) for f in fields(a))
+    if isinstance(a, (tuple, list)):
+        return len(a) == len(b) and all(same_evidence(x, y) for x, y in zip(a, b, strict=True))
+    if isinstance(a, dict):
+        return (
+            all(type(k) is str for k in a)
+            and all(type(k) is str for k in b)
+            and a.keys() == b.keys()
+            and all(same_evidence(a[k], b[k]) for k in a)
+        )
+    return a == b
+
+
 def asof(facts, cutoff, sequence=None):
     heads = {}
     observed = {}
@@ -59,7 +79,7 @@ def asof(facts, cutoff, sequence=None):
             return v.revision, v.published, v.received, v.sequence if v.sequence is not None else -1
 
         key = (fact.key, rank(fact))
-        require(observed.setdefault(key, fact) == fact, "conflicting evidence")
+        require(same_evidence(observed.setdefault(key, fact), fact), "conflicting evidence")
         if not old or rank(old) < rank(fact):
             heads[fact.key] = fact
     return heads
