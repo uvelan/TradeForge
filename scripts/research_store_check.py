@@ -13,7 +13,8 @@ import psycopg
 from sqlalchemy.pool import NullPool
 
 from research_backend.app import db
-from research_backend.app.markets import research_routes as routes, history, research_contracts
+from research_backend.app.markets import history, research_contracts
+from research_backend.app.markets import research_routes as routes
 from research_backend.app.markets.contracts import Session
 from scripts import postgres_migrate as migration
 from tradeforge.pg_research import Research
@@ -25,12 +26,16 @@ def cluster_shell():
     return ["bash", "-c"]
 
 
+def _candidate_ports():
+    return secrets.SystemRandom().sample(range(32000, 44000), 3)
+
+
 @contextmanager
 def temporary_cluster():
     # Credentials are piped into the WSL child. Bind exclusively to loopback on an unused port.
     password = secrets.token_urlsafe(32)
     user = 'g1_' + secrets.token_hex(6)
-    port = 32000 + secrets.randbelow(12000)
+    ports = _candidate_ports()
     bootstrap = """
 set -eu
 umask 077
@@ -46,16 +51,32 @@ trap cleanup EXIT
 read -r secret
 printf '%s\\n' "$secret" > "$dir/key"
 "$bin/initdb" -U "$1" --pwfile="$dir/key" -D "$dir/data" --auth=scram-sha-256 --locale=C -E UTF8 >/dev/null
-"$bin/pg_ctl" -D "$dir/data" -l "$dir/log" -o "-p $2 -h 127.0.0.1 -k $dir" -w start >/dev/null
-echo ready
-read -r -t 420 done || true
+# Let PostgreSQL bind the port itself. Only retry a confirmed loopback
+# collision, never a timeout, a running server or an unrelated init error.
+shift
+for port in "$@"; do
+  if "$bin/pg_ctl" -D "$dir/data" -l "$dir/log.$port" -o "-p $port -h 127.0.0.1 -k $dir" -w start >/dev/null; then
+    echo "ready $port"
+    read -r -t 420 done || true
+    exit 0
+  fi
+  if [ -f "$dir/data/postmaster.pid" ] || ! grep -Fq 'could not bind IPv4 address "127.0.0.1": Address already in use' "$dir/log.$port"; then
+    echo "Temporary PostgreSQL startup failed outside port selection" >&2
+    exit 1
+  fi
+done
+echo "Temporary PostgreSQL loopback ports occupied" >&2
+exit 1
 """
-    with subprocess.Popen([*cluster_shell(), bootstrap, "g1", user, str(port)],
+    with subprocess.Popen([*cluster_shell(), bootstrap, "g1", user, *map(str, ports)],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:
         process.stdin.write(password + "\n")
         process.stdin.flush()
-        if process.stdout.readline().strip() != "ready":
-            raise RuntimeError("Could not start temporary WSL PostgreSQL 16")
+        ready = process.stdout.readline().strip()
+        if ready not in {f"ready {candidate}" for candidate in ports}:
+            raise RuntimeError("Could not start temporary PostgreSQL 16")
+        port = int(ready.split()[1])
+
         def connect():
             conn = psycopg.connect(host="127.0.0.1", port=port, user=user, password=password, dbname="postgres",
                                    autocommit=True, connect_timeout=4, sslmode="disable")
