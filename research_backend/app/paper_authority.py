@@ -175,6 +175,18 @@ class Guard:
         self._revoked.update(g.action for g in pin.grants if not state.grant(g.action))
         return None
 
+    def checkpoint_time(self, inventory: tuple[Obligation, ...]) -> int | None:
+        """Return the trusted clock only for the authenticated ledger under its commit lock."""
+        with self._lock:
+            try:
+                state, now = self._read()
+                if (self._owner(state) is None and state.trusted
+                        and state.inventory == self._pin.inventory == inventory):
+                    return now
+            except Exception:
+                return None
+            return None
+
     def owner_valid(self) -> bool:
         """Check writer identity only. This never authorizes a read or economic effect."""
         with self._lock:
@@ -223,6 +235,13 @@ class Guard:
         """Revalidate a source-bound quote and the economic scope against a single fresh snapshot."""
         return self._authorize(action, pool, instrument, reservation, quantity, (observed_ms, received_ms, max_age_ms))
 
+    def authorize_checkpoint(self, action: str, pool: str, instrument: str, reservation: str | None,
+                             quantity: int, at_ms: int, quote: tuple[int, int, int] | None = None) -> str | None:
+        """Recheck pinned inventory, clock, grants and pricing on the same final read."""
+        if not _number(at_ms) or (action in ("INCREASE", "REDUCE") and quote is None):
+            return "INVALID_CHECKPOINT"
+        return self._authorize(action, pool, instrument, reservation, quantity, quote, checkpoint_ms=at_ms)
+
     def _quote(self, state: State, action: str, observed: int, received: int, age: int) -> str | None:
         if action not in ("INCREASE", "REDUCE"):
             return "OUT_OF_SCOPE"
@@ -240,13 +259,20 @@ class Guard:
         return None
 
     def _authorize(self, action: str, pool: str, instrument: str, reservation: str | None,
-                   quantity: int, quote: tuple[int, int, int] | None) -> str | None:
+                   quantity: int, quote: tuple[int, int, int] | None, *, checkpoint_ms: int | None = None) -> str | None:
         with self._lock:
             state = self._pin
             at = None
             try:
                 state, at = self._read()
-                reason = self._owner(state) or self._check(state, action, pool, instrument, reservation, quantity)
+                reason = self._owner(state)
+                if checkpoint_ms is not None and (at != checkpoint_ms or not state.trusted
+                                                   or state.inventory != self._pin.inventory):
+                    reason = reason or "owner unavailable"
+                reason = reason or self._check(state, action, pool, instrument, reservation, quantity)
+                if (not reason and checkpoint_ms is not None and action == "INCREASE"
+                        and reservation is None and self._permission(state, "CANCEL")):
+                    reason = "CANCELLATION_REQUIRED"
                 if reason is None and quote is not None:
                     reason = self._quote(state, action, *quote)
             except Exception:

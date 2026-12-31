@@ -170,6 +170,8 @@ class Registry:
         self._consumed: set[str] = set()
         self._results: dict[str, Verdict] = {}
         self._lock = RLock()
+        self._study_attempts: list[str] = []
+        self._study_active: str | None = None
 
     def register(self, trial: Trial, *, sources: tuple[str, ...] = ()) -> str:
         with self._lock:
@@ -183,14 +185,20 @@ class Registry:
     def evaluate(self, trial_id: str, sessions: tuple[Session, ...], *,
                  passed_gates: tuple[str, ...] = ()) -> Verdict:
         with self._lock:
+            trial = self._consume(trial_id)
+            self._results[trial_id] = _evaluate(trial, sessions, passed_gates)
+            return self.verdict(trial_id)
+
+    def _consume(self, trial_id: str) -> Trial:
+        """Burn the holdout before inspecting any dependent pairing evidence."""
+        with self._lock:
             trial = self._trials.get(trial_id)
             if trial is None or trial_id in self._consumed:
                 raise ValueError("unregistered or consumed holdout")
             self._consumed.add(trial_id)
             if not self.lineage.allowed((trial.source_manifest,), "evaluation"):
                 raise ValueError("revoked holdout")
-            self._results[trial_id] = _evaluate(trial, sessions, passed_gates)
-            return self.verdict(trial_id)
+            return trial
 
     def verdict(self, trial_id: str) -> Verdict:
         """Query current validity before use. Corrections invalidate even a prior passing verdict."""
