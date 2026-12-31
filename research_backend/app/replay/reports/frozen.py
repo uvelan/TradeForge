@@ -262,6 +262,7 @@ def india_view(files, hashes, window, cut, cutoff, anchor):
 
 
 def project(files, pin, supplements=()):
+    supplements = tuple(supplements)
     root, hashes = fingerprint(files)
     check(root == pin, "untrusted capture")
     cut = document(files["review/cutoff.json"])

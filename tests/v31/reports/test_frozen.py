@@ -142,6 +142,8 @@ def test_capture_deterministic_read_only(tmp_path, monkeypatch):
     assert "Current readiness is unknown" in render(report)
     assert report["india"]["venues"]["BSE"]["setups"] is None
     assert report["fx"]["permission_now"] is False
+    late = dict(run="test", capture=pin, sequence=1, event_ms=1, received_ms=4 * HOUR, id="fill")
+    assert project(files, pin, iter([late]))["lifecycle"]["addendum"]["evidence"] == [late]
     assert report["historical_families"] == {"Original": None, "V3": None}
     assert fingerprint(capture(*folders))[0] == pin
     files.pop("fx/tape-04.jsonl")
