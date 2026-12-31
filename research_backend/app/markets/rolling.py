@@ -152,7 +152,7 @@ class Observer:
     async def _run(self, plan, group):
         key = group["stream_id"]
         delay = 1
-        while True:
+        while not self.closed:
             try:
                 state, items, interval = await owned_thread(plans.inspect,plan,group)
                 self.states[key] = state
@@ -175,6 +175,11 @@ class Observer:
             except Exception:
                 # Provider URLs, file paths and credentials must never enter operator status.
                 self.states[key] = "CHECK_STORAGE"
+            # A release failure in a finally block can mask CancelledError.
+            if asyncio.current_task().cancelling():
+                raise asyncio.CancelledError
+            if self.closed:
+                return
             await asyncio.sleep(delay)
             delay = min(30,delay*2)
 

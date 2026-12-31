@@ -315,3 +315,72 @@ def test_failed_finalizer_does_not_abandon_other_recordings():
         asyncio.run(finish_recordings(["first", "next"], finalize))
     assert isinstance(caught.value.exceptions[0], OSError)
     assert attempts == ["first", "next"]
+
+
+@pytest.mark.parametrize("mode", ["failure", "cancel-then-failure", "cancel-then-release-failure"])
+def test_cleanup_failures_preserve_cancellation_and_error_cause(mode):
+    from research_backend.app.worker_lifecycle import acquire_or_release, finish_cleanup
+
+    async def exercise():
+        started, resume = asyncio.Event(), asyncio.Event()
+
+        async def deferred():
+            started.set()
+            await resume.wait()
+            if mode.endswith("release-failure"):
+                return "claimed"
+            raise OSError("late write failure")
+
+        async def release(key):
+            assert key == "claimed"
+            raise OSError("release failure")
+
+        task = asyncio.create_task(acquire_or_release(deferred(), release)
+                                   if mode.endswith("release-failure") else finish_cleanup(deferred()))
+        await started.wait()
+        if mode != "failure":
+            task.cancel()
+            await asyncio.sleep(0)
+        resume.set()
+        if mode == "failure":
+            with pytest.raises(OSError, match="late write failure"):
+                await task
+        else:
+            with pytest.raises(asyncio.CancelledError) as cancelled:
+                await task
+            assert isinstance(cancelled.value.__cause__, OSError)
+            assert task.cancelled()
+
+    asyncio.run(exercise())
+
+
+def test_rolling_storage_error_during_cancellation_cannot_restart_provider(monkeypatch):
+    from research_backend.app.markets import rolling
+
+    async def exercise():
+        observer = rolling.Observer()
+        entered = asyncio.Event()
+        attempts = []
+
+        async def observe(*args):
+            attempts.append(1)
+            entered.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                raise OSError("release failed")
+
+        monkeypatch.setattr(rolling.plans, "inspect", lambda *_: ("OPEN", [], None))
+        monkeypatch.setattr(observer, "_observe", observe)
+        task = asyncio.create_task(observer._run({}, {"stream_id": "fixture"}))
+        await asyncio.wait_for(entered.wait(), timeout=2)
+        task.cancel()
+        try:
+            done, _ = await asyncio.wait([task], timeout=0.3)
+            assert task in done and task.cancelled() and attempts == [1]
+        finally:
+            if not task.done():
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+
+    asyncio.run(exercise())

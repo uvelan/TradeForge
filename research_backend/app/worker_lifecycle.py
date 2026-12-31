@@ -8,13 +8,13 @@ log = logging.getLogger(__name__)
 
 async def finish_cleanup(coro):
     """Delay caller cancellation without cancelling or repeating the teardown."""
-    # shield() alone lets the caller leave api_owner while cleanup is still
-    # running. Keep a strong reference and join the same task on each cancel.
+    # wait() neither cancels the child nor propagates its exception. Read
+    # the result exactly once below, preserving a prior caller cancellation.
     cleanup = asyncio.ensure_future(coro)
     cancelled = None
     while not cleanup.done():
         try:
-            await asyncio.shield(cleanup)
+            await asyncio.wait({cleanup})
         except asyncio.CancelledError as exc:
             cancelled = exc
     try:
@@ -38,9 +38,12 @@ async def acquire_or_release(acquire, release):
     claim = asyncio.ensure_future(acquire)
     try:
         return await finish_cleanup(claim)
-    except asyncio.CancelledError:
+    except asyncio.CancelledError as cancelled:
         if not claim.cancelled() and claim.exception() is None and claim.result() is not None:
-            await finish_cleanup(release(claim.result()))
+            try:
+                await finish_cleanup(release(claim.result()))
+            except Exception as exc:
+                raise cancelled from exc
         raise
 
 
