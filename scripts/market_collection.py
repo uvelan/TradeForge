@@ -69,7 +69,8 @@ def pytest_runtest_logreport(report):
     if report.when=="call" or report.skipped:
         seen[report.nodeid]=seen.get(report.nodeid,0)+1
     if report.skipped:
-        skips[report.nodeid]=str(report.longrepr)
+        reason = report.longrepr[2] if isinstance(report.longrepr, tuple) else str(report.longrepr)
+        skips[report.nodeid] = reason.removeprefix("Skipped: ")
 
 
 def pytest_sessionfinish(session,exitstatus):
@@ -83,6 +84,6 @@ def pytest_sessionfinish(session,exitstatus):
     receipt=dict(executed=sorted(seen),skips=skips)
     Path(os.environ["TF_COLLECTION"]).with_name("outcomes.json").write_text(json.dumps(receipt),encoding="utf8")
     if (seen!=dict.fromkeys(expected,1) or set(skips)!=expected.intersection(allowed)
-            or any(allowed[key] not in reason for key,reason in skips.items())):
+            or any(allowed[key] != reason for key,reason in skips.items())):
         print("Identity or skip mismatch",expected-set(seen),set(seen)-expected,skips)
         session.exitstatus=1
