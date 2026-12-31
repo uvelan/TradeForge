@@ -56,13 +56,9 @@ jobs:
             requirements-dev.lock
       - name: Install locked Linux dependencies and isolate storage
         run: |
-          python -m scripts.dependency_profiles --public --out "$RUNNER_TEMP/linux.lock"
-          lock="$RUNNER_TEMP/linux.lock"
-          if [[ "${{ matrix.suite }}" == backend* ]]; then
-            lock="$RUNNER_TEMP/verification.lock"
-            python -m scripts.dependency_profiles --public --verification --out "$lock"
-          fi
-          python -m pip install --require-hashes -r "$lock"
+          # Browser fixtures also reuse pytest clock helpers from the backend suites.
+          python -m scripts.dependency_profiles --public --verification --out "$RUNNER_TEMP/linux.lock"
+          python -m pip install --require-hashes -r "$RUNNER_TEMP/linux.lock"
           python -m pip check
           mkdir -p evidence "$RUNNER_TEMP/guard" "$RUNNER_TEMP/scratch"
           echo 'import sys; sys.modules["MetaTrader5"] = None' > "$RUNNER_TEMP/guard/sitecustomize.py"
