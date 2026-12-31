@@ -175,14 +175,16 @@ class Guard:
         self._revoked.update(g.action for g in pin.grants if not state.grant(g.action))
         return None
 
-    def checkpoint_valid(self, inventory: tuple[Obligation, ...], at_ms: int | None = None) -> bool:
+    def checkpoint_valid(self, inventory: tuple[Obligation, ...], at_ms: int | None = None, *,
+                         boundary: int | None = None) -> bool:
         """Match an authenticated ledger snapshot within its caller's commit lock."""
         with self._lock:
             try:
                 state, now = self._read()
                 return (self._owner(state) is None and state.trusted
                         and state.inventory == self._pin.inventory == inventory
-                        and (at_ms is None or now == at_ms))
+                        and (at_ms is None or now == at_ms)
+                        and (boundary is None or _number(boundary) and boundary <= now))
             except Exception:
                 return False
 

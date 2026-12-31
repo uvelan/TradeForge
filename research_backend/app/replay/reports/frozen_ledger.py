@@ -104,6 +104,7 @@ def ledger(name, rows, formations, cutoff, samples, limit):
             if action in ("RESERVED", "OPEN", "CLOSED"):
                 check(at is not None, "missing quote")
             if action == "RESERVED":
+                check(clock(form["close_ms"]) <= at <= when[0], "reservation before formation")
                 check(pair not in attempts, "repeated attempt")
                 attempts.add(pair)
             if action == "OPEN":

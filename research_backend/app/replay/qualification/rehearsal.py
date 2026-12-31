@@ -89,6 +89,49 @@ class Pair:
     protection_delay_ms: int = 0
 
 
+def _matched_changes(trial, by_day, sessions, reasons):
+    """Only a changed exit on the same settled opportunity can supply FX evidence."""
+    seen = set()
+    changes = 0
+    for session in sessions:
+        if session.day in seen or session.day not in by_day:
+            raise ValueError("duplicate or unscheduled session")
+        seen.add(session.day)
+        group = by_day[session.day]
+        settled = set(session.gap.settled)
+        matched = (
+            len(group) == session.assessed
+            and settled == set(session.candidate.settled)
+            and settled <= {r.parent for r in group if not r.blocked}
+            and all(
+                r.baseline == r.variant
+                or (None not in (r.baseline_request, r.variant_request) and r.baseline_request != r.variant_request)
+                for r in group
+            )
+        )
+        for field, branch in (("baseline", session.gap), ("variant", session.candidate)):
+            amounts = [getattr(r, field) for r in group]
+            if (
+                None in amounts
+                or sum(amounts) != branch.net_cents
+                or len(branch.settled) != len(set(branch.settled))
+                or any(getattr(r, field) and r.parent not in settled for r in group)
+            ):
+                matched = False
+        if not matched:
+            reasons.append("UNMATCHED_PATH")
+        elif session.exclusion(trial) is None:
+            changes += sum(
+                r.parent in settled
+                and not r.unsafe
+                and not r.protection_delay_ms
+                and r.baseline_request != r.variant_request
+                and None not in (r.baseline_request, r.variant_request)
+                for r in group
+            )
+    return changes
+
+
 class Study:
     """Reuse the existing FX registry. India stays descriptive and outside FX gates."""
 
@@ -168,32 +211,18 @@ class Study:
                 reasons.append("REGIMES")
             if len({r.day for r in rows if r.tail}) < design.tail_sessions:
                 reasons.append("TAIL_COVERAGE")
-            changes = sum(r.baseline_request != r.variant_request for r in rows)
             verdict = None
             if design.change() == "quiet_ms":
+                changes = _matched_changes(t, by_day, sessions, reasons)
                 if not changes:
                     reasons.append("NO_INCREMENTAL_EVIDENCE")
-                else:
-                    for session in sessions:
-                        group = by_day[session.day]
-                        if len(group) != session.assessed or set(session.gap.settled) != set(session.candidate.settled):
-                            reasons.append("UNMATCHED_PATH")
-                        for field, branch in (("baseline", session.gap), ("variant", session.candidate)):
-                            amounts = [getattr(r, field) for r in group]
-                            if (
-                                None in amounts
-                                or sum(amounts) != branch.net_cents
-                                or len(branch.settled) != len(set(branch.settled))
-                                or not set(branch.settled) <= {r.parent for r in group if not r.blocked}
-                                or any(getattr(r, field) and r.parent not in branch.settled for r in group)
-                            ):
-                                reasons.append("UNMATCHED_PATH")
-                    if "UNMATCHED_PATH" not in reasons and "SAFETY" not in reasons:
-                        verdict = _evaluate(t, sessions, ())
-                        reasons.extend(verdict.reasons)
-                        if not verdict.bounds or verdict.bounds[0].lower < design.effect_cents:
-                            reasons.append("EFFECT")
+                elif "UNMATCHED_PATH" not in reasons and "SAFETY" not in reasons:
+                    verdict = _evaluate(t, sessions, ())
+                    reasons.extend(verdict.reasons)
+                    if not verdict.bounds or verdict.bounds[0].lower < design.effect_cents:
+                        reasons.append("EFFECT")
             else:
+                changes = sum(r.baseline_request != r.variant_request for r in rows)
                 reasons.append("INDIA_DESCRIPTIVE_ONLY")
             paired = {r.parent: None if None in (r.variant, r.baseline) else r.variant - r.baseline for r in rows}
             return dict(

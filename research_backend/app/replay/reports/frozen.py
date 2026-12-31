@@ -12,6 +12,7 @@ from .frozen_ledger import BOOKS, chronology, ledger
 
 HOUR = 3_600_000
 MINUTE = 60_000
+LEGACY_GAP_MS = 2500
 
 
 def digest(raw):
@@ -43,17 +44,35 @@ def lines(data):
         yield number, document(line), line
 
 
+def _fx_tape(files, start, tail_hour):
+    for n in range(1, tail_hour + 1):
+        lower = start + (n-1) * HOUR
+        for _, row, _ in lines(files[f"fx/tape-{n:02}.jsonl"]):
+            check(lower <= clock(row["at"]) < lower + HOUR, "tape interval")
+            yield row
+
+
+def _extend(spans, t):
+    if not spans or spans[-1][1] // 1000 + 1 != t // 1000:
+        spans.append([t, t])
+    else:
+        spans[-1][1] = t
+
+
 def collection(rows, window, roll, cutoff):
     start = window["start"]
     previous, since = start - 1, start
     pairs = window["policy"]["pairs"]
     last, loss, samples, spans = {}, defaultdict(int), {}, []
     usable = {}
-    counts = Counter()
+    continuous = []
+    continuous_since = None
+    previous_slot = None
+    counts = Counter(continuous_ready=0)
     for r in rows:
         t = clock(r["at"])  # collector timestamps the returned sample, not the request
         check(previous < t <= cutoff and t >= start, "poll order")
-        gap = t - previous > 2500
+        gap = t - previous > LEGACY_GAP_MS
         previous = t
         current = {}
         for pair in pairs:
@@ -86,6 +105,13 @@ def collection(rows, window, roll, cutoff):
         check(t // 1000 not in samples, "duplicate slot")
         samples[t // 1000] = (t, current)
         fresh = len(current) == len(pairs)
+        # The registered detector tolerated short gaps. Separately measure
+        # uninterrupted fresh sampling without changing the historical books.
+        if not fresh:
+            continuous_since = None
+        elif continuous_since is None or previous_slot != t // 1000 - 1:
+            continuous_since = t
+        previous_slot = t // 1000
         counts["contacts"] += int(r["ok"] is True)
         counts["healthy"] += int(fresh)
         if roll - 5 * MINUTE <= t < roll + 5 * MINUTE or t >= window["entry_cutoff"]:
@@ -98,10 +124,10 @@ def collection(rows, window, roll, cutoff):
             state = "feed_ready"
         counts[state] += 1
         if state == "feed_ready":
-            if not spans or spans[-1][1] // 1000 + 1 != t // 1000:
-                spans.append([t, t])
-            else:
-                spans[-1][1] = t
+            _extend(spans, t)
+            if continuous_since is not None and t - continuous_since >= MINUTE:
+                counts["continuous_ready"] += 1
+                _extend(continuous, t)
     expected = (cutoff - start) // 1000 + 1
     return (
         dict(
@@ -111,7 +137,9 @@ def collection(rows, window, roll, cutoff):
             gaps=expected - len(samples),
             last_distinct=last,
             last_usable=usable,
+            legacy_gap_ms=LEGACY_GAP_MS,
             ready_samples_ms=spans,
+            continuous_samples_ms=continuous,
             last_poll_ms=previous,
         ),
         dict(samples.values()),
@@ -276,14 +304,19 @@ def project(files, pin, supplements=()):
         "registration mismatch",
     )
     states, forms, branches = decisions(files, hashes, window, cut, cutoff)
-    tape = (row for k in sorted(files) if k.startswith("fx/tape-") for _, row, _ in lines(files[k]))
+    tail_hour = integer(cut["partial"]["hour"])
+    tape = _fx_tape(files, window["start"], tail_hour)
     feed, samples = collection(tape, window, cut["partial"]["roll"], cutoff)
     check(
         all(feed[k] == cut["summary"][k] for k in ("polls", "expected", "gaps", "healthy", "contacts"))
         and feed["last_poll_ms"] == cutoff_ms(cut["fx_last"]) == cut["partial"]["at"],
         "collection mismatch",
     )
+    tail_start = window["start"] + (tail_hour - 1) * HOUR
+    partial_polls = sum(t >= tail_start for t in samples)
+    check(tail_start <= cutoff < tail_start + HOUR and partial_polls == integer(cut["partial"]["polls"]), "partial polls")
     tail = {b["name"]: b for b in cut["partial"]["branches"]}
+    check(len(cut["partial"]["branches"]) == len(tail) and set(tail) == set(BOOKS), "partial book inventory")
     books, paths = {}, {}
     for name in BOOKS:
         view = ledger(name, branches[name], forms, cutoff, samples, window["policy"]["limits"])
@@ -295,13 +328,17 @@ def project(files, pin, supplements=()):
             and sorted(final["attempts_used"]) == view["attempts_used"],
             "book mismatch",
         )
-        if view["postings"]:
-            last = view["postings"][-1]
-            check(
-                (last["cash_cents"], last["pending"], last["opened"], last["held_cents"])
-                == (final["cash"], final["pending"], final["open"], final["held_cents"]),
-                "terminal balances",
-            )
+        # This format requires a terminal result for every formation.
+        opening_cash = integer(window["policy"]["limits"]["capital_cents"])
+        last = view["postings"][-1] if view["postings"] else {}
+        check(
+            integer(final["cash"]) == last.get("cash_cents", opening_cash) == opening_cash + view["net_cents"]
+            and integer(final["pending"]) == last.get("pending", 0) == 0
+            and integer(final["open"]) == last.get("opened", 0) == 0
+            and integer(final["held_cents"]) == last.get("held_cents", 0) == 0
+            and integer(final["unpriced"]) == 0,
+            "terminal balances",
+        )
         view["balances"] = dict(
             pending=final["pending"],
             open=final["open"],
@@ -329,7 +366,7 @@ def project(files, pin, supplements=()):
         inputs=hashes,
         fx=dict(
             completed=cut["completed_fx"]["verified"],
-            partial_polls=cut["partial"]["polls"],
+            partial_polls=partial_polls,
             partial_states=cut["partial"]["states"],
             last=cut["fx_last"],
             feed=feed,
@@ -380,10 +417,13 @@ def render(report):
         f"{feed['expected']:,} slots = {feed['polls']:,} polls + {feed['gaps']:,} missed. "
         f"{feed['contacts']:,} provider contacts. {feed['healthy']:,} all-fresh polls overlap the states below.",
         "",
-        "| Rollover or cutoff | Unavailable | Waiting for continuity | Feed ready |",
+        "| Rollover or cutoff | Unavailable | Waiting for continuity | Historical feed ready |",
         "|---:|---:|---:|---:|",
         f"| {feed.get('rollover_or_cutoff', 0):,} | {feed.get('unavailable', 0):,} | "
         f"{feed.get('waiting', 0):,} | {feed.get('feed_ready', 0):,} |",
+        "",
+        f"Historical readiness uses the registered gap limit of {feed['legacy_gap_ms']:,} ms. "
+        f"{feed['continuous_ready']:,} ready polls also had 60 seconds of fresh samples without a missing slot.",
         "",
         "Feed readiness alone cannot establish permission. Reservations show what happened. Pre-decision permission is unknown. "
         "Post-event balances are snapshots. Authentication is unknown.",

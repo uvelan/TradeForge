@@ -110,3 +110,36 @@ def test_stop_requires_later_bid_with_due_fallback():
     assert exit_bid([(19, 21, 90), (20, 22, 89)], 20, stop=90) == (20, 20, 89)
     with pytest.raises(ValueError, match="order"):
         exit_bid([(11, 12, 100), (10, 15, 80)], 20, stop=90)
+
+
+@pytest.mark.parametrize("blocked", [True, False])
+def test_only_changed_requests_on_matched_settlements_count(blocked):
+    study = setup()
+    pin = study.register(DESIGN)
+    unchanged = replace(PAIR, variant_request=PAIR.baseline_request)
+    abstention = replace(PAIR, parent="other", blocked=blocked, baseline=0, variant=0)
+    row = replace(ROW, expected=2, assessed=2)
+    result = study.evaluate(pin, (unchanged, abstention), (row,))
+    assert result["reported_request_changes"] == 0
+    assert {"NO_INCREMENTAL_EVIDENCE", "UNMATCHED_PATH"} <= set(result["reasons"])
+    assert result["evidence"] is None and result["status"] == "HOLD"
+
+
+def test_interrupted_session_cannot_supply_incremental_evidence():
+    study = setup()
+    result = study.evaluate(study.register(DESIGN), (PAIR,), (replace(ROW, interrupted=True),))
+    assert result["reported_request_changes"] == 0
+    assert "NO_INCREMENTAL_EVIDENCE" in result["reasons"] and result["evidence"] is None
+
+
+def test_count_only_matched_changes_in_mixed_session():
+    study = setup()
+    abstention = replace(PAIR, parent="other", baseline=0, variant=0)
+    result = study.evaluate(study.register(DESIGN), (PAIR, abstention), (replace(ROW, expected=2, assessed=2),))
+    assert result["reported_request_changes"] == result["evidence"]["trades"] == 1
+
+
+def test_unknown_request_is_not_a_timing_change():
+    study = setup()
+    result = study.evaluate(study.register(DESIGN), (replace(PAIR, baseline_request=None),), (ROW,))
+    assert result["reported_request_changes"] == 0 and result["evidence"] is None

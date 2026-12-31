@@ -221,3 +221,57 @@ def test_alternative_books_unknown_families_and_costs():
             money(BOOKS[0], [t, other])
     with pytest.raises(ValueError):
         money("unknown", [])
+
+
+def test_registered_gap_tolerance_is_separate_from_continuous_samples():
+    w = dict(start=1000, entry_cutoff=HOUR, policy=dict(pairs=["X"]))
+    rows = [dict(at=t, ok=True, q={"X": [t, 10, 11]}) for t in range(1000, 122000, 1000) if t != 60000]
+    result, _ = collection(rows, w, HOUR, 121000)
+    assert result["gaps"] == 1 and result["feed_ready"] == 61
+    assert result["legacy_gap_ms"] == 2500
+    assert result["continuous_ready"] == 1
+    assert result["continuous_samples_ms"] == [[121000, 121000]]
+    files = fixture()
+    assert "2,500 ms" in render(project(files, fingerprint(files)[0]))
+
+
+@pytest.mark.parametrize("field", ["cash", "held_cents", "pending", "open", "unpriced", "polls"])
+def test_inconsistent_partial_snapshot(field):
+    files = fixture()
+    cut = json.loads(files["review/cutoff.json"])
+    partial = cut["partial"]
+    target = partial if field == "polls" else partial["branches"][0]
+    target[field] = 123
+    files["review/cutoff.json"] = pack(cut)
+    with pytest.raises(ValueError, match="partial polls|terminal balances"):
+        project(files, fingerprint(files)[0])
+
+
+def test_relabelled_tail_row_cannot_change_completed_hour():
+    files = fixture()
+    row = json.loads(files["fx/tape-04.jsonl"])
+    row["at"] = 3 * HOUR - 1
+    files["fx/tape-04.jsonl"] = pack(row)
+    with pytest.raises(ValueError, match="tape interval"):
+        project(files, fingerprint(files)[0])
+
+
+@pytest.mark.parametrize("close", [3, 9])
+def test_preformation_reservation_cannot_consume_attempt(close):
+    name = BOOKS[0]
+    forms = {"a": dict(instrument="X", close_ms=close)}
+    posting = dict(kind="posting", parent="a", branch=name, cash_cents=10000)
+    reserve = dict(posting, tick=dict(ms=3, seq=1), revision=1, action="RESERVED", quote_id="X-2")
+    cancel = dict(
+        posting, tick=dict(ms=5, seq=2), revision=2, action="CANCELLED", quote_id=None, reason="RISK_INCREASE"
+    )
+    block = dict(kind="result", branch=name, parent="a", at_ms=close, status="no_trade", reason="RISK_INCREASE")
+    with pytest.raises(ValueError, match="before formation"):
+        ledger(
+            name,
+            [("r", reserve), ("c", cancel), ("b", block)],
+            forms,
+            10,
+            {3: {"X": 2}, 5: {}},
+            dict(capital_cents=10000, fee_cents=4),
+        )

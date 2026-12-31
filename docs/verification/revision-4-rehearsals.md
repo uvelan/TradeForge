@@ -16,7 +16,7 @@ The checkpoint and source-event identity commit together under the existing writ
 
 ## Study controls
 
-`tests/v31/qualification/test_rehearsal.py` uses fabricated paired observations. One shared registry reserves sealed sources before exposure. Register each variant before supplying rows. A rehearsal consumes public FX eligibility immediately. The result always stays on HOLD. All timing differences and economic inputs come from the supplied paired paths. Session resampling does not establish independent issuer evidence. India results cannot enter FX qualification.
+`tests/v31/qualification/test_rehearsal.py` uses fabricated paired observations. One shared registry reserves sealed sources before exposure. Register each variant before supplying rows. A rehearsal consumes public FX eligibility immediately. The result always stays on HOLD. All timing differences and economic inputs come from the supplied paired paths. An FX request change counts only on an eligible session with two known, different request times for the same safe, settled opportunity. An economic difference without such a timing difference blocks the comparison. Session resampling does not establish independent issuer evidence. India results cannot enter FX qualification.
 
 The helpers replace manual checking of a synthetic stop sequence, paired controls and the executable side of a due obligation. They do not verify real data rights, generate strategy decisions, run a trading session or certify production readiness. Source verification, complete session evidence, issuer dependence, power and tail coverage remain separate gates for any future study.
 

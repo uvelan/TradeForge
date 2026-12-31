@@ -10,7 +10,7 @@ The review directory contains cutoff.json and native.json. Each evaluation direc
 
 This reader targets the cancelled V3.1 capture before the India session with no tail formations. It replaces hand comparison of hourly files, their receipt hashes and the final partial observations. Unsupported or inconsistent evidence stops this projection. The separate Original and V3 reader remains available. Run no collector to fill gaps.
 
-- Feed readiness uses recorded sample reception and held quote timestamps. A missing interval breaks continuity. Ready intervals list the first and last sampled times in each contiguous series.
+- Historical `feed_ready` and `ready_samples_ms` preserve the registered V3.1 rule. A gap longer than 2,500 ms interrupts the feed. A skipped one-second slot can fall below this limit. The separate `continuous_ready` and `continuous_samples_ms` require 60 seconds of fresh polls without a missing slot. Both series use actual receipt times and confer no entry permission.
 - The recorded decision counts include the partial summary. There is no independent receipt clock for every decision. Actual reservations are reported separately from pre-decision permission.
 - Prices are instrument points. Cash amounts are cents or paise in the named ledger. Slippage is already reflected in fills. No cross-book performance total is defined.
 - The later native snapshot cannot certify shutdown or cancellation at the cutoff. Missing fields remain unknown. Zero observations during an eligible session cannot be inferred from off-session probes.

@@ -313,3 +313,41 @@ def test_incomplete_protection_cannot_take_inventory(book):
         book.post(guard(s, close.at, expiry=close.at), 3, close, now=close.at)
     assert book.read()["intents"]["X"]["due"]
     assert book.read()["alerts"][-1]["reason"] == "REDUCTION_DENIED"
+
+
+def test_latest_interruption_fences_old_quotes_after_restart(book):
+    reserve, fill, close, _ = sequence()
+    post(book, reserve)
+    post(book, fill)
+    for at in (60400, 60700):
+        post(book, Evidence(REG, str(at), "INTERRUPT", at, "X", "X"))
+    book = Rehearsal(Store(book.store.path, book.store.kind), REG, WINDOW)
+    for time in (60600, 60700):
+        with pytest.raises(ValueError, match="unpriced"):
+            post(book, replace(close, quote=quote(time, 894)), now=60701)
+    state = book.read()["intents"]["X"]
+    assert state["due"] and state["requested"] == 60400 and state["interrupted"] == 60700
+    assert post(book, replace(close, at=60701, quote=quote(60701, 894)))["net"] == -118
+
+
+def test_settlement_cannot_predate_reduction(book):
+    reserve, fill, close, _ = sequence()
+    for event in (reserve, fill, close):
+        post(book, event)
+    prior = book.read()
+    for stamp in (60101, close.at - 1):
+        with pytest.raises(ValueError, match="uncleared"):
+            post(book, Evidence(REG, "paid", "SETTLE", stamp, "X", "X"), now=60700)
+        assert book.read() == prior and outstanding(prior) == 109
+    assert post(book, Evidence(REG, "paid", "SETTLE", close.at, "X", "X"), now=60700)["committed"] == 0
+
+
+def test_shutdown_boundary_must_already_have_elapsed(book):
+    post(book, Evidence(REG, "stop", "STOP", 60800))
+    s = book.read()
+    args = dict(worker_stopped=True, children_stopped=True, reconciled_digest=_digest(s))
+    for boundary in (60801, DAY):
+        with pytest.raises(ValueError):
+            book.verify_shutdown(guard(s, 60800), s["revision"], boundary=boundary, **args)
+        assert book.read() == s and not cancelled_flat(book.read())
+    assert cancelled_flat(book.verify_shutdown(guard(s, 60801), s["revision"], boundary=60800, **args))

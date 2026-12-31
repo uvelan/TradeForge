@@ -161,9 +161,12 @@ class Rehearsal:
         with self.store._lock() as db:
             return self._load(db)
 
-    def _owner(self, s, guard, at_ms=None):
+    def _owner(self, s, guard, at_ms=None, *, boundary=None):
         r = self.registration
-        _require(isinstance(guard, Guard) and guard.checkpoint_valid(inventory(s), at_ms), "owner unavailable")
+        _require(
+            isinstance(guard, Guard) and guard.checkpoint_valid(inventory(s), at_ms, boundary=boundary),
+            "owner unavailable",
+        )
         pin = guard.binding
         _require(
             (pin.pool, pin.session, pin.source, pin.policy, pin.generation)
@@ -335,7 +338,7 @@ class Rehearsal:
             p["due"] = True
         elif action == "INTERRUPT":
             _require(p["open"] > 0, "no inventory")
-            p.update(due=True, interrupted=p["interrupted"] or now)
+            p.update(due=True, interrupted=now)
             p.setdefault("requested", now)
             s["alerts"].append(dict(reason="UNPRICED", key=e.key))
         elif action == "REDUCE":
@@ -354,7 +357,7 @@ class Rehearsal:
             )
             p.setdefault("requested", e.at)
             gross = p.get("gross_millicents", 0) + sign * (qty * e.price - p["basis"])
-            p.update(open=0, due=False, unsettled=True, basis=0, gross_millicents=gross)
+            p.update(open=0, due=False, unsettled=True, basis=0, gross_millicents=gross, reduced_ms=now)
             # Retain exact execution units until cash can be proved. Charge the
             # round trip once per intent even with several partial deliveries.
             s["net"] -= p.get("net") or 0
@@ -369,7 +372,13 @@ class Rehearsal:
                 s["win"] |= net > 0
         elif action == "SETTLE":
             _require(
-                p["unsettled"] and p.get("net") is not None and not p["pending"] and not p["open"], "uncleared position"
+                p["unsettled"]
+                and p.get("net") is not None
+                and not p["pending"]
+                and not p["open"]
+                and p.get("reduced_ms") is not None
+                and p["reduced_ms"] <= e.at,
+                "uncleared position",
             )
             p["unsettled"] = False
         else:
@@ -485,5 +494,5 @@ class Rehearsal:
             )
             new = dict(s, boundary=boundary, revision=revision + 1, last_ms=boundary)
             _require(cancelled_flat(new), "unresolved obligations")
-            self.store._save(db, new, lambda: self._owner(s, guard))
+            self.store._save(db, new, lambda: self._owner(s, guard, boundary=boundary))
             return new
