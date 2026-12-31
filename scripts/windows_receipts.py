@@ -7,6 +7,7 @@ the original JUnit and producer logs in their own diagnostic artifacts.
 import argparse
 import json
 import os
+import re
 from hashlib import sha256
 from pathlib import Path
 from xml.etree import ElementTree
@@ -86,9 +87,17 @@ def receipt(job, directory, result=None):
     return {"status": "PASS", "collection": collection, "executed": executed, "skips": sorted(skips)}
 
 
+def fixture_digest(record):
+    digest = record.get("fixture_digest")
+    require(isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest),
+            "Missing or invalid public fixture digest")
+    return digest
+
+
 def compare(records, expected):
     """Use whole-run set equality, independent of either shard selection algorithm."""
     groups = {}
+    fixtures = set()
     for row in records:
         group = row["group"]
         require(group in SCHEDULE and group not in groups, f"Unknown or duplicate producer {group}")
@@ -96,6 +105,7 @@ def compare(records, expected):
         require(row["status"] == "PASS", f"{group}: unsuccessful producer")
         if group in ("control", "smoke"):
             require(row.get("public_head") == expected["sha"], f"{group}: missing public data receipt")
+            fixtures.add(fixture_digest(row))
         jobs = row["jobs"]
         require(set(jobs) == set(SCHEDULE[group]), f"{group}: incomplete job manifest")
         for job, outcome in jobs.items():
@@ -118,6 +128,7 @@ def compare(records, expected):
                 require(collection == actual and outcome["skips"] == [], f"{group}/{job}: browser skipped")
         groups[group] = jobs
     require(set(groups) == set(SCHEDULE), "Missing workflow producer")
+    require(len(fixtures) == 1, "Control and smoke used different public fixtures")
     control = groups.pop("control")
     totals = {}
     for job in runner.REPOSITORY_JOBS:
@@ -164,18 +175,18 @@ def publish(root, group):
                    for job, ports in zip(names, runner.allocate_ports(len(names)), strict=True)]
         runner.checkpoint(root / "results.json", {"results": results})
         checked_results(results, names)
-    public_head = None
+    public = {}
     if group in ("control", "smoke"):
         preview = load(root / "public.json")
         require(preview["status"] == "PASS" and preview["head"] == stamp["sha"] and preview["completed"],
                 "Missing public data receipt")
-        public_head = preview["head"]
+        public = {"public_head": preview["head"], "fixture_digest": fixture_digest(preview)}
     require(stamp == identity(), "Producer checkout changed")
     by_job = {row["job"]: row for row in results}
     jobs = {job: receipt(job, base if group in BACKENDS else base / job, by_job.get(job))
             for job in names}
     runner.checkpoint(root / "trial.json", dict(identity=stamp, group=group, status="PASS",
-                                               public_head=public_head, jobs=jobs))
+                                               jobs=jobs, **public))
 
 
 def main():

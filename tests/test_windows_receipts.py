@@ -33,6 +33,7 @@ def records():
         groups[group] = dict(identity=copy.deepcopy(IDENTITY), group=group, status="PASS", jobs=jobs)
         if group in ("control", "smoke"):
             groups[group]["public_head"] = IDENTITY["sha"]
+            groups[group]["fixture_digest"] = "a" * 64
     return groups
 
 
@@ -58,6 +59,10 @@ def test_trial_covers_whole_verifier():
     lambda r: r.pop("recording"),
     lambda r: r["control"].pop("public_head"),
     lambda r: r["smoke"].update(public_head="stale"),
+    lambda r: r["smoke"].pop("fixture_digest"),
+    lambda r: r["control"].pop("fixture_digest"),
+    lambda r: r["smoke"].update(fixture_digest="b" * 64),
+    lambda r: [r[k].update(fixture_digest="x" * 64) for k in ("smoke", "control")],
     lambda r: r["smoke"]["jobs"].pop("restart"),
     lambda r: r["smoke"]["jobs"]["restart"].pop("exit_code"),
     lambda r: r["smoke"]["jobs"]["unit"].update(exit_code=1),
@@ -123,7 +128,12 @@ def test_smoke_requires_command_and_preview_receipts(monkeypatch, tmp_path):
         trial.publish(tmp_path, "smoke")
     (tmp_path / "public.json").write_text(json.dumps(
         dict(head="candidate", status="PASS", completed=["preview"])))
+    with pytest.raises(ValueError, match="fixture digest"):
+        trial.publish(tmp_path, "smoke")
+    (tmp_path / "public.json").write_text(json.dumps(
+        dict(head="candidate", status="PASS", completed=["preview"], fixture_digest="a" * 64)))
     trial.publish(tmp_path, "smoke")
+    assert trial.load(tmp_path / "trial.json")["fixture_digest"] == "a" * 64
     assert set(trial.load(tmp_path / "trial.json")["jobs"]) == set(trial.SCHEDULE["smoke"])
     with pytest.raises(ValueError):
         trial.receipt("build", tmp_path)

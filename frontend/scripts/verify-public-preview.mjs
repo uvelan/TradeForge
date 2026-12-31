@@ -148,8 +148,11 @@ async function audit() {
     }
   }
   done('Pinned minute sessions, ordered OHLC and simultaneous bid/ask closes');
-  return {digest:receipt.data_digest, records:receipt.sources,
-    catalog:hash(JSON.stringify(series.map(a=>[a.key,a.hash,a.rows]).sort()))};
+  // Bind independent runners to the same market inputs, excluding download
+  // times and local paths. Include non-price assets and optional coverage.
+  const assets = catalog.assets.map(a=>[a.key,a.hash,a.rows]).sort();
+  const fixture = hash(JSON.stringify([receipt.data_digest,assets,report.coverage]));
+  return {fixture, records:receipt.sources};
 }
 
 async function browserJourney(records) {
@@ -370,10 +373,10 @@ try {
   });
   await serve(async()=>{
     const after=await audit();
-    assert.equal(after.digest,before.snapshot.digest);
-    assert.equal(after.catalog,before.snapshot.catalog);
+    assert.equal(after.fixture,before.snapshot.fixture);
     assert.equal(hash(JSON.stringify(await get('/reports/'+before.id))),before.reportHash);
   });
+  report.fixture_digest=before.snapshot.fixture;
   report.reportHash=before.reportHash;
   done('Fresh process reopened the same market history and saved paper report');
   report.status='PASS';
