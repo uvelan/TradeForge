@@ -17,8 +17,10 @@ from time import monotonic
 import xml.etree.ElementTree as ET
 
 if __package__:
+    from .dependency_profiles import PYTHON_LOCKS, profile
     from .verification_sources import SOURCES, inspect_source, preflight
 else:
+    from dependency_profiles import PYTHON_LOCKS, profile
     from verification_sources import SOURCES, inspect_source, preflight
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +41,7 @@ LINUX_WORKERS = (
 RECORDER = ("recording_engine", "recording_candles", "recording_leases",
             "dense_recording", "recorder_worker", "tick_recording", "quote_recording", "recording_watch")
 SELF_TEST = "tests/test_verify_changes.py"
-LOCKS = ("requirements.lock", "frontend/package-lock.json", "frontend/package.json")
+LOCKS = (*PYTHON_LOCKS, "frontend/package-lock.json", "frontend/package.json")
 
 
 def select(paths, full=False):
@@ -99,37 +101,20 @@ def changes(base, head):
 def dependencies(jobs, *, without_mt5=False):
     if not jobs:
         return
-    import re
     from packaging.markers import Marker
 
-    for raw_line in (ROOT / "requirements.lock").read_text(encoding="utf-8").splitlines():
-        line = raw_line.split("#", 1)[0].strip()
-        if not line or line.startswith(("--hash=", "\\")):
-            continue
-        line = re.split(r"\s+--hash=", line, maxsplit=1)[0].rstrip(" \\").strip()
-        if not line:
-            continue
-        if ";" in line:
-            spec, marker_expr = (part.strip() for part in line.split(";", 1))
-            if not Marker(marker_expr).evaluate():
-                continue
-        else:
-            spec = line
-        if "==" not in spec:
-            raise ValueError(f"Unsupported requirement line in requirements.lock: {raw_line}")
-        name, pinned = spec.split("==", 1)
-        name = name.split("[", 1)[0].strip()
-        pinned = pinned.strip()
-        if not name or not pinned:
-            raise ValueError(f"Invalid pinned requirement in requirements.lock: {raw_line}")
-        if name.lower() == "metatrader5" and (without_mt5 or os.name != "nt"):
+    verification = bool(set(jobs) & {"runner", "backend", "recorder-backend"})
+    pins = profile(ROOT, verification=verification, public=without_mt5)
+    for name, (pinned, marker, _) in pins.items():
+        if marker and not Marker(marker).evaluate():
             continue
         try:
             installed_version = version(name)
         except PackageNotFoundError:
             installed_version = None
         if installed_version != pinned:
-            raise ValueError(f"Install requirements.lock with this interpreter. Expected {spec}")
+            role = "verification" if verification else "runtime"
+            raise ValueError(f"Reinstall the locked {role} profile. Expected {name}=={pinned}")
     if set(jobs) <= {"runner", "backend", "recorder-backend", "restart"}:
         return
     if not shutil.which("node") or not shutil.which("npm"):

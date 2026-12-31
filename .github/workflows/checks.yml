@@ -51,14 +51,18 @@ jobs:
         with:
           python-version: '3.13'
           cache: pip
-          cache-dependency-path: requirements.lock
+          cache-dependency-path: |
+            requirements.lock
+            requirements-dev.lock
       - name: Install locked Linux dependencies and isolate storage
         run: |
-          grep -vi '^metatrader5==' requirements.lock > "$RUNNER_TEMP/linux.lock"
-          python -m pip install -r "$RUNNER_TEMP/linux.lock"
+          python -m scripts.dependency_profiles --public --out "$RUNNER_TEMP/linux.lock"
+          lock="$RUNNER_TEMP/linux.lock"
           if [[ "${{ matrix.suite }}" == backend* ]]; then
-            python -m pip install -c "$RUNNER_TEMP/linux.lock" -r requirements-dev.in
+            lock="$RUNNER_TEMP/verification.lock"
+            python -m scripts.dependency_profiles --public --verification --out "$lock"
           fi
+          python -m pip install --require-hashes -r "$lock"
           python -m pip check
           mkdir -p evidence "$RUNNER_TEMP/guard" "$RUNNER_TEMP/scratch"
           echo 'import sys; sys.modules["MetaTrader5"] = None' > "$RUNNER_TEMP/guard/sitecustomize.py"

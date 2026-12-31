@@ -13,6 +13,7 @@ from threading import Event, Thread
 from time import monotonic, sleep
 from uuid import uuid4
 
+from scripts.dependency_profiles import render
 from scripts.forex_backup import DATABASES, create, restore, verify
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,18 +59,11 @@ def install(storage, upgrade, *, without_mt5=False):
             )
         backup = create(storage, storage.parent / (storage.name + "-backups"))
         print("Verified pre-upgrade backup", backup, flush=True)
-    requirements = (ROOT / "requirements.lock").read_text().splitlines()
-    if without_mt5 or os.name != "nt":
-        requirements = [
-            line
-            for line in requirements
-            if not line.lower().startswith("metatrader5==")
-        ]
     with TemporaryDirectory() as tmp:
         lock = Path(tmp) / "requirements.txt"
-        lock.write_text("\n".join(requirements) + "\n", encoding="utf8")
+        lock.write_text(render(ROOT, public=without_mt5), encoding="utf-8")
         subprocess.run(
-            [sys.executable, "-m", "pip", "install", "-r", str(lock)],
+            [sys.executable, "-m", "pip", "install", "--require-hashes", "-r", str(lock)],
             check=True,
             cwd=ROOT,
         )

@@ -36,8 +36,10 @@ def revision():
 
 
 def build_identity(head):
+    from scripts.verify_changes import LOCKS
+
     h = sha256()
-    for name in ("requirements.lock", "frontend/package-lock.json", "frontend/package.json"):
+    for name in LOCKS:
         h.update((ROOT / name).read_bytes())
     return {"head":head, "locks":h.hexdigest(), "format":1}
 
