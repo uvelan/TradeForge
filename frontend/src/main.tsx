@@ -6,6 +6,7 @@ import './scrollbars.css';
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import './tokens.css';
+import App from './App';
 
 import {TimezoneProvider} from './timezone';
 import {CandleColorsProvider} from './candleColors';
@@ -14,7 +15,6 @@ import './workspaceDensity.css';
 
 import {completeKiteLogin} from './markets/kiteCallback';
 
-const App = React.lazy(()=>import('./App'));
 const DecisionReview = React.lazy(()=>import('./DecisionReview'));
 const PaperRehearsal = React.lazy(()=>import('./PaperRehearsal'));
 const rehearsalOnly = new URLSearchParams(location.search).has('paper-rehearsal');
