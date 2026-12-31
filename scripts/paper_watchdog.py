@@ -1,8 +1,8 @@
 """Fail-closed supervision shared by the isolated paper controller and worker."""
 
+import sqlite3
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
-import sqlite3
 from time import monotonic, sleep
 
 ADMISSION_MS = 45_000

@@ -1,17 +1,17 @@
 """Versioned, opt-in synthetic India controller. Never attaches to a running desk."""
 
 import argparse
-from contextlib import closing
-from dataclasses import asdict
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import sqlite3
 import subprocess
 import sys
 import time
+from contextlib import closing
+from dataclasses import asdict
+from pathlib import Path
 from uuid import uuid4
 
 from scripts import paper_engine as engine
@@ -117,12 +117,16 @@ def decode(row, manifest):
 def snapshot(db, profile, pin, *, recover=False):
     manifest = config(profile, pin)
     marker = read_json(profile, "witness")
-    saved, epoch, pid = db.execute("SELECT * FROM identity").fetchall()[0]
+    [(saved, epoch, pid)] = db.execute("SELECT * FROM identity").fetchall()
     row = db.execute("SELECT * FROM pulses ORDER BY seq DESC LIMIT 1").fetchone()
     if saved != pin or not row:
         raise ValueError("Missing or foreign ledger")
     state = decode(row, manifest)
     seq = state["seq"]
+    if db.execute("SELECT count(*) FROM pulses").fetchone()[0] != seq + 1:
+        raise ValueError("Missing paper pulse")
+    if (epoch, pid) != (state["epoch"], state["worker_pid"]):
+        raise ValueError("Owner evidence mismatch")
     if recover:
         total = 0
         last = manifest["origin"] - 1
@@ -138,8 +142,6 @@ def snapshot(db, profile, pin, *, recover=False):
         if not recover or not previous or marker != witness(decode(previous, manifest)):
             raise ValueError("Unverified witness")
         write_json(profile, "witness", witness(state))
-    if (epoch, pid) != (state["epoch"], state["worker_pid"]):
-        raise ValueError("Owner evidence mismatch")
     return state
 
 
@@ -267,6 +269,7 @@ def worker(profile, pin, epoch):
                 or intent["pin"] != pin or intent["until"] < now()):
             raise ValueError("Unverified worker request")
         claim(profile, pin, epoch)
+        write_json(profile, "owner", dict(epoch=epoch, pid=os.getpid(), pin=pin))
         while True:
             time.sleep(1)
             try:
@@ -279,7 +282,14 @@ def worker(profile, pin, epoch):
                     raise
 
 
-def supervise(profile, pin):
+def verified_owner(profile, pin, state):
+    # On Windows a venv launcher may proxy the interpreter. Bind the epoch to
+    # the actual lock holder and its durable receipt, never to Popen.pid.
+    return (occupied(profile, "worker")
+            and read_json(profile, "owner") == dict(epoch=state["epoch"], pid=state["worker_pid"], pin=pin))
+
+
+def supervise(profile, pin, launch_id=None):
     with exclusive(profile, "supervisor"):
         if halted(profile):
             raise ValueError("HALT preserved")
@@ -288,22 +298,20 @@ def supervise(profile, pin):
             state = latest(profile, pin)
             epoch = state["epoch"]
             prior = health(profile)
-            if (not current(state, epoch, now()) or prior.get("epoch") != epoch
+            if (not verified_owner(profile, pin, state) or not current(state, epoch, now()) or prior.get("epoch") != epoch
                     or prior.get("worker_pid") != state["worker_pid"]
                     or not isinstance(prior.get("seq"), int) or state["seq"] < prior["seq"]):
                 raise ValueError("Cannot verify the existing worker")
-            pid = state["worker_pid"]
         else:
             epoch = uuid4().hex
             write_json(profile, "intent", dict(pin=pin, epoch=epoch, until=now()+30_000))
             child = _launch(profile, pin, "_worker", epoch)
-            pid = child.pid
         watch = Watchdog(epoch, os.getpid(), now)
         while True:
             last = watch.poll(
                 lambda: latest(profile, pin),
-                lambda row: write_json(profile, "health", row),
-                owner=lambda s: s["worker_pid"] == pid and occupied(profile, "worker"),
+                lambda row: write_json(profile, "health", dict(row, launch_id=launch_id)),
+                owner=lambda s: verified_owner(profile, pin, s),
                 resources=lambda: resources(profile),
             )
             if child is not None and child.poll() is not None:
@@ -320,11 +328,14 @@ def start(profile, pin):
     with exclusive(profile, "launcher"):
         if occupied(profile, "supervisor") or halted(profile):
             raise ValueError("Supervisor already running or HALT preserved")
-        child = _launch(profile, pin, "serve")
+        launch_id = uuid4().hex
+        child = _launch(profile, pin, "serve", launch_id)
         deadline = time.monotonic() + 30
         while child.poll() is None and time.monotonic() < deadline:
-            if health(profile).get("supervisor_pid") == child.pid and health(profile).get("health") == "OK":
-                return child.pid
+            receipt = health(profile)
+            if (receipt.get("launch_id") == launch_id and receipt.get("health") == "OK"
+                    and occupied(profile, "supervisor") and occupied(profile, "worker")):
+                return receipt["supervisor_pid"]
             time.sleep(.1)
         raise RuntimeError("Readiness unconfirmed; check status and owner before attempting recovery")
 
@@ -348,7 +359,7 @@ def main():
         if args.action == "start":
             print(start(folder, pin))
         elif args.action == "serve":
-            return supervise(folder, pin)
+            return supervise(folder, pin, args.epoch)
         else:
             worker(folder, pin, args.epoch)
     return 0

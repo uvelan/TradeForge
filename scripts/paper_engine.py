@@ -9,7 +9,8 @@ from datetime import date
 from types import SimpleNamespace
 
 from research_backend.app.replay.venues import INDIA, Session
-from scripts import india_book as ledger, india_protection as guards
+from scripts import india_book as ledger
+from scripts import india_protection as guards
 
 
 @dataclass(frozen=True)

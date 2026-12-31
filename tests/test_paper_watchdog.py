@@ -1,6 +1,6 @@
 """Deterministic lock and stale-authority regression tests on disposable SQLite files."""
-from contextlib import closing
 import sqlite3
+from contextlib import closing
 
 import pytest
 

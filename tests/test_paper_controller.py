@@ -1,10 +1,10 @@
 """Synthetic profiles only. No account bindings, network access or operational files."""
-from contextlib import closing
-from copy import deepcopy
 import os
 import sqlite3
 import subprocess
 import sys
+from contextlib import closing
+from copy import deepcopy
 
 import pytest
 
@@ -251,3 +251,32 @@ def test_repeated_lock_recovery_and_integrity(owned):
     clock[0] += 1
     c.claim(path, pin, "next")
     assert c.latest(path, pin)["books"] == before["books"]
+
+
+def test_windows_venv_proxy_pid_is_not_worker_identity(owned, monkeypatch):
+    path, pin, _ = owned
+    state = c.latest(path, pin)
+    c.write_json(path, "owner", dict(epoch="a", pid=os.getpid(), pin=pin))
+    assert c.verified_owner(path, pin, state)
+    assert not c.verified_owner(path, pin, dict(state, worker_pid=1234567))
+    assert not c.verified_owner(path, pin, dict(state, epoch="old"))
+    calls = [0]
+
+    class Proxy:
+        pid = 999999
+
+        def poll(self):
+            return None
+
+    def launch(profile, expected, role, nonce):
+        assert role == "serve" and profile == path and expected == pin
+        calls[0] += 1
+        c.write_json(path, "health", dict(launch_id=nonce, health="OK", supervisor_pid=123456))
+        return Proxy()
+
+    def held(profile, name):
+        return bool(calls[0])
+
+    monkeypatch.setattr(c, "_launch", launch)
+    monkeypatch.setattr(c, "occupied", held)
+    assert c.start(path, pin) == 123456
