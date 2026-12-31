@@ -1,6 +1,7 @@
 # Run in a new pwsh process. No changes to persisted user or machine settings.
 param(
     [Parameter(Mandatory)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedSha,
+    [ValidatePattern('^(codex/connected-markets-india|feat/TF-V31-[A-Za-z0-9._-]+)$')][string]$Branch='codex/connected-markets-india',
     [string]$ApprovedStage,
     [switch]$RemoveCheckout
 )
@@ -11,8 +12,7 @@ function Invoke-TradeForgeChecked {
     if ($LASTEXITCODE) { throw "Verification step failed ($LASTEXITCODE)" }
 }
 $env:TF_EXPECTED_SHA=$ExpectedSha
-$branch='codex/connected-markets-india'
-Invoke-TradeForgeChecked git @('fetch','--no-tags','origin',"refs/heads/$branch")
+Invoke-TradeForgeChecked git @('fetch','--no-tags','origin',"refs/heads/$Branch")
 if ((git rev-parse FETCH_HEAD) -cne $ExpectedSha) { throw 'Remote candidate changed' }
 $root=Join-Path $env:LOCALAPPDATA ('TF-'+[guid]::NewGuid().ToString('N').Substring(0,10))
 $src=Join-Path $HOME ('.codex/worktrees/'+(Split-Path $root -Leaf)+'/TradeForge')
@@ -32,7 +32,7 @@ try {
     $env:TRADEFORGE_DATA_DIR="$root/profile/research"
     $env:PYTHONUTF8='1'
     $env:PYTHONNOUSERSITE='1'
-    Invoke-TradeForgeChecked $python @('-m','pip','install','-r','requirements.lock')
+    Invoke-TradeForgeChecked $python @('-m','pip','install','--require-hashes','-r','requirements.lock','-r','requirements-dev.lock')
     Invoke-TradeForgeChecked $python @('-m','pip','check')
     Invoke-TradeForgeChecked npm.cmd @('--prefix','frontend','ci')
     Invoke-TradeForgeChecked node @('frontend/node_modules/@playwright/test/cli.js','install','chromium')

@@ -6,6 +6,7 @@ from time import monotonic, sleep
 
 from fastapi import APIRouter, HTTPException, Query
 
+from .worker_lifecycle import owned_thread
 from . import db
 from . import forward_store as store
 from .automation_template import starter
@@ -216,7 +217,7 @@ def process(mode="FORWARD"):
 async def monitor(stop, mode):
     while not stop.is_set():
         try:
-            if await asyncio.to_thread(process, mode):
+            if await owned_thread(process, mode):
                 continue
         except Exception:
             log.exception("Forward desk unavailable")

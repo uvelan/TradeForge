@@ -8,6 +8,7 @@ import time
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from tradeforge.market import MT5_LOCK
+from .worker_lifecycle import owned_thread, finish_cleanup
 from . import db
 from .market import tick_quote
 from .mt5_session_clock import SESSION_ZONES
@@ -193,7 +194,7 @@ class Monitor:
             if time.monotonic()-start > MAX_SAMPLE_AGE_MS/1000:
                 samples = empty(symbols, "PROBE_TIMEOUT")
             try:
-                await asyncio.to_thread(record, samples)
+                await owned_thread(record, samples)
             except sqlite3.Error:
                 log.warning("Broker heartbeat history unavailable")
                 for sample in samples.values():
@@ -203,6 +204,9 @@ class Monitor:
 
     async def shutdown(self):
         self.closing = True
+        await finish_cleanup(self._drain())
+
+    async def _drain(self):
         self.leases.clear()
         self.recordings.clear()
         task = self.task

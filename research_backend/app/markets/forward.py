@@ -10,6 +10,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from ..worker_lifecycle import owned_thread
 from .. import db
 from . import calendar, portfolio as pf, providers, store, tape
 from .contracts import IST, Input, canonical, check, digest
@@ -467,13 +468,13 @@ def accounts(venue=None):
 async def supervise(stop):
     while not stop.is_set():
         try:
-            rows = await asyncio.to_thread(db.rows,"SELECT id FROM desk_forward WHERE status IN ('RUNNING','EXITING')")
+            rows = await owned_thread(db.rows,"SELECT id FROM desk_forward WHERE status IN ('RUNNING','EXITING')")
             for row in rows:
                 try:
-                    await asyncio.to_thread(step,row["id"])
+                    await owned_thread(step,row["id"])
                 except Exception:
                     logging.exception("Paper forward step failed for %s",row["id"])
-                    await asyncio.to_thread(fault,row["id"])
+                    await owned_thread(fault,row["id"])
         except Exception:
             logging.exception("Unable to poll paper accounts")
         try:

@@ -10,6 +10,7 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import Field
 
+from ..worker_lifecycle import acquire_or_release, finish_recordings, owned_thread, finish_cleanup
 from .. import db
 from . import price_alerts, providers, store, sources
 from .contracts import Selection, canonical, check
@@ -177,9 +178,12 @@ class Recorder:
     async def start(self, spec):
         check(not self.closing, "Server stopping", 503)
         spec.binding()
-        key = await asyncio.to_thread(claim, spec)
+        key = await acquire_or_release(
+            asyncio.to_thread(claim, spec),
+            lambda key: owned_thread(store.finish, key, "INTERRUPTED", "Start cancelled", providers.now()),
+        )
         if self.closing:
-            await asyncio.to_thread(store.finish, key, "INTERRUPTED", "Server stopping", providers.now())
+            await owned_thread(store.finish, key, "INTERRUPTED", "Server stopping", providers.now())
             raise HTTPException(503, "Server stopping")
         task = asyncio.create_task(self.run(key, spec))
         self.tasks[key] = task
@@ -187,21 +191,25 @@ class Recorder:
         return {"id": key}
 
     async def stop(self, key):
-        await asyncio.to_thread(store.finish, key, "STOPPED", "Operator stopped", providers.now())
+        await owned_thread(store.finish, key, "STOPPED", "Operator stopped", providers.now())
         task = self.tasks.get(key)
         if task:
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
-        return await asyncio.to_thread(detail, key)
+        return await owned_thread(detail, key)
 
     async def shutdown(self):
         self.closing = True
+        await finish_cleanup(self._drain())
+
+    async def _drain(self):
         tasks = dict(self.tasks)
         for task in tasks.values():
             task.cancel()
         await asyncio.gather(*tasks.values(), return_exceptions=True)
-        for key in tasks:
-            await asyncio.to_thread(store.finish, key, "INTERRUPTED", "Server stopped", providers.now())
+        await finish_recordings(tasks, lambda key: owned_thread(
+            store.finish, key, "INTERRUPTED", "Server stopped", providers.now()
+        ))
 
     async def run(self, key, spec):
         failures = 0
@@ -212,22 +220,22 @@ class Recorder:
                     async with aclosing(providers.updates(spec) if spec.source=="DEFAULT" else sources.stream(spec)) as source:
                         async for rows in source:
                             check(binding == spec.binding(), "Provider profile changed", 409)
-                            if not await asyncio.to_thread(append, key, rows):
+                            if not await owned_thread(append, key, rows):
                                 return
                             if rows:
                                 failures = 0
                 except HTTPException as exc:
                     failures += 1
                     if exc.status_code not in (429, 502, 503, 504) or failures >= 5:
-                        await asyncio.to_thread(store.finish, key, "FAILED", exc.detail, providers.now())
+                        await owned_thread(store.finish, key, "FAILED", exc.detail, providers.now())
                         return
                     stamp = providers.now()
                     gap = [dict(symbol=s, observed=stamp, received=stamp, quality="INTERRUPTED",
                                 bid=None, ask=None, last=None, volume=None) for s in spec.symbols]
-                    if not await asyncio.to_thread(append, key, gap, "Provider interrupted. Reconnecting"):
+                    if not await owned_thread(append, key, gap, "Provider interrupted. Reconnecting"):
                         return
                     await asyncio.sleep(2 ** failures)
         except asyncio.CancelledError:
             raise
         except Exception:
-            await asyncio.to_thread(store.finish, key, "FAILED", "Capture or storage error", providers.now())
+            await owned_thread(store.finish, key, "FAILED", "Capture or storage error", providers.now())

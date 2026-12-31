@@ -134,6 +134,14 @@
   background: var(--tf-bg-input);
 }
 
+.strategy-library { grid-template-columns: minmax(0, 1fr); }
+.strategy-library li > .small-tool {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .strategy-library span {
   font-family: var(--tf-font-mono);
   font-size: 12px;

@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
+from ..worker_lifecycle import acquire_or_release, owned_thread, finish_cleanup
 from . import instrument_registry as registry, kite, providers, stream_plan as plans, stream_sources, stream_store
 from .contracts import check
 from .. import event_transitions
@@ -23,7 +24,7 @@ def _service(request):
 @router.get("")
 async def status(request: Request):
     service = _service(request)
-    return await asyncio.to_thread(service.snapshot)
+    return await owned_thread(service.snapshot)
 
 
 @router.post("")
@@ -113,7 +114,7 @@ class Observer:
         await asyncio.gather(*self.tasks.values(), return_exceptions=True)
         self.tasks.clear()
         self.states.clear()
-        if plan["enabled"]:
+        if plan["enabled"] and not self.closed:
             for group in plan["groups"]:
                 key = group["stream_id"]
                 self.tasks[key] = asyncio.create_task(self._run(plan,group))
@@ -123,7 +124,7 @@ class Observer:
         async with self.lock:
             if not self.closed:
                 try:
-                    plan = await asyncio.to_thread(plans.current)
+                    plan = await owned_thread(plans.current)
                 except HTTPException:
                     # Preserve local access to health and recovery on a broken plan.
                     plan = plans.EMPTY
@@ -136,21 +137,24 @@ class Observer:
     async def _apply(self, req):
         async with self.lock:
             check(not self.closed, "Observer is shutting down", 409)
-            plan = await asyncio.to_thread(plans.change, req)
+            plan = await owned_thread(plans.change, req)
             await self._replace(plan)
-            return await asyncio.to_thread(self.snapshot)
+            return await owned_thread(self.snapshot)
 
     async def shutdown(self):
+        self.closed = True
+        await finish_cleanup(self._drain())
+
+    async def _drain(self):
         async with self.lock:
-            self.closed = True
             await self._replace(plans.EMPTY)
 
     async def _run(self, plan, group):
         key = group["stream_id"]
         delay = 1
-        while True:
+        while not self.closed:
             try:
-                state, items, interval = await asyncio.to_thread(plans.inspect,plan,group)
+                state, items, interval = await owned_thread(plans.inspect,plan,group)
                 self.states[key] = state
                 if state == "STOPPED":
                     return
@@ -171,6 +175,11 @@ class Observer:
             except Exception:
                 # Provider URLs, file paths and credentials must never enter operator status.
                 self.states[key] = "CHECK_STORAGE"
+            # A release failure in a finally block can mask CancelledError.
+            if asyncio.current_task().cancelling():
+                raise asyncio.CancelledError
+            if self.closed:
+                return
             await asyncio.sleep(delay)
             delay = min(30,delay*2)
 
@@ -189,14 +198,17 @@ class Observer:
             authorized()
             return window(conn)
 
-        state = await asyncio.to_thread(stream_store.claim,key,owner,guard=guard,**self.bounds)
+        state = await acquire_or_release(
+            asyncio.to_thread(stream_store.claim, key, owner, guard=guard, **self.bounds),
+            lambda acquired: owned_thread(stream_store.release, key, owner, acquired["generation"]),
+        )
         lease = key,owner,state["generation"]
         self.owners[key] = (owner, state["generation"])
         cursor = state["cursor"]
 
         async def write(until, rows):
             nonlocal cursor, state
-            state = await asyncio.to_thread(
+            state = await owned_thread(
                 stream_store.append, *lease, expected_cursor=cursor, cursor=until, rows=rows, guard=guard,
                 transition=lambda conn,*args:event_transitions.observations(conn,items,*args))
             cursor = until
@@ -217,7 +229,7 @@ class Observer:
 
         async def before_read():
             check_access()
-            await asyncio.to_thread(stream_store.heartbeat,*lease,guard=guard)
+            await owned_thread(stream_store.heartbeat,*lease,guard=guard)
             authorized()
 
         try:
@@ -278,4 +290,4 @@ class Observer:
             if self.owners.get(key) == lease[1:]:
                 self.owners.pop(key)
             with suppress(HTTPException):
-                await asyncio.to_thread(stream_store.release,*lease)
+                await owned_thread(stream_store.release,*lease)

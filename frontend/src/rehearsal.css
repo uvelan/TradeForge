@@ -1,0 +1,12 @@
+.rehearsal {
+  box-sizing:border-box; min-height:100dvh; padding:clamp(20px,5vw,64px);
+  background:#0b1420; color:#e7eff7; font:16px/1.55 'DM Sans',sans-serif;
+}
+.rehearsal > strong {color:#ffca80; font-size:.8rem; letter-spacing:.08em}
+.rehearsal h1,.rehearsal h2 {font-family:'Space Grotesk',sans-serif; margin:.3em 0}
+.rehearsal p {color:#bfd0df; overflow-wrap:anywhere}
+.rehearsal-books {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:20px; max-width:1120px}
+.rehearsal-books section {padding:clamp(14px,2vw,24px); border-radius:12px; border:1px solid #30455b; background:#111e2e}
+.rehearsal-books dl > div {display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid #29394e}
+.rehearsal-books dt::first-letter {text-transform:uppercase}
+.rehearsal-books dd {margin:0; color:#a5ebd7; font-variant-numeric:tabular-nums; text-align:right}

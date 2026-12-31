@@ -30,4 +30,5 @@ export function browserConfig(app: string, testStorage=mkdtempSync(join(tmpdir()
   });
 }
 
-export default browserConfig("research_backend.tests.evaluator_browser_app:app");
+export default browserConfig(process.env.TRADEFORGE_REHEARSAL_DIR
+  ? "scripts.paper_viewer:app" : "research_backend.tests.evaluator_browser_app:app");

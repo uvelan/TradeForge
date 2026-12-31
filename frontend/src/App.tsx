@@ -63,10 +63,10 @@ import {ReplayEvidencePanels} from './ReplayEvidencePanels';
 import {ArchiveSmtWatch} from './ArchiveSmtWatch';
 import {ArrivalPanel} from './ArrivalPanel';
 import {QuoteRecorder} from './QuoteRecorder';
-import {DukascopyImport} from './DukascopyImport';
+const DukascopyImport = lazy(() => import('./DukascopyImport').then(m=>({default:m.DukascopyImport})));
 import {ForexLab, DesktopAlerts} from './ForexLab';
 import {PaperWorkspace} from './ForwardDesk';
-import {RecordingHub} from './RecordingHub';
+const RecordingHub = lazy(() => import('./RecordingHub').then(m=>({default:m.RecordingHub})));
 import { JournalNavigation } from './markets/JournalLink';
 const MarketDesk = lazy(() => import('./markets/MarketDesk'));
 import {replayAvailability,replayTime} from './replayClock';
@@ -82,12 +82,12 @@ import {SimulationEvidence} from './SimulationEvidence';
 import {ChartLink} from './ChartLink';
 import {DrawingToolbox,DrawingToolIcon,drawingToolGroups,drawingChartProps,usePaneDrawingBooks,tools as drawingTools,type DrawingTool,type Drawing} from './Drawings';
 import {PlanHistory} from './PlanHistory';
-import {StrategyBuilder} from './StrategyBuilder';
-import {ThreeCandleCrt} from './ThreeCandleCrt';
+const StrategyBuilder = lazy(() => import('./StrategyBuilder').then(m=>({default:m.StrategyBuilder})));
+const ThreeCandleCrt = lazy(() => import('./ThreeCandleCrt').then(m=>({default:m.ThreeCandleCrt})));
 import type {EvidenceChartLocation} from './StrategyEvaluation';
-import {ForexCoverage} from './ForexCoverage';
-import {MonthReplay} from './MonthReplay';
-import {HistoricalResearch} from './HistoricalResearch';
+const ForexCoverage = lazy(() => import('./ForexCoverage').then(m=>({default:m.ForexCoverage})));
+const MonthReplay = lazy(() => import('./MonthReplay').then(m=>({default:m.MonthReplay})));
+const HistoricalResearch = lazy(() => import('./HistoricalResearch').then(m=>({default:m.HistoricalResearch})));
 import {Sparkline, SubTabNav} from './ObsidianComponents';
 import EvidenceSmtMatrix from './EvidenceSmtMatrix';
 import WatchlistMarketDepth from './WatchlistMarketDepth';
@@ -303,7 +303,7 @@ function ForexWorkspace({select,initialLink,restore}:{select:(market:Market)=>vo
             }}><MarketDesk market="forex"/></JournalNavigation.Provider></Suspense></ErrorBoundary>}
             {terminalTab==='lab'&&<ForexLab paper={()=>setTerminalTab('paper')}/>}
             {terminalTab==='paper'&&<PaperWorkspace/>}
-            {terminalTab==='recordings'&&<RecordingHub selected={recording} select={setRecording} library={()=>go('data')}/>}
+            {terminalTab==='recordings'&&<Suspense fallback={<p role="status">Loading panel…</p>}><RecordingHub selected={recording} select={setRecording} library={()=>go('data')}/></Suspense>}
             {terminalTab==='evidence'&&(
               <EvidenceSmtMatrix
                 onRecordDecision={seed=>planFromChart(seed??{})}
@@ -347,11 +347,11 @@ function ForexWorkspace({select,initialLink,restore}:{select:(market:Market)=>vo
       {section==='lab'&&<div className="strategy-builder"><PageHeading title="Strategy laboratory" action={<div className="page-links">
         <a href="#lab-daily">Daily backtest</a><a href="#lab-history">Historical replay</a><a href="#lab-simulation">Simulation</a>
       </div>}/>
-        <ThreeCandleCrt/>
+        <Suspense fallback={<p role="status">Loading panel…</p>}><ThreeCandleCrt/></Suspense>
         <div id="lab-daily" tabIndex={-1}><YahooDaily venue="FX" lab/></div>
-        <div id="lab-history" className="workspace-stack" tabIndex={-1}><MonthReplay/><HistoricalResearch openChart={openChart}/></div>
+        <div id="lab-history" className="workspace-stack" tabIndex={-1}><Suspense fallback={<p role="status">Loading panel…</p>}><MonthReplay/></Suspense><Suspense fallback={<p role="status">Loading panel…</p>}><HistoricalResearch openChart={openChart}/></Suspense></div>
         <div id="lab-simulation" tabIndex={-1}><StrategyLab/></div></div>}
-      {section==='builder'&&<StrategyBuilder openChart={openChart} onPlan={planFromChart}/>}
+      {section==='builder'&&<Suspense fallback={<p role="status">Loading panel…</p>}><StrategyBuilder openChart={openChart} onPlan={planFromChart}/></Suspense>}
       {section==='journal'&&<Journal onReturn={openChart} refresh={refresh} initialEntry={journalLocation} incoming={journalSignal} initialContext={journalContext}
         clearLink={()=>{setJournalSignal(undefined);setJournalContext(undefined);}}
         openPlan={(id,version)=>{setPlanLocation({id,version});go('plans');}}
@@ -2041,12 +2041,12 @@ function DataLibrary({refresh,initialDataset,openReplay,onRecording}:{onRecordin
     <YahooDaily venue="FX"/>
  {error&&<Notice tone="red">{error}</Notice>}{msg&&<Success>{msg}</Success>}
  <div className="archive-tools" id="data-archive" tabIndex={-1}>
- <ForexCoverage openReplay={openReplay} imported={()=>{void load();refresh();}}/>
+ <Suspense fallback={<p role="status">Loading panel…</p>}><ForexCoverage openReplay={openReplay} imported={()=>{void load();refresh();}}/></Suspense>
  <Card><SectionTitle title="Register a reviewed local archive"/>
  <p>Choose an EURUSD BI5 hour from 13 November 2025 (13:00 or 14:00 UTC), or the EURUSD or GBPUSD M5 BID Parquet partition from 13 November 2026. Each file is identified by checksum. To resume an interrupted import, choose the same file again.</p>
  <label className="field">Reviewed archive file<Input type="file" accept=".bi5,.parquet" onChange={e=>setReviewedFile(e.target.files?.[0]??null)}/></label>
  <button className="btn btn-secondary" disabled={busy||!reviewedFile} onClick={()=>void registerReviewed()}>Register or resume file</button></Card></div>
- {mt5Disabled&&<Notice>{offlineMessage} Saved recordings and imports from local files are available.</Notice>}<DukascopyImport reload={async()=>{await load();refresh();}}/>
+ {mt5Disabled&&<Notice>{offlineMessage} Saved recordings and imports from local files are available.</Notice>}<Suspense fallback={<p role="status">Loading panel…</p>}><DukascopyImport reload={async()=>{await load();refresh();}}/></Suspense>
  <div id="data-recorder" className="workspace-stack" tabIndex={-1}><QuoteRecorder onRecording={onRecording}/><ArchiveSmtWatch datasets={datasets}/><ArrivalPanel datasets={datasets}/></div>
  <Card><SectionTitle eyebrow="PROVENANCE INSPECTION" title="Inspect archived candle coverage"/>
    <label className="field"><span>Candle partition</span><div className="select-wrap"><SelectControl value={inspected?.id??''}

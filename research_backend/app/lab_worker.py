@@ -5,6 +5,7 @@ import json
 import logging
 from time import monotonic, time_ns
 
+from .worker_lifecycle import owned_thread
 from . import db
 from .analysis_evidence import canonical
 from .lab_engine import Study, freeze, run_trial, tasks
@@ -251,9 +252,9 @@ async def supervise(stop):
     while not stop.is_set():
         try:
             if monotonic() >= next_scan:
-                await asyncio.to_thread(discover)
+                await owned_thread(discover)
                 next_scan = monotonic() + 3
-            if await asyncio.to_thread(step):
+            if await owned_thread(step):
                 continue
         except Exception:
             log.exception("Research worker unavailable")

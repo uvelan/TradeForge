@@ -9,6 +9,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException
 from pydantic import Field, model_validator
 
+from ..worker_lifecycle import owned_thread
 from .. import db
 from . import acquisition, calendar, financials, imports, learning, providers, sources, validation, review
 from .contracts import IST, Input, canonical, check, digest
@@ -184,7 +185,7 @@ def publish(spec,day,phase,token,results,failures,lease=None):
 
 
 async def collect(spec,day,phase,lease=None):
-    token=await asyncio.to_thread(claim,spec,day,phase,lease)
+    token=await owned_thread(claim,spec,day,phase,lease)
     if not token:
         return None
     venue=spec.venue
@@ -216,19 +217,19 @@ async def collect(spec,day,phase,lease=None):
                 else:
                     failures["delivery"]="No verified preceding session"
             for asset in spec.assets:
-                current=await asyncio.to_thread(db.one,"SELECT payload FROM desk_policy WHERE key=?",("schedule/"+venue,))
+                current=await owned_thread(db.one,"SELECT payload FROM desk_policy WHERE key=?",("schedule/"+venue,))
                 if not current or Schedule.model_validate_json(current["payload"])!=spec:
                     failures["schedule"]="Changed during refresh"
                     break
                 await gather(asset.symbol,imports.company,asset)
                 if spec.annual:
                     await gather(asset.symbol+" annual",financials.update,asset)
-        results["watchlist"]=await asyncio.to_thread(learning.premarket,venue)
+        results["watchlist"]=await owned_thread(learning.premarket,venue)
         watch = results["watchlist"]
         if watch.get("rows") and watch.get("asof"):
             from .research_lab import desk
             try:
-                results["specialists"] = await asyncio.to_thread(
+                results["specialists"] = await owned_thread(
                     desk, venue, [r["symbol"] for r in watch["rows"][:12]], watch["asof"])
             except (HTTPException, KeyError, ValueError):
                 failures["specialists"] = "Dated evidence unavailable"
@@ -236,19 +237,19 @@ async def collect(spec,day,phase,lease=None):
                 from .research_routes import scheduled_review
                 try:
                     symbols = sorted({r["symbol"] for r in watch["rows"][:12]})
-                    results["research_v2"] = await asyncio.to_thread(
+                    results["research_v2"] = await owned_thread(
                         scheduled_review, venue, spec.research_provider, day, symbols)
                 except (HTTPException, KeyError, ValueError):
                     failures["research_v2"] = "Previous-session evidence unavailable"
     else:
-        results["coaching"]=await asyncio.to_thread(learning.progress,venue,day)
-        results["drift"]=await asyncio.to_thread(validation.drift,venue)
+        results["coaching"]=await owned_thread(learning.progress,venue,day)
+        results["drift"]=await owned_thread(validation.drift,venue)
         if spec.coach and results["coaching"]["periods"]["weekly"]["cases"]:
             await gather("lesson",review.complete,{"role":"user","content":canonical(dict(
                 instruction="Review the recorded losing paper exercises and repeated process flags. "
                 "Reference the study IDs. Give one drill with the sample size. Do not pool overlapping scenarios.",
                 evidence=results["coaching"]))})
-    return await asyncio.to_thread(publish,spec,day,phase,token,results,failures,lease)
+    return await owned_thread(publish,spec,day,phase,token,results,failures,lease)
 
 
 async def supervise(stop):
@@ -260,19 +261,19 @@ async def supervise(stop):
         if asyncio.get_running_loop().time()>=next_check:
             next_check=asyncio.get_running_loop().time()+60
             try:
-                await asyncio.to_thread(research_jobs.reconcile_pending, providers.now())
+                await owned_thread(research_jobs.reconcile_pending, providers.now())
             except Exception:
                 logging.exception("Research receipt recovery failed")
             try:
-                await asyncio.to_thread(evaluate_alerts)
+                await owned_thread(evaluate_alerts)
             except Exception:
                 logging.exception('Watchlist evaluation failed')
         try:
-            rows=await asyncio.to_thread(db.rows,"SELECT payload FROM desk_policy WHERE key LIKE 'schedule/%'")
+            rows=await owned_thread(db.rows,"SELECT payload FROM desk_policy WHERE key LIKE 'schedule/%'")
             for row in rows:
                 spec=Schedule.model_validate_json(row["payload"])
                 now=datetime.now(IST)
-                for phase in await asyncio.to_thread(due,spec,now):
+                for phase in await owned_thread(due,spec,now):
                     if not stop.is_set():
                         await collect(spec,now.date().isoformat(),phase)
             if not stop.is_set() and await acquisition.consume():

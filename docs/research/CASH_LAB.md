@@ -38,6 +38,8 @@ python -m scripts.research_lab sample --download --python .venv-research/bin/pyt
 python -m scripts.research_fx
 ```
 
+The replay worker and MCP server use the pinned Python 3.12 packages in `tools/research-linux.lock`. For the original notebook environment, install both locks in a separate environment with `python -m pip install -r tools/research-linux.lock -r tools/research-notebooks.lock`. The optional additions preserve the previous versions, including notebook tools, CVXPY and scikit-learn. Keep the Python 3.13 application and .NET verifier separate.
+
 The first command that uses the network for market history is the sample download. It checks the ten pinned Git objects in [the public data manifest](../../scripts/public_market_history.py). Run the sample without `--download` to reuse local history. Omit `--python` to skip the benchmark and engine verification. For an existing cash run use `python -m scripts.research_lab verify NSE RUN_ID --python .venv-research/bin/python`. Refresh the lab to load the comparison. The worker runs locally and validates the original input snapshot before sending numeric data to the isolated engines.
 
 The public sample uses INFY and HDFCBANK on 1–5 February 2021. The community archive assumes minute-end IST timestamps. On the ten sessions, 110 windows produced 14 simulated trades, 9 long and 5 short. One trade won. At one share, the net result was −₹54.10. Doubling the assumed slippage produced −₹65.79. Both engines matched the 28 raw fills. The historical Qlib run had only eight training observations on the first evaluation date and eleven on the second. The first fold produced no splits. These checks cannot establish profitability.

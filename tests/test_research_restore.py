@@ -1,13 +1,14 @@
 """Rehearse recovery in a new profile with synthetic events and an optional WSL cluster."""
 
-from datetime import UTC, datetime
 import json
 import os
 import shutil
+import socket
 import sqlite3
+from datetime import UTC, datetime
 
-from fastapi import HTTPException
 import pytest
+from fastapi import HTTPException
 
 from research_backend.app import db, event_store, paper_ledger
 from research_backend.app.markets import calendar, eligibility, instrument_registry, providers
@@ -141,8 +142,25 @@ def test_no_publication_after_interrupted_copy_or_corrupt_manifest(sealed, tmp_p
     assert _audit() == before
 
 
+@pytest.fixture
+def occupied_first_port(monkeypatch):
+    # WSL has its own loopback namespace. Exercise the real bind failure on Linux.
+    if os.name == "nt":
+        yield
+        return
+    from scripts import research_store_check as store
+
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        occupied = listener.getsockname()[1]
+        alternatives = [p for p in store._candidate_ports() if p != occupied]
+        monkeypatch.setattr(store, "_candidate_ports", lambda: [occupied, *alternatives[:2]])
+        yield
+
+
 @pytest.mark.skipif(os.getenv("TF_DISPOSABLE_PG16") != "1", reason="Opt in to disposable PostgreSQL 16")
-def test_consistent_pg_dump_interruption_retry_and_post_restore_accounting(sealed):
+def test_consistent_pg_dump_interruption_retry_and_post_restore_accounting(sealed, occupied_first_port):
     from scripts.research_restore import rehearsal
 
     backup, packet, manifest, receipts, before = sealed

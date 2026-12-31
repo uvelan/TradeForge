@@ -1,0 +1,30 @@
+body {margin:0}
+.catalog {max-width:1440px; margin:auto; padding:clamp(16px,3vw,32px); color:#eef5fc; font:14px/1.5 "DM Sans",system-ui,sans-serif}
+.catalog, .catalog * {box-sizing:border-box}
+.catalog header,.catalog-brand,.catalog-fields,.catalog-action {display:flex; align-items:center; gap:16px}
+.catalog header {justify-content:space-between; padding-bottom:16px; border-bottom:1px solid #253749}
+.catalog header,.catalog-brand,.catalog-fields {flex-wrap:wrap}
+.catalog header,.catalog-fields,.catalog-intro {margin:0 0 24px}
+.catalog-brand b,.catalog h1,.catalog h2 {font-family:"Space Grotesk",sans-serif; letter-spacing:-.02em}
+.catalog-brand b {font-size:18px}
+.catalog-brand span,.catalog-action {color:#36d6ad}
+.catalog small,.catalog-status,.catalog-meta {font:12px/1.5 "JetBrains Mono",monospace; color:#b2c5d8}
+.catalog-status {padding:6px 12px; border-radius:24px; border:1px solid #466079; font-size:11px}
+.catalog-status.connected {color:#36d6ad; border-color:currentColor}
+.catalog h1,.catalog h2 {margin:0 0 8px}
+.catalog h1 {font-size:var(--tf-text-2xl)}
+.catalog h2 {font-size:20px}
+.catalog-intro,.catalog-empty {color:#b2c5d8}
+.catalog-panel {background:#111c2b; border:1px solid #253749; border-radius:12px; padding:clamp(16px,2vw,24px)}
+.catalog-action {min-height:44px; justify-content:center; gap:8px; font:inherit; font-weight:700; text-decoration:none}
+.catalog button.catalog-action {min-height:44px; height:auto; padding:8px 16px; background:transparent; border:1px solid #36d6ad; border-radius:8px; cursor:pointer}
+.catalog button.primary {background:#36d6ad; color:#042920}
+.catalog button:disabled {color:#9caec3; background:#203045; border-color:#34485d; cursor:default}
+.catalog-action:focus-visible {outline:3px solid #94caff; outline-offset:3px}
+.catalog-action:hover:not(:disabled) {text-decoration:underline}
+.catalog-empty {padding:72px 0; text-align:center}
+.catalog-alert {padding:12px; border-left:3px solid #60a5fa; background:#172d45; margin-bottom:16px}
+.catalog-alert.error {color:#ffd8d7; border-color:#ff9692; background:#432332}
+.catalog-chart {height:clamp(320px,60vh,640px); border-radius:8px; overflow:hidden; border:1px solid #1c2c3d}
+@media(max-width:899px){form.catalog-fields{flex-direction:column}}
+@media(max-width:599px){.catalog-fields{flex-direction:column}.catalog-brand{gap:10px}.catalog-action{width:100%}}

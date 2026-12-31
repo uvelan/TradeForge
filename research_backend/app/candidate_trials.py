@@ -7,6 +7,7 @@ import time
 
 from fastapi import APIRouter, HTTPException, Request
 
+from .worker_lifecycle import owned_thread
 from . import candidate_rules, db, holdings, paper_session, study_evidence as evidence
 from .markets import providers
 from .markets.contracts import check, digest
@@ -111,7 +112,7 @@ class Worker:
             if stop.is_set():
                 break
             try:
-                count = await asyncio.to_thread(advance,name,stop.is_set)
+                count = await owned_thread(advance,name,stop.is_set)
                 self.health[name] = "RECORDED" if count else "WAITING"
             except Exception:
                 self.health[name] = "CHECK_EVIDENCE"

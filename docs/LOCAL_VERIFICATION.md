@@ -4,7 +4,7 @@ Use a dedicated, clean TradeForge worktree. Choose the last verified ancestor as
 
 ## Windows quick start
 
-Use the same isolated environment across revisions while the locks match. Install dependencies once using the [Windows setup](MARKET_DATA_WINDOWS.md) and run `npm.cmd ci` and `npx.cmd playwright install chromium` in the worktree's frontend directory. Use a 64-bit Python 3.13 venv and Node 24. The commands below assume PowerShell at the worktree root with the venv activated.
+Use the same isolated environment across revisions while the locks match. Create the dedicated verification profile in [Windows setup](MARKET_DATA_WINDOWS.md) using `--verification` and both hashed lockfiles. Keep the runtime environment separate. Run `npm.cmd ci` in the worktree’s dedicated frontend directory. For browser jobs also run `node node_modules/@playwright/test/cli.js install chromium` there. Use a 64-bit Python 3.13 venv and Node 24. The commands below assume PowerShell at the worktree root with the venv activated.
 
 ```powershell
 # Example for a branch started from the PR #65 merge
@@ -14,7 +14,7 @@ python scripts/verify_changes.py --base $base
 if ($LASTEXITCODE -ne 0) { throw 'Check the verification report' }
 ```
 
-The runner checks Python versions against requirements.lock, frontend package versions against the npm lock and the working tree before and after execution. Reinstall from the checked-in locks when they change or the installed packages drift. Run in a trusted environment. Version checks cannot detect modified package contents.
+The runner checks Python versions against the applicable runtime and verification locks, frontend package versions against the npm lock and the working tree before and after execution. Browser jobs also test whether pinned Chromium launches. Reinstall from the checked-in locks when they change or the installed packages drift. Run in a trusted environment. Version checks cannot detect modified package contents.
 
 ## How selection works
 

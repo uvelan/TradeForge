@@ -9,7 +9,6 @@ from hashlib import sha256
 from functools import cache, partial
 import asyncio
 import json
-import logging
 from urllib.parse import urlsplit
 import uuid
 from fastapi import APIRouter, FastAPI, HTTPException, Query, UploadFile, File, Request, Response
@@ -34,6 +33,7 @@ from .markets import routes as market_routes, forward as connected_forward
 from .markets.capture import Recorder as MarketRecorder
 from .markets.rolling import Observer
 from .paper_runtime import Worker as PaperWorker
+from .worker_lifecycle import ManualWorkers, finish_cleanup
 from . import event_mobile
 from .reviewed_archives import import_reviewed, candle_origin
 import errno
@@ -83,7 +83,6 @@ from .replay_zones import inspect_zones
 from .saved_history import chart_range, tick_partitions, read_tick_partitions, tick_source_manifests
 
 
-log = logging.getLogger(__name__)
 SHUTDOWN_STEP_TIMEOUT = 5.0
 SHUTDOWN_CANCEL_TIMEOUT = 2.0
 BI5_UPLOAD_MAX_BYTES = 40_000_000
@@ -235,64 +234,6 @@ class BodySizeLimitMiddleware:
             await denied(scope, receive, send)
 
 
-async def _run_shutdown_step(name: str, coro, timeout: float = SHUTDOWN_STEP_TIMEOUT) -> None:
-    try:
-        await asyncio.wait_for(coro, timeout=timeout)
-    except TimeoutError:
-        log.warning("Shutdown step %s timed out after %.1fs", name, timeout)
-    except asyncio.CancelledError:
-        current = asyncio.current_task()
-        if current is not None and current.cancelling() > 0:
-            raise
-        log.warning("Shutdown step %s was cancelled", name)
-    except Exception:
-        log.exception("Shutdown step %s failed", name)
-
-
-async def _await_tasks(
-    name: str,
-    tasks: tuple[asyncio.Task, ...],
-    *,
-    timeout: float = SHUTDOWN_STEP_TIMEOUT,
-    cancel_timeout: float = SHUTDOWN_CANCEL_TIMEOUT,
-    cancel_first: bool | tuple[asyncio.Task, ...] = False,
-) -> None:
-    already_cancelled = {task for task in tasks if task.cancelling() > 0}
-    to_cancel = tasks if cancel_first is True else (cancel_first if cancel_first else ())
-    for task in to_cancel:
-        if not task.done() and task not in already_cancelled:
-            task.cancel()
-            already_cancelled.add(task)
-    pending = {task for task in tasks if not task.done()}
-    cancelled_pending = pending & already_cancelled
-    coop_pending = pending - already_cancelled
-    if cancelled_pending:
-        _, still_cancelled = await asyncio.wait(cancelled_pending, timeout=cancel_timeout)
-        if still_cancelled:
-            log.warning("Shutdown tasks %s did not finish %.1fs after cancel", name, cancel_timeout)
-    coop_pending = {task for task in coop_pending if not task.done()}
-    if coop_pending:
-        _, coop_pending = await asyncio.wait(coop_pending, timeout=timeout)
-    if coop_pending:
-        log.warning("Shutdown tasks %s timed out after %.1fs; cancelling", name, timeout)
-        newly_cancelled = set()
-        for task in coop_pending:
-            if not task.done() and task not in already_cancelled and task.cancelling() == 0:
-                task.cancel()
-                already_cancelled.add(task)
-                newly_cancelled.add(task)
-        if newly_cancelled:
-            _, still_pending = await asyncio.wait(newly_cancelled, timeout=cancel_timeout)
-            if still_pending:
-                log.warning("Shutdown tasks %s did not finish %.1fs after cancel", name, cancel_timeout)
-    done = [task for task in tasks if task.done()]
-    if done:
-        results = await asyncio.gather(*done, return_exceptions=True)
-        for result in results:
-            if isinstance(result, Exception):
-                log.error("Shutdown task %s failed: %s", name, type(result).__name__)
-
-
 @asynccontextmanager
 async def lifespan(app:FastAPI):
     from .db import DATABASE
@@ -334,16 +275,8 @@ async def manual_workers(app:FastAPI):
     app.state.walk_worker = WalkWorker()
     from .paper_activation import Worker as ActivationWorker
     app.state.activation_worker = ActivationWorker()
-    started = []
-
-    def start(coro):
-        try:
-            task = asyncio.create_task(coro)
-        except BaseException:
-            coro.close()
-            raise
-        started.append(task)
-        return task
+    workers = ManualWorkers(SHUTDOWN_STEP_TIMEOUT, SHUTDOWN_CANCEL_TIMEOUT)
+    start = workers.start
 
     try:
         connected = start(connected_forward.supervise(stop))
@@ -368,85 +301,55 @@ async def manual_workers(app:FastAPI):
         activation = start(app.state.activation_worker.run(stop))
     except BaseException:
         stop.set()
-        await _await_tasks("startup", tuple(started), cancel_first=True)
+        await finish_cleanup(workers.abort_startup())
         raise
+
+    async def stop_arrival():
+        capture = app.state.arrival_capture
+        await capture.stop()
+        # The interactive stop has a bounded response. Ownership handover must
+        # also await a provider that outlasted that response.
+        task = getattr(getattr(capture, "worker", None), "task", None)
+        if task is not None:
+            await asyncio.gather(task, return_exceptions=True)
+
+    async def drain():
+        await workers.tasks("paper_workers", (paper, trials, shadow, ranking, walking, activation))
+        await workers.step("rolling", app.state.rolling.shutdown())
+        # A stalled delivery must not hold the recording and account shutdown path.
+        await workers.tasks("mobile", (mobile,), cancel_first=True)
+        await workers.tasks("routine_collector", (routine, collector), cancel_first=(routine,))
+        await workers.step("safety_monitor", market_routes.safety.monitor.shutdown())
+        await workers.step("markets_recorder", app.state.markets_recorder.shutdown())
+        await workers.step("quote_recorder", app.state.quote_recorder.shutdown())
+        await workers.step("broker_monitor", app.state.broker_monitor.shutdown())
+        await workers.tasks("schedule", (schedule,))
+        await workers.tasks("ops", (ops,))
+        await workers.tasks("watches", (watches,))
+        await workers.tasks("automation", (automation,))
+        await workers.tasks("portfolio", (portfolio,))
+        await workers.tasks("lab", (lab,))
+        await workers.tasks("forward", (forward,))
+        await workers.tasks("eurusd_forward", (eurusd_forward,))
+        await workers.tasks("connected", (connected,))
+        await workers.step("arrival_capture", finish_cleanup(stop_arrival()), timeout=SHUTDOWN_STEP_TIMEOUT * 1.2)
+        await workers.tasks("monitor", (monitor,))
+        await workers.tasks("history", (history,))
+
+    async def shutdown():
+        try:
+            await drain()
+        finally:
+            await workers.join()
+
     try:
         await app.state.rolling.resume()
         yield
     finally:
         stop.set()
-        outer_cancel: asyncio.CancelledError | None = None
-        capture_stopped = False
-        history_awaited = False
+        await finish_cleanup(shutdown())
 
-        async def _run_optional(factory):
-            nonlocal outer_cancel
-            if outer_cancel is not None:
-                return
-            try:
-                await factory()
-            except asyncio.CancelledError as exc:
-                current = asyncio.current_task()
-                if current is not None and current.cancelling() > 0:
-                    outer_cancel = exc
-                else:
-                    log.warning("Shutdown step was cancelled internally")
 
-        async def _stop_capture():
-            nonlocal capture_stopped
-            await _run_shutdown_step(
-                "arrival_capture",
-                app.state.arrival_capture.stop(),
-                timeout=SHUTDOWN_STEP_TIMEOUT * 1.2,
-            )
-            capture_stopped = True
-
-        async def _stop_history():
-            nonlocal history_awaited
-            await _await_tasks("history", (history,))
-            history_awaited = True
-
-        try:
-            await _run_optional(lambda: _await_tasks("paper_workers", (paper, trials, shadow, ranking, walking, activation)))
-            await _run_optional(lambda: _run_shutdown_step("rolling", app.state.rolling.shutdown()))
-            # A stalled delivery must not hold the recording and account shutdown path.
-            await _run_optional(lambda: _await_tasks("mobile", (mobile,), cancel_first=True))
-            await _run_optional(lambda: _await_tasks("routine_collector", (routine, collector), cancel_first=(routine,)))
-            await _run_optional(lambda: _run_shutdown_step("safety_monitor", market_routes.safety.monitor.shutdown()))
-            await _run_optional(lambda: _run_shutdown_step("markets_recorder", app.state.markets_recorder.shutdown()))
-            await _run_optional(lambda: _run_shutdown_step("quote_recorder", app.state.quote_recorder.shutdown()))
-            await _run_optional(lambda: _run_shutdown_step("broker_monitor", app.state.broker_monitor.shutdown()))
-            await _run_optional(lambda: _await_tasks("schedule", (schedule,)))
-            await _run_optional(lambda: _await_tasks("ops", (ops,)))
-            await _run_optional(lambda: _await_tasks("watches", (watches,)))
-            await _run_optional(lambda: _await_tasks("automation", (automation,)))
-            await _run_optional(lambda: _await_tasks("portfolio", (portfolio,)))
-            await _run_optional(lambda: _await_tasks("lab", (lab,)))
-            await _run_optional(lambda: _await_tasks("forward", (forward,)))
-            await _run_optional(lambda: _await_tasks("eurusd_forward", (eurusd_forward,)))
-            await _run_optional(lambda: _await_tasks("connected", (connected,)))
-            await _run_optional(_stop_capture)
-            await _run_optional(lambda: _await_tasks("monitor", (monitor,)))
-            await _run_optional(_stop_history)
-        finally:
-            if not capture_stopped or not history_awaited:
-                current = asyncio.current_task()
-                uncancelled = 0
-                if current is not None:
-                    while current.cancelling() > 0:
-                        current.uncancel()
-                        uncancelled += 1
-                try:
-                    if not capture_stopped:
-                        await _stop_capture()
-                    if not history_awaited:
-                        await _stop_history()
-                finally:
-                    if current is not None and uncancelled:
-                        for _ in range(uncancelled):
-                            current.cancel()
-            if outer_cancel is not None:
-                raise outer_cancel
 app=FastAPI(title='TradeForge Local API',version='0.1.0',lifespan=lifespan)
 app.add_middleware(ObservationOnly, research=True)
 from .plan_paper import router as paper_router

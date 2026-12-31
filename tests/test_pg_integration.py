@@ -298,3 +298,36 @@ def test_pg16_check_pg_schema_and_event_emit_writer_guards(pg16_env):
             )
         assert exc_info.value.status_code == 409
         conn.rollback()
+
+
+def test_aggregate_projection_equivalence_and_rollback(pg16_env):
+    from tradeforge.pg_profile import profile_reads
+
+    key = "test:π%'?"
+    with profile_reads() as samples, closing(Research(pg16_env["sqlite_db"])) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("INSERT INTO trades(id,symbol,direction,status,created_at,updated_at) "
+                     "VALUES(?,'EURUSD','BUY','PLANNED','a','b')", (key,))
+        conn.execute("INSERT INTO lab_studies(id,spec,created_at) VALUES(?,'{}','a')", (key,))
+        conn.execute("INSERT INTO lab_jobs(study,revision,status,updated_ms) VALUES(?,1,'PAUSED',0)", (key,))
+        for i, status in enumerate(("done", "Active", "Ā", "Active", "DONE", "")):
+            conn.execute("INSERT INTO archive_page(job,page,payload,status) VALUES(?,?,'{}',?)", (key, i, status))
+        for sql, args in [
+            ("SELECT status,count(*) n FROM archive_page WHERE job=? GROUP BY status", (key,)),
+            ("SELECT status,count(*) n FROM archive_page WHERE job=? GROUP BY status", ("absent",)),
+            ("SELECT status,count(*) AS n FROM lab_jobs GROUP BY status", ()),
+            ("SELECT COUNT(*) AS total, COUNT(CASE WHEN status='PLANNED' THEN 1 END) AS active FROM trades", ()),
+        ]:
+            native = conn.execute(sql, args).fetchall()
+            assert samples[-1].route == "postgres" and not samples[-1].rows
+            projected = conn.execute(sql + " /* compare */", args).fetchall()
+            assert samples[-1].route == "projection" and samples[-1].tables == 1
+            assert samples[-1].rows and samples[-1].projection_bytes > 0
+            assert native == projected
+            assert [dict(row) for row in native] == [dict(row) for row in projected]
+        conn.rollback()
+        assert not conn.execute("SELECT id FROM trades WHERE id=?", (key,)).fetchall()
+        assert not conn.execute("SELECT status FROM archive_page WHERE job=?", (key,)).fetchall()
+    assert any(s.route == "pool" for s in samples)
+    assert any(s.family == "rollback" for s in samples)
+    assert key not in repr(samples)

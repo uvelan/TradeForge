@@ -11,6 +11,26 @@ The migrated Windows profile uses PostgreSQL 16 in the dedicated TradeForge WSL 
 * This is a Windows profile binding. In the same Python interpreter, `tradeforge.postgres.vault()` locates the connection settings and `active.json`. Three password files use Windows current-user DPAPI. The app role cannot create tables or change the migration receipts. The reader role has SELECT privileges. The migration role owns the database.
 * Keep the checkout on PostgreSQL-aware code. At the original SQLite paths, small markers prevent older binaries from using stale databases. Never remove the binding or markers as a way to recover from an outage. Local read-only originals have the suffix `.pre-postgres-<id>`.
 
+## Storage decision for the isolated paper rehearsal
+
+Keep PostgreSQL authoritative for the migrated research, catalog and cache stores. The research adapter now executes the exact archive progress, lab job status and trade count aggregates on PostgreSQL. It preserves ordering and parameter restrictions. Unsupported shapes keep their previous read path. For targeted diagnostics, `tradeforge.pg_profile.profile_reads()` records a bounded list of query families, routes, durations, projection sizes and exception classes. It omits SQL text, parameters and exception messages.
+
+On disposable PostgreSQL 16 tables, two warmups followed by 100 measurements per variant produced matching outputs. Treat these as local measurements of three queries. They do not predict full API latency.
+
+| Query | Previous median / p95 in ms | Native median / p95 in ms |
+|---|---:|---:|
+| Archive progress | 34.806 / 39.040 | 1.095 / 1.438 |
+| Lab job status | 2.189 / 2.641 | 0.272 / 0.309 |
+| Trade counts | 3.914 / 4.987 | 0.281 / 0.315 |
+
+**Decision recorded 31 December 2026 by the implementation coordinator following independent operational review.** Retain SQLite for the [synthetic controller](implementation/paper-runner/README.md). Its writer is confined to one disposable profile. A pulse and the matching books commit together. An independent witness lets recovery detect an interrupted publication. Moving this writer to a service would add a database availability dependency and require a new ownership and recovery protocol. The synthetic controller has no operating feed, account or order authority.
+
+The rehearsal rejected a second launcher, settled each synthetic book once and preserved the checkpoint, decision identities and stop intent through a consistent restore. Lock and owner-loss tests cover bounded retries and expired authority. An unavailable file, storage exhaustion or a prolonged lock can still interrupt recording. Never infer current authority from restored health or start a competing writer.
+
+For recovery, wait for a confirmed stop, both books flat and every writer released. Fence launchers, back up both databases consistently and preserve the complete runtime metadata and stop markers at the same checkpoint. Verify integrity, the entire event sequence, timestamps, digests, witness, epoch, origin, pending exposure, losses and fees. A tested restore uses the original profile identity and path. Preserve the original evidence separately. A missing or conflicting witness requires reconciliation. Follow the controller runbook for the single verifiable lag case.
+
+This decision covers the isolated fixture only. A shared operating binding would require a common writer fence, a verified outage and contention rehearsal, a separate storage decision and an approved transition. There is no migration or fallback writer for the operating campaign in this change.
+
 ## Normal checks
 
 Use PowerShell at the project root, signed in as the migration user.

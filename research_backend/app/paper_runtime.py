@@ -7,6 +7,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import ValidationError
 
+from .worker_lifecycle import owned_thread
 from . import db, paper_cycle, paper_desk as desk, paper_goals, paper_orders, paper_session
 from .markets import instrument_registry as registry, providers, stream_plan
 from .markets.contracts import check, digest
@@ -281,7 +282,7 @@ class Worker:
     async def _monitor(self, stop, pool):
         while not stop.is_set():
             try:
-                self.health = await asyncio.to_thread(tick,self.observer.owners,pool,stop.is_set)
+                self.health = await owned_thread(tick,self.observer.owners,pool,stop.is_set)
             except Exception as exc:
                 log.exception(
                     "Paper worker tick failed (%s)",
