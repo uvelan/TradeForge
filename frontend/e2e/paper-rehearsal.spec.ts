@@ -30,3 +30,24 @@ test('synthetic receipts keep the two venue books and protective state distinct'
   await expect(page.locator('section').filter({has:page.getByRole('heading',{name:'NSE',exact:true})})).toContainText('₹1.15');
   await expect(page.locator('section').filter({has:page.getByRole('heading',{name:'BSE',exact:true})})).toContainText('DUE_UNPRICED');
 });
+
+test('the isolated API exposes only an explicitly bound rehearsal', async ({page, request}) => {
+  const response = await request.get('/api/paper-rehearsal');
+  expect(response.headers()['cache-control']).toBe('no-store');
+  if (!process.env.TRADEFORGE_REHEARSAL_DIR) {
+    expect(response.status()).toBe(404);
+    return;
+  }
+  expect(response.status()).toBe(200);
+  const view = await response.json();
+  expect(view).toMatchObject({source:'SYNTHETIC', order_authority:false, enabled:false, paper_only:true});
+  await page.goto('/?paper-rehearsal');
+  await expect(page.getByText('Run '+view.campaign, {exact:false})).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Checkpoint '+view.checkpoint);
+  for (const venue of ['NSE','BSE']) {
+    const section = page.locator('section').filter({has:page.getByRole('heading',{name:venue,exact:true})});
+    const value = new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR'})
+      .format(view.books[venue].net_paise/100);
+    await expect(section).toContainText(value);
+  }
+});
