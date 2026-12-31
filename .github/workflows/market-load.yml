@@ -3,6 +3,10 @@ name: TradeForge manual market load
 on:
   push:
     branches: [codex/connected-markets-india, codex/india-paper-integrity]
+  # Explicitly opt a same-repository review branch into the full offline suite.
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       suite:
@@ -21,6 +25,11 @@ concurrency:
 
 jobs:
   load:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       startsWith(github.head_ref, 'feat/TF-V31-') &&
+       contains(github.event.pull_request.labels.*.name, 'market-load'))
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
