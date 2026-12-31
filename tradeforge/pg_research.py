@@ -12,6 +12,7 @@ import psycopg
 from psycopg.pq import TransactionStatus
 from sqlalchemy.pool import QueuePool
 
+from . import pg_profile
 from .postgres import open_pg
 from .pg_snapshot import metadata, copy_rows
 
@@ -22,6 +23,27 @@ SPECIAL = re.compile(r"\b(json\w*|smt_knowledge_time|smt_paired_instant|snapshot
                      r"journal_casefold|instr|printf|glob|collate|strftime|rowid|sqlite_master|"
                      r"ifnull|datetime|group|having|union|except|intersect|like|with|"
                      r"case|cast|iif|group_concat|substr|typeof)\b|\bis\s+\?",re.I)
+
+
+# Only these exact statements have a differential test on both engines.
+# Explicit C ordering reproduces SQLite's binary ordering for status text.
+_ARCHIVE = "SELECT status,count(*) n FROM archive_page WHERE job=? GROUP BY status"
+_LAB = "SELECT status,count(*) AS n FROM lab_jobs GROUP BY status"
+_TRADES = "SELECT COUNT(*) AS total, COUNT(CASE WHEN status='PLANNED' THEN 1 END) AS active FROM trades"
+_FAMILIES = {_ARCHIVE: "archive_progress", _LAB: "lab_health", _TRADES: "trade_counts"}
+
+
+def _native_aggregate(sql, args):
+    if sql == _ARCHIVE:
+        # Preserve SQLite binding and type errors for unsupported inputs.
+        if not (isinstance(args, (tuple, list)) and len(args) == 1
+                and type(args[0]) is str and "\x00" not in args[0]):
+            return None
+    elif sql not in (_LAB, _TRADES) or args != ():
+        return None
+    if sql == _TRADES:
+        return sql
+    return sql + ' ORDER BY status COLLATE "C" NULLS FIRST'
 
 
 class Row(tuple):
@@ -261,7 +283,12 @@ class Research:
         self.total_changes = 0
         self.lock_ms = 10000
         self.locked = False
-        self.handle = None if reader else POOL.connect()
+        samples = pg_profile.active()
+        if not reader and samples is not None:
+            with pg_profile.measure(samples, "checkout", "pool"):
+                self.handle = POOL.connect()
+        else:
+            self.handle = None if reader else POOL.connect()
         self.pg = open_pg("research","reader") if reader else self.handle.driver_connection
         try:
             # A dropped connection must never cause an automatic transaction replay.
@@ -304,6 +331,18 @@ class Research:
         else:
             self.commit()
 
+    def _transaction_started(self):
+        samples = pg_profile.active()
+        self._timing = None if samples is None else (samples, pg_profile.perf_counter_ns())
+
+    def _transaction_ended(self, action):
+        timing = getattr(self, "_timing", None)
+        self._timing = None
+        if timing and timing[0] is pg_profile.active():
+            timing[0].append(pg_profile.Measurement(
+                action, "transaction", pg_profile.perf_counter_ns() - timing[1]
+            ))
+
     def commit(self):
         # COMMIT on a failed PostgreSQL transaction silently rolls it back.
         if self.pg.info.transaction_status == TransactionStatus.INERROR:
@@ -311,11 +350,13 @@ class Research:
             raise sqlite3.OperationalError("PostgreSQL transaction aborted before commit")
         if self.in_transaction:
             self.pg.execute("COMMIT")
+            self._transaction_ended("commit")
         self.locked = False
 
     def rollback(self):
         if self.in_transaction:
             self.pg.execute("ROLLBACK")
+            self._transaction_ended("rollback")
         self.locked = False
 
     def create_function(self,*args,**kwargs):
@@ -330,6 +371,7 @@ class Research:
     def _write(self):
         if not self.in_transaction:
             self.pg.execute("BEGIN")
+            self._transaction_started()
         if not self.locked:
             self.pg.execute(f"SET LOCAL lock_timeout = '{self.lock_ms}ms'")
             self.pg.execute("SELECT pg_advisory_xact_lock(%s)", (WRITER,))
@@ -349,6 +391,13 @@ class Research:
 
     def _run(self, query, args):
         query = query.strip()
+        samples = pg_profile.active()
+        if samples is not None and query.upper().startswith(("SELECT", "WITH")):
+            with pg_profile.measure(samples, _FAMILIES.get(query, "other"), "postgres") as entry:
+                return self._dispatch(query, args, entry)
+        return self._dispatch(query, args, None)
+
+    def _dispatch(self, query, args, entry):
         upper = query.upper()
         try:
             if _BUSY_TIMEOUT_PRAGMA.match(upper):
@@ -370,14 +419,22 @@ class Research:
                 self._write()
                 return self.pg.execute("SELECT 1")
             if upper=="BEGIN":
-                return self.pg.execute("BEGIN ISOLATION LEVEL REPEATABLE READ")
+                cursor = self.pg.execute("BEGIN ISOLATION LEVEL REPEATABLE READ")
+                self._transaction_started()
+                return cursor
             if upper.startswith(("SAVEPOINT ","RELEASE ","ROLLBACK TO ")):
                 return self.pg.execute(query)
             if upper.startswith(("SELECT","WITH","PRAGMA TABLE_INFO")):
                 if "round(sum(net_r),4)" in query and "json_extract" not in query:
                     query = query.replace("round(sum(net_r),4)", "round(sum(net_r)::numeric,4)::float8")
                 elif SPECIAL.search(query) or upper.startswith("PRAGMA") or self.functions[2:]:
-                    return self._legacy_read(query,args)
+                    native = None if self.functions[2:] else _native_aggregate(query, args)
+                    if native is None:
+                        if entry is not None:
+                            entry.route = "projection"
+                            return self._legacy_read(query, args, entry)
+                        return self._legacy_read(query, args)
+                    query = native
             elif upper.startswith(("INSERT","UPDATE","DELETE")):
                 self._write()
                 query = write_sql(query)
@@ -391,7 +448,7 @@ class Research:
         except psycopg.Error as error:
             translate(error)
 
-    def _legacy_read(self, query, args):
+    def _legacy_read(self, query, args, entry=None):
         # SQLite's authorizer identifies tables referenced by views, subqueries
         # and CTEs. It never authorizes mutations of the projection by callers.
         local = sqlite3.connect(":memory:")
@@ -420,6 +477,12 @@ class Research:
             local.set_authorizer(None)
             for name in names:
                 copy_rows(self.pg, "research", local, name, spec["tables"][name])
+            if entry is not None:
+                entry.tables = len(names)
+                entry.rows = local.total_changes
+                # Allocated SQLite pages include schema and unused space, not wire bytes.
+                entry.projection_bytes = (local.execute("PRAGMA page_count").fetchone()[0]
+                                          * local.execute("PRAGMA page_size").fetchone()[0])
             local.execute("PRAGMA query_only=ON")
             cursor = local.execute(query, args)
             try:

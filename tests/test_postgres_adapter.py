@@ -488,3 +488,31 @@ def test_case_literal_and_commented_predicate_translation():
     assert write_sql(searched) == searched.replace("?", "(? <> 0)")
     nested = "SELECT CASE WHEN ? THEN CASE 'x' WHEN ? THEN 1 END ELSE 0 END"
     assert write_sql(nested) == nested.replace("?", "(? <> 0)", 1)
+
+
+def test_aggregate_opt_in_is_exact_and_preserves_fallback():
+    from tradeforge.pg_research import _ARCHIVE, _LAB, _TRADES, _native_aggregate
+
+    assert _native_aggregate(_LAB, ()).endswith('COLLATE "C" NULLS FIRST')
+    assert _native_aggregate(_TRADES, ()) == _TRADES
+    assert _native_aggregate(_TRADES.replace("PLANNED", "planned"), ()) is None
+    for args in [(None,), ("x\x00y",), (2,), (), ("x", "y"), {"job": "x"}]:
+        assert _native_aggregate(_ARCHIVE, args) is None
+    assert _native_aggregate(_ARCHIVE + " LIMIT 1", ("x",)) is None
+
+
+def test_read_profile_is_bounded_and_never_records_parameters_or_error_text():
+    from tradeforge import pg_profile
+
+    assert pg_profile.active() is None
+    with pg_profile.profile_reads(1) as outer:
+        with pg_profile.measure(outer, "other", "postgres"):
+            pass
+        with pg_profile.profile_reads() as inner:
+            assert pg_profile.active() is inner
+        assert pg_profile.active() is outer
+        with pytest.raises(ValueError), pg_profile.measure(outer, "other", "projection"):
+            raise ValueError("do-not-log")
+        assert len(outer) == 1 and outer[0].error == "ValueError"
+        assert "do-not-log" not in repr(outer)
+    assert pg_profile.active() is None
