@@ -98,6 +98,23 @@ def changes(base, head):
     return base, paths
 
 
+
+def verify_chromium():
+    # The default headless shell may differ from chromium.executablePath().
+    # Exercise the pinned package's real launcher without navigating or installing.
+    probe = (
+        "require('./node_modules/@playwright/test').chromium.launch({headless:true})"
+        ".then(browser => browser.close()).catch(error => {console.error(error.message); process.exitCode=1})"
+    )
+    try:
+        subprocess.run(["node", "-e", probe], cwd=UI, check=True, timeout=45)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError(
+            "Locked Chromium could not launch. In frontend run "
+            "node node_modules/@playwright/test/cli.js install chromium and verify OS dependencies."
+        ) from exc
+
+
 def dependencies(jobs, *, without_mt5=False):
     if not jobs:
         return
@@ -124,6 +141,10 @@ def dependencies(jobs, *, without_mt5=False):
     for key in ("dependencies", "devDependencies"):
         if lock[""][key] != package[key]:
             raise ValueError("package.json and package-lock.json disagree")
+        for name, pin in package[key].items():
+            resolved = lock.get(f"node_modules/{name}", {}).get("version")
+            if not resolved or resolved != pin:
+                raise ValueError(f"Resolved version for {name} must match exact pin {pin}")
     installed = json.loads((UI / "node_modules/.package-lock.json").read_text())["packages"]
     for path, expected in lock.items():
         if not path or (expected.get("optional") and path not in installed):
@@ -132,6 +153,8 @@ def dependencies(jobs, *, without_mt5=False):
         if (installed.get(path, {}).get("version") != expected["version"] or not manifest.is_file()
                 or json.loads(manifest.read_text(encoding="utf-8"))["version"] != expected["version"]):
             raise ValueError(f"Run npm ci in frontend. Dependency mismatch at {path}")
+    if set(jobs).intersection((*BROWSERS, "offline", "paired", "midnight", "midnight-fixtures")):
+        verify_chromium()
 
 
 def command(job, output, repeats):

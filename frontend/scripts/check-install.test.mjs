@@ -22,6 +22,11 @@ test('detects manifest, hidden lock and installed version drift before Vite star
   save('node_modules/fixture/package.json',pkg);
   save('node_modules/.package-lock.json',{packages:{}});
   assert.throws(() => checkInstall(dir), /fixture/);
+  const stale = {version:'0.9.0'};
+  save('package-lock.json',{packages:{'':manifest,'node_modules/fixture':stale}});
+  save('node_modules/.package-lock.json',{packages:{'node_modules/fixture':stale}});
+  save('node_modules/fixture/package.json',stale);
+  assert.throws(() => checkInstall(dir), /exact pin 1.0.0/);
   save('package.json',{});
   assert.throws(() => checkInstall(dir), /disagree/);
 });

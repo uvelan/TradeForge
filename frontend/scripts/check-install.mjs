@@ -23,7 +23,10 @@ export function checkInstall(directory = root) {
     for (const name of Object.keys(manifest[group] ?? {})) {
       const location = 'node_modules/' + name;
       const version = expected[location]?.version;
-      if (!version || installed[location]?.version !== version ||
+      if (!version || version !== manifest[group][name]) {
+        throw new Error('Resolved version for ' + name + ' must match exact pin ' + manifest[group][name] + '.');
+      }
+      if (installed[location]?.version !== version ||
           parse(resolve(modules, name, 'package.json')).version !== version) {
         throw new Error('Unexpected installation for ' + name + ' (expected ' + version + ').');
       }

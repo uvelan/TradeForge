@@ -94,6 +94,8 @@ def compare(records, expected):
         require(group in SCHEDULE and group not in groups, f"Unknown or duplicate producer {group}")
         require(row["identity"] == expected, f"{group}: wrong revision, inputs or attempt")
         require(row["status"] == "PASS", f"{group}: unsuccessful producer")
+        if group in ("control", "smoke"):
+            require(row.get("public_head") == expected["sha"], f"{group}: missing public data receipt")
         jobs = row["jobs"]
         require(set(jobs) == set(SCHEDULE[group]), f"{group}: incomplete job manifest")
         for job, outcome in jobs.items():
@@ -106,6 +108,7 @@ def compare(records, expected):
             actual = unique(outcome["executed"], f"{group}/{job} outcomes")
             if job == "backend":
                 require(set(runner.LINUX_WORKERS) <= collection, "Missing Linux integration identities")
+                require(set(ALLOWED) <= collection, "Missing required Windows fixture identities")
                 portable = collection.difference(runner.LINUX_WORKERS)
                 require(actual <= portable, "Unknown or Linux-only Windows outcome")
                 if group == "control":
@@ -161,15 +164,18 @@ def publish(root, group):
                    for job, ports in zip(names, runner.allocate_ports(len(names)), strict=True)]
         runner.checkpoint(root / "results.json", {"results": results})
         checked_results(results, names)
+    public_head = None
     if group in ("control", "smoke"):
         preview = load(root / "public.json")
         require(preview["status"] == "PASS" and preview["head"] == stamp["sha"] and preview["completed"],
                 "Missing public data receipt")
+        public_head = preview["head"]
     require(stamp == identity(), "Producer checkout changed")
     by_job = {row["job"]: row for row in results}
     jobs = {job: receipt(job, base if group in BACKENDS else base / job, by_job.get(job))
             for job in names}
-    runner.checkpoint(root / "trial.json", dict(identity=stamp, group=group, status="PASS", jobs=jobs))
+    runner.checkpoint(root / "trial.json", dict(identity=stamp, group=group, status="PASS",
+                                               public_head=public_head, jobs=jobs))
 
 
 def main():

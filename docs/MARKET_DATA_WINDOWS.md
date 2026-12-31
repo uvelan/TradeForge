@@ -22,11 +22,12 @@ git merge-base --is-ancestor 169bac169b2e206c5be36830791ff3998b73264a HEAD
 git diff --check 169bac169b2e206c5be36830791ff3998b73264a HEAD
 python -m venv "$root/venv"
 $python = "$root/venv/Scripts/python.exe"
-& $python -m pip install -r requirements.lock
+& $python -m scripts.dependency_profiles --verification --out "$root/verification.lock"
+& $python -m pip install --require-hashes -r "$root/verification.lock"
 & $python -m pip check
 ```
 
-Use the installed Python 3.13 executable directly if needed. Capture command lines, stdout, stderr, actual exit codes and durations for all steps. Fail the corresponding check on a nonzero exit. Do not mask failures with a logging pipeline.
+The [verification profile](implementation/environment/README.md) combines the runtime and developer locks for pytest and its supporting tools. For the public-only Windows verifier add `--public` to profile generation to omit the MT5 package and use `--windows-public`. Keep the import guard below in either case. Use the installed Python 3.13 executable directly if needed. Capture command lines, stdout, stderr, actual exit codes and durations for all steps. Fail the corresponding check on a nonzero exit. Do not mask failures with a logging pipeline.
 
 ## 2. Isolate the terminal and storage
 
@@ -54,7 +55,7 @@ When previously approved pinned T10 inputs are available, set TRADEFORGE_T10_SOU
 & $python scripts/verify_recording_engine.py
 Set-Location frontend
 npm.cmd ci
-npx.cmd playwright install chromium
+node node_modules/@playwright/test/cli.js install chromium
 npm.cmd test
 npm.cmd run build
 npm.cmd run e2e -- --retries=0

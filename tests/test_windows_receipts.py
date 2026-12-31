@@ -31,7 +31,21 @@ def records():
                 item.update(exit_code=0, seconds=2.3)
             jobs[name] = item
         groups[group] = dict(identity=copy.deepcopy(IDENTITY), group=group, status="PASS", jobs=jobs)
+        if group in ("control", "smoke"):
+            groups[group]["public_head"] = IDENTITY["sha"]
     return groups
+
+
+@pytest.mark.parametrize("missing", trial.ALLOWED)
+def test_identical_omission_in_both_collections_fails(missing):
+    producers = records()
+    for group in ("control", *trial.BACKENDS):
+        backend = producers[group]["jobs"]["backend"]
+        for field in ("collection", "executed", "skips"):
+            if missing in backend[field]:
+                backend[field].remove(missing)
+    with pytest.raises(ValueError, match="Missing required Windows fixture"):
+        trial.compare(producers.values(), IDENTITY)
 
 
 def test_trial_covers_whole_verifier():
@@ -42,6 +56,8 @@ def test_trial_covers_whole_verifier():
 
 @pytest.mark.parametrize("change", [
     lambda r: r.pop("recording"),
+    lambda r: r["control"].pop("public_head"),
+    lambda r: r["smoke"].update(public_head="stale"),
     lambda r: r["smoke"]["jobs"].pop("restart"),
     lambda r: r["smoke"]["jobs"]["restart"].pop("exit_code"),
     lambda r: r["smoke"]["jobs"]["unit"].update(exit_code=1),

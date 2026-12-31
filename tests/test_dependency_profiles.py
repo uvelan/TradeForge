@@ -97,3 +97,55 @@ def test_preview_includes_both_lock_digests(tmp_path, monkeypatch):
     before = market_preview.build_identity("same")
     locks(tmp_path, dev=DEV.replace("9.2.0", "9.2.1"))
     assert market_preview.build_identity("same") != before
+
+
+def frontend(root, resolved="1.0.0"):
+    ui = root / "frontend"
+    modules = ui / "node_modules"
+    (modules / "fixture").mkdir(parents=True)
+    manifest = {"dependencies": {"fixture": "1.0.0"}, "devDependencies": {}}
+    record = {"version": resolved}
+    lock = {"packages": {"": manifest, "node_modules/fixture": record}}
+    (ui / "package.json").write_text(json.dumps(manifest))
+    (ui / "package-lock.json").write_text(json.dumps(lock))
+    (modules / ".package-lock.json").write_text(json.dumps(lock))
+    (modules / "fixture/package.json").write_text(json.dumps(record))
+    return ui
+
+
+def test_frontend_requires_direct_pin_even_if_resolved_and_installed_agree(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "UI", frontend(tmp_path, "0.9.0"))
+    monkeypatch.setattr(runner, "profile", lambda *args, **kwargs: {})
+    monkeypatch.setattr(runner.shutil, "which", lambda name: name)
+    with pytest.raises(ValueError, match="exact pin 1.0.0"):
+        runner.dependencies(["build"])
+
+
+def test_browser_prerequisite_only_for_browser_jobs(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "UI", frontend(tmp_path))
+    monkeypatch.setattr(runner, "profile", lambda *args, **kwargs: {})
+    monkeypatch.setattr(runner.shutil, "which", lambda name: name)
+
+    def unavailable(command, **kwargs):
+        assert command[:2] == ["node", "-e"]
+        assert "./node_modules/@playwright/test" in command[2]
+        assert kwargs["cwd"] == runner.UI
+        raise FileNotFoundError("no browser")
+
+    monkeypatch.setattr(runner.subprocess, "run", unavailable)
+    runner.dependencies(["backend", "restart", "build", "unit"])
+    for job in (*runner.BROWSERS, "paired", "midnight", "offline", "midnight-fixtures"):
+        with pytest.raises(ValueError, match="Locked Chromium"):
+            runner.dependencies([job])
+
+
+@pytest.mark.parametrize("kind", ["is_symlink", "is_junction"])
+def test_install_rejects_shared_modules_before_any_changes(tmp_path, monkeypatch, kind):
+    from scripts import terminal
+
+    monkeypatch.setattr(terminal, "FRONTEND", tmp_path)
+    monkeypatch.setattr(terminal.sys, "prefix", str(tmp_path / "env"))
+    monkeypatch.setattr(type(tmp_path), kind, lambda target: target == tmp_path / "node_modules")
+    monkeypatch.setattr(terminal.subprocess, "run", lambda *a, **kw: pytest.fail("installer invoked"))
+    with pytest.raises(ValueError, match="dedicated node_modules"):
+        terminal.install(tmp_path / "profile", False)

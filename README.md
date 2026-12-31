@@ -36,7 +36,7 @@ From the repository root, using 64-bit Python 3.13 and Node 24:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.lock
+.\.venv\Scripts\python.exe -m pip install --require-hashes -r requirements.lock
 npm --prefix frontend ci
 .\start-api.ps1
 ```
@@ -63,15 +63,25 @@ See the [offline Forex guide](docs/FOREX_RELEASE.md) for draft assessment, recor
 
 ## Verify
 
-For a clean checkout with dependencies installed, preview the [local verification runner](docs/LOCAL_VERIFICATION.md) with `python scripts/verify_changes.py --base <previously-tested-commit> --plan`. Remove `--plan` to run the selected checks. Use `--full` for the automated regression suite.
+Use a clean worktree with its own frontend dependencies. The runtime environment above omits pytest. Create a separate public [verification environment](docs/implementation/environment/README.md) for the checks below. Stop on any failed step.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q
+$root = Join-Path $env:TEMP ('tf-verify-' + [guid]::NewGuid().ToString('N'))
+python -m venv "$root/venv"
+$python = "$root/venv/Scripts/python.exe"
+& $python -m scripts.dependency_profiles --public --verification --out "$root/public.lock"
+& $python -m pip install --require-hashes -r "$root/public.lock"
+& $python -m pip check
+$env:TRADEFORGE_STORAGE = "$root/profile"
+$env:TRADEFORGE_DATA_DIR = "$root/profile/research"
+$env:TRADEFORGE_E2E_PYTHON = $python
+npm --prefix frontend ci
+& $python -m pytest -q
 npm --prefix frontend run build
 npm --prefix frontend test
 Set-Location frontend
-npx playwright install chromium
+node node_modules/@playwright/test/cli.js install chromium
 npm run e2e
 ```
 
-The browser suite starts isolated servers. Free ports 8000 and 4180 before running it. See the [credential migration guide](docs/CREDENTIAL_MIGRATION.md) for scoped secrets (`TRADEFORGE_OPENAI_API_KEY` exclusively) and hardened DPAPI vaults, and the [implementation status](docs/IMPLEMENTATION_STATUS.md) for coverage and outstanding work.
+For the complete public Windows cycle run `& $python scripts/verify_changes.py --windows-public` from the repository root. See [local verification](docs/LOCAL_VERIFICATION.md) for targeted checks and full private-archive prerequisites. The browser suite starts isolated servers. Free ports 8000 and 4180 before running it. See the [credential migration guide](docs/CREDENTIAL_MIGRATION.md) for scoped secrets (`TRADEFORGE_OPENAI_API_KEY` exclusively) and hardened DPAPI vaults, and the [implementation status](docs/IMPLEMENTATION_STATUS.md) for coverage and outstanding work.

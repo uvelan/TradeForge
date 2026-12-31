@@ -43,6 +43,9 @@ def install(storage, upgrade, *, without_mt5=False):
         or sys.maxsize <= 2**32
     ):
         raise ValueError("Activate a dedicated 64-bit Python 3.13 virtual environment")
+    modules = FRONTEND / "node_modules"
+    if modules.is_symlink() or modules.is_junction():
+        raise ValueError("Use a dedicated node_modules directory. Refusing to modify a link or junction.")
     npm = shutil.which("npm.cmd") or shutil.which("npm")
     if (
         not npm
