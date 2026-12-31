@@ -47,6 +47,7 @@ class _Venue:
             if decision != old.get(key):
                 self.changes.append({
                     "id": f"{venue}:{last['day']}:{key}:{row['seq']}",
+                    "decision_id": f"{venue}:{last['day']}:{key}",
                     "state": decision["state"], "reason": decision.get("reason"),
                     "event_ms": decision["at"], "recorded_ms": row["at"],
                 })
@@ -129,6 +130,7 @@ class _Window:
         elapsed = (at - self.start) // MINUTE
         return {
             "source": "SYNTHETIC", "campaign": state["campaign"], "revision": state["revision"],
+            "binding_version": controller.engine.BINDING.version, "enabled": state["enabled"],
             "number": self.index + 1, "start_ms": self.start, "end_ms": self.start + DAY, "as_of": at,
             "checkpoint": state["seq"], "last_ms": state["at"], "phase": state["phase"],
             "healthy": state["healthy"], "heartbeat_current": state["heartbeat_current"],

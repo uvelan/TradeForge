@@ -9,7 +9,7 @@ type Book = {
   decisions: {id: string; state: string; reason: string | null}[];
 };
 type Evidence = {
-  source: 'SYNTHETIC'; revision: string; number: number; checkpoint: number; phase: string;
+  source: 'SYNTHETIC'; revision: string; campaign: string; binding_version: 1; enabled: false; number: number; checkpoint: number; phase: string;
   as_of: number; last_ms: number; heartbeat_current: boolean; healthy: boolean; halt: boolean;
   paper_only: true; order_authority: false; books: Record<'NSE'|'BSE', Book>;
 };
@@ -34,6 +34,7 @@ export default function PaperRehearsal() {
         if (!result.ok) throw new Error();
         const value: Evidence = await result.json();
         if (value.source !== 'SYNTHETIC' || value.paper_only !== true || value.order_authority !== false
+            || value.enabled !== false || value.binding_version !== 1 || !value.campaign
             || !value.books?.BSE || !value.books.NSE) throw new Error();
         if (!disposed) { setFailure(''); setReport(value); }
       } catch {
@@ -56,6 +57,7 @@ export default function PaperRehearsal() {
       <p role="status">Window {report.number} · Checkpoint {report.checkpoint} · {report.phase} · {
         report.halt ? 'Halted' : report.healthy ? 'Healthy' : 'Admissions unavailable'
       }</p>
+      <p>Run {report.campaign} · Binding v{report.binding_version} · Feed disabled</p>
       <p>Last checkpoint {time.format(report.last_ms)} IST · Heartbeat {report.heartbeat_current ? 'current' : 'unconfirmed'} · Build {report.revision.slice(0, 10)}</p>
       <div className="rehearsal-books">{(['NSE','BSE'] as const).map(venue => {
         const book = report.books[venue];

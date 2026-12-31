@@ -80,6 +80,7 @@ def test_report_api_is_disabled_by_default_and_never_uses_request_paths(tmp_path
     response = api.get(url)
     assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
     assert response.json()["source"] == "SYNTHETIC"
+    assert response.json()["binding_version"] == 1 and response.json()["enabled"] is False
     assert "expected" not in response.text and str(tmp_path) not in response.text
 
 
@@ -94,6 +95,7 @@ def test_every_transition_and_due_without_bid_are_visible():
     book = reporting.window(second, [first, second], second["at"])["books"]["NSE"]
     assert [d["state"] for d in book["decisions"]] == ["PENDING", "FILLED"]
     assert len({d["id"] for d in book["decisions"]}) == 2
+    assert len({d["decision_id"] for d in book["decisions"]}) == 1
     assert book["open"] == book["unpriced"] == 1 and book["due"]
 
 
