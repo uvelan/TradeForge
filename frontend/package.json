@@ -12,12 +12,9 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@emotion/react": "11.14.0",
-    "@emotion/styled": "11.14.1",
     "@fontsource-variable/dm-sans": "5.3.1",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@fontsource-variable/space-grotesk": "5.3.1",
-    "@mui/material": "9.6.0",
     "lightweight-charts": "5.4.0",
     "lucide-react": "1.96.0",
     "react": "19.3.1",

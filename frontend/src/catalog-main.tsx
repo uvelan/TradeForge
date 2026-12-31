@@ -8,45 +8,24 @@ import './local-fonts.css';
 import './scrollbars.css';
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Alert, Box, Button, Chip, CssBaseline, Paper, Stack, ThemeProvider, Typography, createTheme } from "@mui/material";
+import './catalog.css';
 import { ArrowLeft } from "lucide-react";
 import { CandlestickSeries, createChart } from "lightweight-charts";
 import { chartPoints, timeframes, type Dataset, type Series, type Timeframe } from "./series";
 import { chartTimeOptions, TimezoneProvider, useTimezone } from "./timezone";
 import { CandleColorsProvider, useCandleColors } from "./candleColors";
 
-const theme = createTheme({
-  palette: {
-    mode: "dark",
-    background: { default: "#080f18", paper: "#111c2b" },
-    primary: { main: "#36d6ad", contrastText: "#042920" },
-    secondary: { main: "#60a5fa" },
-    text: { primary: "#eef5fc", secondary: "#b2c5d8" },
-    divider: "#1c2c3d",
-  },
-  typography: {
-    fontFamily: '"DM Sans", system-ui, -apple-system, sans-serif',
-    h4: { fontFamily: '"Space Grotesk", system-ui, sans-serif', letterSpacing: "-0.03em" },
-    h6: { fontFamily: '"Space Grotesk", system-ui, sans-serif', letterSpacing: "-0.02em" },
-  },
-  shape: { borderRadius: 8 },
-  components: {
-    MuiPaper: {
-      styleOverrides: {
-        outlined: {
-          backgroundColor: "#111c2b",
-          borderColor: "#1c2c3d",
-          borderRadius: 12,
-        },
-      },
-    },
-    MuiButton: {
-      styleOverrides: {
-        root: { minHeight: 44, textTransform: "none", fontWeight: 700 },
-      },
-    },
-  },
-});
+import {createElement, type ComponentPropsWithoutRef} from 'react';
+
+// Keep the registered Button control identity and native link/form semantics.
+function Button(props: ComponentPropsWithoutRef<'button'> | (ComponentPropsWithoutRef<'a'> & {href:string})) {
+  if ('href' in props) {
+    return createElement('a', {...props, className:'catalog-action'},
+      <ArrowLeft size={16} aria-hidden="true"/>, props.children);
+  }
+  return createElement('button', {...props, className:'catalog-action '+(props.className ?? '')});
+}
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, options);
   if (!response.ok) {
@@ -78,7 +57,7 @@ function Chart({ series }: { series: Series }) {
     chart.timeScale().fitContent();
     return () => chart.remove();
   }, [series, zone, up, down]);
-  return <Box ref={container} role="img" aria-label={`${series.dataset.symbol} ${series.dataset.timeframe} candlestick chart`} sx={{ height: "clamp(320px, 60vh, 640px)", borderRadius: 1, overflow: "hidden", border: "1px solid #1c2c3d" }} />;
+  return <div ref={container} role="img" aria-label={`${series.dataset.symbol} ${series.dataset.timeframe} candlestick chart`} className="catalog-chart" />;
 }
 
 function Terminal() {
@@ -121,35 +100,33 @@ function Terminal() {
     await open(id);
   }
 
-  return <Box component="main" sx={{ maxWidth: 1440, mx: "auto", p: { xs: 2, md: 4 } }}>
-    <Stack direction={{ xs: "column", sm: "row" }} sx={{ mb: 3, pb: 2, borderBottom: "1px solid #1c2c3d", justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, gap: 2 }}>
-      <Stack direction="row" sx={{ alignItems: "center", gap: 2, flexWrap: "wrap" }}>
-        <Typography sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, fontSize: 18, letterSpacing: "-0.02em" }}>
-          Trade<Box component="span" sx={{ color: "#36d6ad" }}>Forge</Box>
-        </Typography>
-        <Typography sx={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 12, color: "var(--tf-text-muted)" }}>FIXED-POINT CATALOG</Typography>
-        <Button href="/" size="small" variant="text" startIcon={<ArrowLeft size={16} aria-hidden="true" />} sx={{ minHeight: 44, color: "#36d6ad" }}>Return to workspace</Button>
-      </Stack>
-      <Chip label={`MT5 ${status}`} color={status === "CONNECTED" ? "success" : "default"} variant="outlined" sx={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 11 }} />
-    </Stack>
-    <Typography variant="h4" component="h1" sx={{ fontSize: "var(--tf-text-2xl)", mb: 1, fontWeight: 700 }}>Market terminal</Typography>
-    <Typography color="text.secondary" sx={{ mb: 3, fontSize: 14 }}>Generate persisted synthetic EURUSD fixtures or import bounded MT5 history into fixed-point datasets.</Typography>
-    {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-    <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 } }}>
-      <Stack direction={{ xs: "column", sm: "row" }} className="catalog-fields" sx={{ mb: 3, gap: 2 }}>
+  return <main className="catalog">
+    <header>
+      <div className="catalog-brand">
+        <b>Trade<span>Forge</span></b>
+        <small>FIXED-POINT CATALOG</small>
+        <Button href="/">Return to workspace</Button>
+      </div>
+      <span className={'catalog-status'+(status === 'CONNECTED' ? ' connected' : '')}>MT5 {status}</span>
+    </header>
+    <h1>Market terminal</h1>
+    <p className="catalog-intro">Generate persisted synthetic EURUSD fixtures or import bounded MT5 history into fixed-point datasets.</p>
+    {error && <div className="catalog-alert error" role="alert">{error}</div>}
+    <section className="catalog-panel">
+      <div className="catalog-fields">
         <label className="tf-field"><span id="timeframe">Timeframe</span>
           <SelectControl aria-labelledby="timeframe" value={timeframe} onChange={event => setTimeframe(event.target.value as Timeframe)}>
             {timeframes.map(value => <option key={value} value={value}>{value}</option>)}
           </SelectControl>
         </label>
-        <Button disabled={busy} variant="contained" onClick={() => void run(() => createDataset("simulation", { timeframe }))}>Generate EURUSD simulation</Button>
+        <Button disabled={busy} className="primary" onClick={() => void run(() => createDataset("simulation", { timeframe }))}>Generate EURUSD simulation</Button>
         {datasets.length > 0 && <label className="tf-field"><span id="dataset">Saved dataset</span>
           <SelectControl disabled={busy} aria-labelledby="dataset" value={series?.dataset.id ?? ""} onChange={event => void run(() => open(event.target.value))}>
             {datasets.map(data => <option key={data.id} value={data.id}>{data.symbol} · {data.timeframe} · {data.provider} · {data.id.slice(0, 8)}</option>)}
           </SelectControl>
         </label>}
-      </Stack>
-      <Stack component="form" direction={{ xs: "column", md: "row" }} className="catalog-fields" sx={{ gap: 2, mb: 3 }}
+      </div>
+      <form className="catalog-fields"
         onSubmit={event => {
           event.preventDefault();
           void run(() => createDataset("mt5", {
@@ -159,27 +136,27 @@ function Terminal() {
         <label className="tf-field"><span>MT5 symbol</span><Input required value={symbol} onChange={event => setSymbol(event.target.value)}/></label>
         <label className="tf-field"><span>From (UTC)</span><Input required type="date" value={start} onChange={event => setStart(event.target.value)}/></label>
         <label className="tf-field"><span>Until (UTC, exclusive)</span><Input required type="date" value={end} onChange={event => setEnd(event.target.value)}/></label>
-        <Button type="submit" disabled={busy || timeframes.indexOf(timeframe) > timeframes.indexOf("M30")} variant="outlined">Import MT5 candles</Button>
-      </Stack>
+        <Button type="submit" disabled={busy || timeframes.indexOf(timeframe) > timeframes.indexOf("M30")}>Import MT5 candles</Button>
+      </form>
       {series ? <>
-        <Typography variant="h6" component="h2">{series.dataset.symbol} · {series.dataset.timeframe}</Typography>
-        <Typography color="text.secondary" sx={{ mb: 2, fontFamily: '"JetBrains Mono", monospace', fontSize: 12 }}>{series.dataset.provider} / {series.dataset.feed} · {series.dataset.row_count} candles · {zone}</Typography>
-        {series.dataset.validation_status === "VERIFIED_WITH_GAPS" && <Alert severity="info" sx={{ mb: 2 }}>
+        <h2>{series.dataset.symbol} · {series.dataset.timeframe}</h2>
+        <p className="catalog-meta">{series.dataset.provider} / {series.dataset.feed} · {series.dataset.row_count} candles · {zone}</p>
+        {series.dataset.validation_status === "VERIFIED_WITH_GAPS" && <div role="alert" className="catalog-alert">
           Some requested intervals have no broker candles. The dataset may include market closures or missing history.
-        </Alert>}
+        </div>}
         <PriceView scope={"catalog."+series.dataset.symbol} label={series.dataset.symbol} digits={Math.round(Math.log10(series.dataset.price_scale))} bars={chartPoints(series).map(b=>({...b,time:Number(b.time)*1000}))}>
           <ErrorBoundary label="catalog chart" resetKey={series.dataset.id}><Chart series={series} /></ErrorBoundary>
         </PriceView>
-      </> : <Typography color="text.secondary" sx={{ py: 10, textAlign: "center" }}>
+      </> : <p className="catalog-empty">
         {busy ? "Loading datasets…" : "Generate simulated EURUSD candles to open the interactive chart."}
-      </Typography>}
-    </Paper>
-  </Box>;
+      </p>}
+    </section>
+  </main>;
 }
 
 import './tokens.css';
 import './formControls.css';
 
-createRoot(document.getElementById("root")!).render(<ThemeProvider theme={theme}><CssBaseline /><TimezoneProvider><CandleColorsProvider>
+createRoot(document.getElementById("root")!).render(<TimezoneProvider><CandleColorsProvider>
   <ContextHelp/><SearchableDropdowns/><ErrorBoundary label="market catalog" fullPage><Terminal /></ErrorBoundary>
-</CandleColorsProvider></TimezoneProvider></ThemeProvider>);
+</CandleColorsProvider></TimezoneProvider>);

@@ -27,6 +27,6 @@ test('synthetic receipts keep the two venue books and protective state distinct'
   await expect(page.getByText(/SYNTHETIC · LOCAL SIMULATION/)).toBeVisible();
   await expect(page.getByText(/Run fixture-id/)).toBeVisible();
   await expect(page.getByRole('status')).toContainText('Admissions unavailable');
-  await expect(page.locator('section').filter({hasText:'NSE'})).toContainText('₹1.15');
-  await expect(page.locator('section').filter({hasText:'BSE'})).toContainText('DUE_UNPRICED');
+  await expect(page.locator('section').filter({has:page.getByRole('heading',{name:'NSE',exact:true})})).toContainText('₹1.15');
+  await expect(page.locator('section').filter({has:page.getByRole('heading',{name:'BSE',exact:true})})).toContainText('DUE_UNPRICED');
 });
