@@ -13,6 +13,7 @@ from fastapi import APIRouter, HTTPException, Request
 
 from tradeforge import supervisor_lock
 
+from .worker_lifecycle import owned_thread
 from . import event_credentials as credentials
 from .markets.contracts import check
 
@@ -218,7 +219,7 @@ def dispatch(stop):
 async def supervise(stop):
     while not stop.is_set() and not supervisor_lock.managed():
         try:
-            await asyncio.to_thread(dispatch, stop)
+            await owned_thread(dispatch, stop)
         except Exception:
             # Storage downtime or a lost completion leaves the outbox lease
             # to expire. Never crash a position worker or log raw exceptions.

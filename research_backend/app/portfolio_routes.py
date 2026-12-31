@@ -8,6 +8,7 @@ from contextlib import contextmanager
 
 from fastapi import APIRouter, HTTPException, Query
 
+from .worker_lifecycle import owned_thread
 from . import db
 from .automation_template import starter
 from .historical_import import FEED
@@ -156,7 +157,7 @@ def step():
 async def supervise(stop):
     while not stop.is_set():
         try:
-            if await asyncio.to_thread(step):
+            if await owned_thread(step):
                 continue
         except Exception:
             log.exception("Paper portfolio worker unavailable")

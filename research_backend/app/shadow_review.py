@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Request
 
+from .worker_lifecycle import owned_thread
 from . import candidate_trials as trials, db, event_store, holdings, paper_ledger
 from . import shadow_outcomes, shadow_plan, shadow_quotes, study_evidence as store
 from .markets import providers
@@ -134,7 +135,7 @@ class Worker:
     async def run(self,stop):
         while not stop.is_set():
             try:
-                worked = await asyncio.to_thread(advance,stop.is_set)
+                worked = await owned_thread(advance,stop.is_set)
                 self.health = "RECORDED" if worked else "WAITING"
             except Exception:
                 self.health = "CHECK_EVIDENCE"

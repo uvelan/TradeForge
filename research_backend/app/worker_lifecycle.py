@@ -17,9 +17,20 @@ async def finish_cleanup(coro):
             await asyncio.shield(cleanup)
         except asyncio.CancelledError as exc:
             cancelled = exc
-    cleanup.result()
+    try:
+        result = cleanup.result()
+    except Exception as exc:
+        if cancelled is not None:
+            raise cancelled from exc
+        raise
     if cancelled is not None:
         raise cancelled
+    return result
+
+
+async def owned_thread(fn, /, *args, **kwargs):
+    """A cancelled asyncio wrapper cannot stop a running writer thread."""
+    return await finish_cleanup(asyncio.to_thread(fn, *args, **kwargs))
 
 
 class ManualWorkers:
@@ -27,6 +38,7 @@ class ManualWorkers:
         self.timeout = timeout
         self.cancel_timeout = cancel_timeout
         self.started = []
+        self.remaining = set()
 
     def start(self, coro):
         try:
@@ -43,14 +55,23 @@ class ManualWorkers:
         for task in self.started:
             if not task.done() and not task.cancelling():
                 task.cancel()
-        return self.tasks("startup", self.started)
+        return self._abort()
+
+    async def _abort(self):
+        await self.tasks("startup", self.started)
+        await self.join()
 
     async def step(self, name, coro, *, timeout=None):
         limit = self.timeout if timeout is None else timeout
         try:
-            await asyncio.wait_for(coro, timeout=limit)
-        except TimeoutError:
-            log.warning("Shutdown step %s timed out after %.1fs", name, limit)
+            task = asyncio.ensure_future(coro)
+            _, pending = await asyncio.wait([task], timeout=limit)
+            if pending:
+                log.warning("Shutdown step %s timed out after %.1fs", name, limit)
+                task.cancel()
+                await self._wait_cancelled(name, pending)
+            if task.done():
+                task.result()
         except asyncio.CancelledError:
             current = asyncio.current_task()
             if current is not None and current.cancelling():
@@ -86,4 +107,11 @@ class ManualWorkers:
     async def _wait_cancelled(self, name, pending):
         _, remaining = await asyncio.wait(pending, timeout=self.cancel_timeout)
         if remaining:
+            self.remaining.update(remaining)
             log.warning("Shutdown tasks %s did not finish %.1fs after cancel", name, self.cancel_timeout)
+
+    async def join(self):
+        """Deadlines allow other cleanup to proceed but never transfer ownership."""
+        if self.remaining:
+            await asyncio.gather(*self.remaining, return_exceptions=True)
+            self.remaining.clear()

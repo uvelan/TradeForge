@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 from scripts.midnight_monitor import canonical, publish
 from scripts.midnight_paper import publication_lock
+from .worker_lifecycle import owned_thread
 from . import config, crt_forward_quotes as quotes, three_candle_backtest as engine
 from .midnight_market import NY, stamp
 
@@ -177,7 +178,7 @@ async def monitor(stop, broker):
     while not stop.is_set():
         delay = 60
         try:
-            if await asyncio.to_thread(advance, broker):
+            if await owned_thread(advance, broker):
                 delay = 5
         except Exception:
             log.exception("EURUSD forward ledger unavailable for %s", broker)

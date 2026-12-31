@@ -92,3 +92,75 @@ def test_cancellation_during_provider_cleanup_keeps_the_owner_until_all_workers_
             pass
 
     asyncio.run(exercise())
+
+
+def test_resistant_worker_and_thread_block_replacement_until_really_finished(tmp_path):
+    from threading import Event
+    from research_backend.app.worker_lifecycle import ManualWorkers, finish_cleanup, owned_thread
+    from tradeforge import supervisor_lock
+
+    async def exercise():
+        thread_entered, thread_release = Event(), Event()
+        other_ready, other_release, overdue = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+        def delayed_write():
+            thread_entered.set()
+            assert thread_release.wait(5)
+
+        async def resistant():
+            other_ready.set()
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                await other_release.wait()
+
+        async def owner():
+            with supervisor_lock.api_owner(tmp_path):
+                group = ManualWorkers(0.01, 0.01)
+                thread = group.start(owned_thread(delayed_write))
+                other = group.start(resistant())
+                await other_ready.wait()
+                assert await asyncio.to_thread(thread_entered.wait, 2)
+                await group.tasks("late", (thread, other), cancel_first=True)
+                overdue.set()
+                await finish_cleanup(group.join())
+
+        task = asyncio.create_task(owner())
+        try:
+            await asyncio.wait_for(overdue.wait(), 3)
+            task.cancel()
+            await asyncio.sleep(0)
+            with pytest.raises(supervisor_lock.Busy), supervisor_lock.api_owner(tmp_path):
+                pytest.fail("Ownership lost while draining tasks")
+            other_release.set()
+            await asyncio.sleep(0.02)
+            with pytest.raises(supervisor_lock.Busy), supervisor_lock.api_owner(tmp_path):
+                pytest.fail("Cancelled wrapper left a writer running")
+        finally:
+            other_release.set()
+            thread_release.set()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        with supervisor_lock.api_owner(tmp_path):
+            pass
+
+    asyncio.run(exercise())
+
+
+def test_shutdown_fences_queued_stream_before_observer_lock_is_available():
+    from research_backend.app.markets.rolling import Observer
+
+    async def exercise():
+        observer = Observer()
+        async with observer.lock:
+            shutdown = asyncio.create_task(observer.shutdown())
+            await asyncio.sleep(0)
+            assert observer.closed
+            shutdown.cancel()
+            await observer._replace({"enabled": True, "groups": [{"stream_id": "late"}]})
+            assert not observer.tasks
+        with pytest.raises(asyncio.CancelledError):
+            await shutdown
+        assert not observer.tasks
+
+    asyncio.run(exercise())

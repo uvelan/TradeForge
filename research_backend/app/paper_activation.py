@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import model_validator
 
+from .worker_lifecycle import owned_thread
 from . import activation_rules as rules, db, event_store, paper_desk, paper_goals, paper_ledger
 from . import paper_session, study_evidence as store, walk_review as review
 from .markets import providers
@@ -288,7 +289,7 @@ class Worker:
     async def run(self,stop):
         while not stop.is_set():
             try:
-                self.health = "RECORDED" if await asyncio.to_thread(advance,stop.is_set) else "WAITING"
+                self.health = "RECORDED" if await owned_thread(advance,stop.is_set) else "WAITING"
             except Exception:
                 self.health = "CHECK_EVIDENCE"
             try:

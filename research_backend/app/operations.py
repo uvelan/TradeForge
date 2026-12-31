@@ -10,6 +10,7 @@ from shutil import disk_usage
 
 from fastapi import APIRouter, HTTPException, Request
 
+from .worker_lifecycle import owned_thread
 from . import automation_routes, db, job_ownership, ops_backup, ops_policy
 from . import quote_recording as recorder
 from .forward_engine import GAP
@@ -264,15 +265,15 @@ async def _periodic(stop, job, interval):
 
 async def supervise(manager, stop):
     async def recover():
-        job = await asyncio.to_thread(ops_policy.claim_recovery)
+        job = await owned_thread(ops_policy.claim_recovery)
         if job:
             await manager.launch(*job, recovery=True)
 
     async def attach():
-        await asyncio.to_thread(ops_policy.attach)
+        await owned_thread(ops_policy.attach)
 
     async def backup():
-        await asyncio.to_thread(ops_backup.run)
+        await owned_thread(ops_backup.run)
 
     await asyncio.gather(
         _periodic(stop, recover, 3),

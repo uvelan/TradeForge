@@ -4,6 +4,7 @@ import json
 from hashlib import sha256
 from pathlib import Path
 
+from .worker_lifecycle import owned_thread
 from . import agent_points, candidate_trials as trials, db, paper_desk, paper_goals, paper_ledger
 from . import paper_session, shadow_review as shadow, study_evidence as store, walk_forward as walk
 from .markets import providers
@@ -298,7 +299,7 @@ class Worker:
         while not stop.is_set():
             delay = 3
             try:
-                if await asyncio.to_thread(advance,stop.is_set):
+                if await owned_thread(advance,stop.is_set):
                     self.health = "RECORDED"
                     delay = .25
                 else:

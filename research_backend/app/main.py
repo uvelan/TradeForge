@@ -304,7 +304,7 @@ async def manual_workers(app:FastAPI):
         await finish_cleanup(workers.abort_startup())
         raise
 
-    async def shutdown():
+    async def drain():
         await workers.tasks("paper_workers", (paper, trials, shadow, ranking, walking, activation))
         await workers.step("rolling", app.state.rolling.shutdown())
         # A stalled delivery must not hold the recording and account shutdown path.
@@ -326,6 +326,12 @@ async def manual_workers(app:FastAPI):
         await workers.step("arrival_capture", app.state.arrival_capture.stop(), timeout=SHUTDOWN_STEP_TIMEOUT * 1.2)
         await workers.tasks("monitor", (monitor,))
         await workers.tasks("history", (history,))
+
+    async def shutdown():
+        try:
+            await drain()
+        finally:
+            await workers.join()
 
     try:
         await app.state.rolling.resume()
