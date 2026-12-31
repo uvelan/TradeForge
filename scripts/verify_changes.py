@@ -236,7 +236,42 @@ def test_counts(xml, fixtures=False):
     return len(cases), skipped, unexpected
 
 
-def execute(job, evidence, ports, repeats, receipt=None, fixtures=False, *, private_only=False):
+
+# Opt-in Playwright reporter. No headers, page data, paths outside the
+# repository, screenshots or exception text are included in this manifest.
+TRIAL_REPORTER = r"""
+const fs = require('node:fs')
+const path = require('node:path')
+module.exports = class TrialReporter {
+  onBegin(config, suite) {
+    this.id = t => JSON.stringify([t.parent.project().name,
+      path.relative(config.rootDir, t.location.file).split(path.sep).join('/'),
+      t.titlePath().slice(2), t.repeatEachIndex])
+    this.collected = suite.allTests().map(this.id)
+    this.passed = []
+  }
+  onTestEnd(test, result) {
+    if (result.status === 'passed' && result.retry === 0) this.passed.push(this.id(test))
+  }
+  onEnd(result) {
+    fs.writeFileSync(process.env.TF_BROWSER_RECEIPT, JSON.stringify({
+      status:result.status, collected:this.collected, passed:this.passed
+    }))
+  }
+}
+"""
+
+
+def trial_reporter(args, directory, env, shard):
+    reporter = directory / "identity.cjs"
+    reporter.write_text(TRIAL_REPORTER, encoding="utf8")
+    args[args.index("--reporter=list,junit")] += f",{reporter}"
+    if shard:
+        args.append(f"--shard={shard}/3")
+    env["TF_BROWSER_RECEIPT"] = str(directory / "browser.json")
+
+
+def execute(job, evidence, ports, repeats, receipt=None, fixtures=False, *, private_only=False, browser_shard=None):
     start = monotonic()
     output = evidence / job
     output.mkdir()
@@ -262,6 +297,8 @@ def execute(job, evidence, ports, repeats, receipt=None, fixtures=False, *, priv
                 env["TRADEFORGE_PRIVATE_EVIDENCE"]=str(output)
             if job in (*BROWSERS, "offline"):
                 env["PLAYWRIGHT_JUNIT_OUTPUT_FILE"] = str(output / "tests.xml")
+                if fixtures and os.environ.get("TF_WINDOWS_TRIAL") == "true":
+                    trial_reporter(args, output, env, browser_shard)
             subprocess.run([sys.executable, "-c",
                             "import sys; assert 'MetaTrader5' in sys.modules and sys.modules['MetaTrader5'] is None"],
                            cwd=ROOT, env=env, check=True, stdout=log, stderr=subprocess.STDOUT)

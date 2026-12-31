@@ -4,9 +4,11 @@ Only upload identities, outcome summaries and timings to the comparator. Keep
 the original JUnit and producer logs in their own diagnostic artifacts.
 """
 
+import argparse
 import json
 import os
 from hashlib import sha256
+from pathlib import Path
 from xml.etree import ElementTree
 
 from . import verify_changes as runner
@@ -56,10 +58,12 @@ def load(file):
     return json.loads(file.read_text(encoding="utf-8"))
 
 
-def receipt(job, directory):
+def receipt(job, directory, result=None):
     """Reconcile per-suite raw evidence before it leaves the producer."""
     if job not in (*runner.BROWSERS, "backend"):
-        return {"status": "PASS"}
+        require(result and result["job"] == job and result["status"] == "PASS" and result["exit_code"] == 0,
+                f"{job}: missing command result")
+        return {"status": "PASS", "exit_code": result["exit_code"], "seconds": result["seconds"]}
     xml = ElementTree.parse(directory / "tests.xml")
     cases = xml.findall(".//testcase")
     require(cases and not xml.findall(".//failure") and not xml.findall(".//error"), f"{job}: JUnit failure")
@@ -95,6 +99,8 @@ def compare(records, expected):
         for job, outcome in jobs.items():
             require(outcome["status"] == "PASS", f"{group}/{job}: unsuccessful job")
             if job not in (*runner.BROWSERS, "backend"):
+                require(outcome.get("exit_code") == 0 and outcome.get("seconds", -1) >= 0,
+                        f"{group}/{job}: missing execution evidence")
                 continue
             collection = unique(outcome["collection"], f"{group}/{job} collection")
             actual = unique(outcome["executed"], f"{group}/{job} outcomes")
@@ -124,3 +130,63 @@ def compare(records, expected):
         else:
             require(len(producers) == 1, f"Duplicate producer for {job}")
     return totals
+
+
+def checked_results(results, expected):
+    """Record a non-test job only when its actual subprocess completed successfully."""
+    names = unique([r["job"] for r in results], "subprocess results")
+    require(names == set(expected), "Missing or extra subprocess")
+    for row in results:
+        require(row["status"] == "PASS" and row["exit_code"] == 0 and row["argv"],
+                f"{row['job']}: unsuccessful command")
+        require(row["seconds"] >= 0, "Missing duration")
+
+
+def publish(root, group):
+    stamp = identity()
+    names = SCHEDULE[group]
+    base = root
+    results = []
+    if group == "control":
+        base = root / "regression"
+        report = load(base / "report.json")
+        require(report["head"] == stamp["sha"] and report["locks"] == stamp["locks"] and
+                report["status"] == "PASS" and report["mode"] == "windows-public",
+                "Missing matched control")
+        results = report["results"]
+        checked_results(results, names)
+    elif group not in BACKENDS:
+        shard = BROWSERS.index(group) + 1 if group in BROWSERS else None
+        results = [runner.execute(job, root, ports, 1, fixtures=True, browser_shard=shard)
+                   for job, ports in zip(names, runner.allocate_ports(len(names)), strict=True)]
+        runner.checkpoint(root / "results.json", {"results": results})
+        checked_results(results, names)
+    if group in ("control", "smoke"):
+        preview = load(root / "public.json")
+        require(preview["status"] == "PASS" and preview["head"] == stamp["sha"] and preview["completed"],
+                "Missing public data receipt")
+    require(stamp == identity(), "Producer checkout changed")
+    by_job = {row["job"]: row for row in results}
+    jobs = {job: receipt(job, base if group in BACKENDS else base / job, by_job.get(job))
+            for job in names}
+    runner.checkpoint(root / "trial.json", dict(identity=stamp, group=group, status="PASS", jobs=jobs))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--produce", choices=SCHEDULE)
+    modes.add_argument("--compare", type=Path)
+    args = parser.parse_args()
+    if args.produce:
+        publish(Path(os.environ["TF_EVIDENCE"]), args.produce)
+    else:
+        require(os.environ["TF_CONTROL_RESULT"] == os.environ["TF_MATRIX_RESULT"] == "success",
+                "Control or matrix failed, cancelled, skipped or incomplete")
+        receipts = [load(file) for file in args.compare.glob("*/trial.json")]
+        totals = compare(receipts, identity())
+        print("All 13 verifier jobs covered. Matching IDs:", json.dumps(totals, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

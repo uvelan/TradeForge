@@ -8,7 +8,6 @@ import pytest
 from scripts import verify_changes as runner
 from scripts import windows_receipts as trial
 
-
 IDENTITY = {"sha": "candidate", "tree": "fixture", "locks": {"test.lock": "v1"}, "run": "1", "attempt": "2"}
 
 
@@ -28,6 +27,8 @@ def records():
             elif name in runner.BROWSERS:
                 ids = browsers[trial.BROWSERS.index(group)::3] if group in trial.BROWSERS else browsers[:]
                 item.update(collection=ids, executed=ids[:], skips=[])
+            else:
+                item.update(exit_code=0, seconds=2.3)
             jobs[name] = item
         groups[group] = dict(identity=copy.deepcopy(IDENTITY), group=group, status="PASS", jobs=jobs)
     return groups
@@ -42,6 +43,9 @@ def test_trial_covers_whole_verifier():
 @pytest.mark.parametrize("change", [
     lambda r: r.pop("recording"),
     lambda r: r["smoke"]["jobs"].pop("restart"),
+    lambda r: r["smoke"]["jobs"]["restart"].pop("exit_code"),
+    lambda r: r["smoke"]["jobs"]["unit"].update(exit_code=1),
+    lambda r: r["replay"]["jobs"]["midnight-fixtures"].pop("seconds"),
     lambda r: r["replay"]["jobs"].pop("midnight-fixtures"),
     lambda r: r["replay"].update(status="CANCELLED"),
     lambda r: r["control"]["jobs"]["default"].update(status="INCOMPLETE"),
@@ -93,3 +97,40 @@ def test_playwright_failure_or_wrong_count_fails(tmp_path):
     xml.write_text("<testsuite><testcase><failure/></testcase></testsuite>")
     with pytest.raises(ValueError, match="failure"):
         trial.receipt("default", tmp_path)
+
+
+def test_smoke_requires_command_and_preview_receipts(monkeypatch, tmp_path):
+    monkeypatch.setattr(trial, "identity", lambda: IDENTITY)
+    result = dict(status="PASS", seconds=1, exit_code=0, argv=["npm", "run", "test"])
+    monkeypatch.setattr(runner, "execute", lambda job, *_args, **_kw: dict(result, job=job))
+    with pytest.raises(FileNotFoundError):
+        trial.publish(tmp_path, "smoke")
+    (tmp_path / "public.json").write_text(json.dumps(
+        dict(head="candidate", status="PASS", completed=["preview"])))
+    trial.publish(tmp_path, "smoke")
+    assert set(trial.load(tmp_path / "trial.json")["jobs"]) == set(trial.SCHEDULE["smoke"])
+    with pytest.raises(ValueError):
+        trial.receipt("build", tmp_path)
+    result["exit_code"] = 1
+    with pytest.raises(ValueError, match="unsuccessful command"):
+        trial.publish(tmp_path, "smoke")
+
+
+def test_browser_shard_preserves_original_command_and_repeat(tmp_path):
+    _, args = runner.command("default", tmp_path, 1)
+    env = {}
+    runner.trial_reporter(args, tmp_path, env, 2)
+    assert "--shard=2/3" in args
+    assert env["TF_BROWSER_RECEIPT"] == str(tmp_path / "browser.json")
+    assert "--reporter=list,junit" not in args
+    assert any(x.startswith("--reporter=list,junit,") for x in args)
+    assert "repeatEachIndex" in (tmp_path / "identity.cjs").read_text()
+
+
+@pytest.mark.parametrize("state", ["failure", "cancelled", "skipped"])
+def test_compare_cannot_use_failed_producers(tmp_path, monkeypatch, state):
+    monkeypatch.setenv("TF_MATRIX_RESULT", state)
+    monkeypatch.setenv("TF_CONTROL_RESULT", "success")
+    monkeypatch.setattr("sys.argv", ["compare", "--compare", str(tmp_path)])
+    with pytest.raises(ValueError, match="Control or matrix"):
+        trial.main()
