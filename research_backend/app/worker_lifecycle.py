@@ -33,6 +33,29 @@ async def owned_thread(fn, /, *args, **kwargs):
     return await finish_cleanup(asyncio.to_thread(fn, *args, **kwargs))
 
 
+async def acquire_or_release(acquire, release):
+    """If cancelled while a lease is committing, undo only the successful claim."""
+    claim = asyncio.ensure_future(acquire)
+    try:
+        return await finish_cleanup(claim)
+    except asyncio.CancelledError:
+        if not claim.cancelled() and claim.exception() is None and claim.result() is not None:
+            await finish_cleanup(release(claim.result()))
+        raise
+
+
+async def finish_recordings(keys, finalize):
+    """Attempt each recording, even if storage failed for an earlier job."""
+    errors = []
+    for key in keys:
+        try:
+            await finalize(key)
+        except Exception as exc:
+            errors.append(exc)
+    if errors:
+        raise ExceptionGroup("Recording shutdown failed", errors)
+
+
 class ManualWorkers:
     def __init__(self, timeout: float, cancel_timeout: float):
         self.timeout = timeout

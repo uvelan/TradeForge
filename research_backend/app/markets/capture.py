@@ -10,7 +10,7 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import Field
 
-from ..worker_lifecycle import owned_thread, finish_cleanup
+from ..worker_lifecycle import acquire_or_release, finish_recordings, owned_thread, finish_cleanup
 from .. import db
 from . import price_alerts, providers, store, sources
 from .contracts import Selection, canonical, check
@@ -178,7 +178,10 @@ class Recorder:
     async def start(self, spec):
         check(not self.closing, "Server stopping", 503)
         spec.binding()
-        key = await owned_thread(claim, spec)
+        key = await acquire_or_release(
+            asyncio.to_thread(claim, spec),
+            lambda key: owned_thread(store.finish, key, "INTERRUPTED", "Start cancelled", providers.now()),
+        )
         if self.closing:
             await owned_thread(store.finish, key, "INTERRUPTED", "Server stopping", providers.now())
             raise HTTPException(503, "Server stopping")
@@ -204,8 +207,9 @@ class Recorder:
         for task in tasks.values():
             task.cancel()
         await asyncio.gather(*tasks.values(), return_exceptions=True)
-        for key in tasks:
-            await owned_thread(store.finish, key, "INTERRUPTED", "Server stopped", providers.now())
+        await finish_recordings(tasks, lambda key: owned_thread(
+            store.finish, key, "INTERRUPTED", "Server stopped", providers.now()
+        ))
 
     async def run(self, key, spec):
         failures = 0

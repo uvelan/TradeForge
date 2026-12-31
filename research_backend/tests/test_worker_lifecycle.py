@@ -251,3 +251,67 @@ def test_cancelled_observer_claim_releases_the_exact_committed_generation(monkey
         release("fixture", "replacement", 23)
 
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("case", ["market", "quote", "recover", "schedule"])
+def test_cancelled_recording_start_cannot_strand_a_claim(monkeypatch, case):
+    from threading import Event
+    from research_backend.app import quote_recording as rec, recording_hub as hub
+    from research_backend.app.markets import capture
+
+    async def exercise():
+        started, resume = Event(), Event()
+        completed = []
+
+        def delayed(*args):
+            started.set()
+            assert resume.wait(5)
+            return ("new", None) if case == "schedule" else "new"
+
+        def finish(key, state, *_):
+            completed.append((key, state))
+
+        monkeypatch.setattr(rec, "finish", finish)
+        monkeypatch.setattr(capture.store, "finish", finish)
+        if case == "schedule":
+            monkeypatch.setattr(hub, "claim_due", delayed)
+            run = hub._schedule_loop(rec.QuoteRecorder(), asyncio.Event())
+        elif case == "market":
+            monkeypatch.setattr(capture, "claim", delayed)
+            run = capture.Recorder().start(SimpleNamespace(binding=lambda: None))
+        elif case == "recover":
+            monkeypatch.setattr(rec, "claim", lambda *_: "new")
+            monkeypatch.setattr(rec, "detail", delayed)
+            run = rec.QuoteRecorder().start(None, parent="old")
+        else:
+            monkeypatch.setattr(rec, "claim", delayed)
+            run = rec.QuoteRecorder().start(None)
+        task = asyncio.create_task(run)
+        try:
+            assert await asyncio.to_thread(started.wait, 2)
+            task.cancel()
+            await asyncio.sleep(0)
+            task.cancel()
+        finally:
+            resume.set()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert completed == [("new", "INTERRUPTED")]
+
+    asyncio.run(exercise())
+
+
+def test_failed_finalizer_does_not_abandon_other_recordings():
+    from research_backend.app.worker_lifecycle import finish_recordings
+
+    attempts = []
+
+    async def finalize(key):
+        attempts.append(key)
+        if key == "first":
+            raise OSError("unavailable")
+
+    with pytest.raises(ExceptionGroup) as caught:
+        asyncio.run(finish_recordings(["first", "next"], finalize))
+    assert isinstance(caught.value.exceptions[0], OSError)
+    assert attempts == ["first", "next"]

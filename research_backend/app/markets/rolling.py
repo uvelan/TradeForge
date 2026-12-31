@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
-from ..worker_lifecycle import owned_thread, finish_cleanup
+from ..worker_lifecycle import acquire_or_release, owned_thread, finish_cleanup
 from . import instrument_registry as registry, kite, providers, stream_plan as plans, stream_sources, stream_store
 from .contracts import check
 from .. import event_transitions
@@ -193,16 +193,10 @@ class Observer:
             authorized()
             return window(conn)
 
-        claim = asyncio.create_task(asyncio.to_thread(
-            stream_store.claim, key, owner, guard=guard, **self.bounds
-        ))
-        try:
-            state = await finish_cleanup(claim)
-        except asyncio.CancelledError:
-            # The thread may have committed while cancellation was pending.
-            if not claim.cancelled() and claim.exception() is None:
-                await owned_thread(stream_store.release, key, owner, claim.result()["generation"])
-            raise
+        state = await acquire_or_release(
+            asyncio.to_thread(stream_store.claim, key, owner, guard=guard, **self.bounds),
+            lambda acquired: owned_thread(stream_store.release, key, owner, acquired["generation"]),
+        )
         lease = key,owner,state["generation"]
         self.owners[key] = (owner, state["generation"])
         cursor = state["cursor"]

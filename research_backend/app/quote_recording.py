@@ -10,7 +10,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
-from .worker_lifecycle import owned_thread, finish_cleanup
+from .worker_lifecycle import acquire_or_release, finish_recordings, owned_thread, finish_cleanup
 from . import db, recording_candles, recording_source, recording_worker, tick_capture
 from .recording_lease import LEASE_MS, write_batch, expire as _expire, publish, snapshot
 from .arrival_capture import CaptureClock, CaptureConfig
@@ -136,10 +136,18 @@ class QuoteRecorder:
         self.closing = False
 
     async def start(self, config, parent=None):
-        key = await owned_thread(claim, config, parent)
+        def abandon(key):
+            return owned_thread(finish, key, "INTERRUPTED", "SHUTDOWN")
+
+        key = await acquire_or_release(asyncio.to_thread(claim, config, parent), abandon)
         if parent:
-            info = await owned_thread(detail, key)
-            config = RecordingConfig(mode="TICKS", symbols=info["symbols"], interval_seconds=info["interval_seconds"])
+            try:
+                info = await owned_thread(detail, key)
+                config = RecordingConfig(mode="TICKS", symbols=info["symbols"],
+                                         interval_seconds=info["interval_seconds"])
+            except BaseException:
+                await finish_cleanup(abandon(key))
+                raise
         return await self.launch(key, config, recovery=bool(parent))
 
     async def launch(self, key, config, *, recovery=False):
@@ -175,8 +183,9 @@ class QuoteRecorder:
         for _, task in jobs:
             task.cancel()
         await asyncio.gather(*(task for _, task in jobs), return_exceptions=True)
-        for key, _ in jobs:
-            await owned_thread(finish, key, "INTERRUPTED", "SHUTDOWN")
+        await finish_recordings((key for key, _ in jobs), lambda key: owned_thread(
+            finish, key, "INTERRUPTED", "SHUTDOWN"
+        ))
 
     async def _run(self, key, config):
         clock = CaptureClock()
