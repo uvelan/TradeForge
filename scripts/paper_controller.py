@@ -172,6 +172,18 @@ def health(profile):
         return {}
 
 
+def supervisor_present(profile, receipt):
+    # A new supervisor can hold the profile lock before it has adopted the
+    # worker. An OK from the old generation cannot authorize this gap.
+    generation = receipt.get("generation")
+    return bool(
+        isinstance(generation, str) and len(generation) == 32
+        and all(ch in "0123456789abcdef" for ch in generation)
+        and occupied(profile, "supervisor")
+        and occupied(profile, "supervisor-" + generation)
+    )
+
+
 def status(profile, pin):
     state = latest(profile, pin)
     h, stamp, halt = health(profile), now(), halted(profile)
@@ -179,15 +191,20 @@ def status(profile, pin):
         current(h, state["epoch"], stamp, diagnostic=True)
         and current(state, state["epoch"], stamp, diagnostic=True)
         and h.get("worker_pid") == state["worker_pid"]
-        and occupied(profile, "supervisor") and occupied(profile, "worker")
+        and supervisor_present(profile, h) and occupied(profile, "worker")
     )
     return dict(state, supervisor_pid=h.get("supervisor_pid"), heartbeat_current=recent,
-                healthy=recent and approved(h, state, stamp) and not halt,
+                healthy=(recent and state["phase"] == "SIMULATING" and not halt
+                         and approved(h, state, stamp) and resources(profile)),
                 health=h.get("health", "UNKNOWN"), halt=halt)
 
 def _commit(db, profile, state):
     db.execute("INSERT INTO pulses VALUES(?,?,?,?)",
                (state["seq"], state["at"], digest(state), encode(state)))
+    # Stop publishes independent intent before waiting for publication. A stop
+    # observed while staging an admission rolls back this entire transaction.
+    if state["phase"] == "SIMULATING" and halted(profile):
+        raise Busy("Operator stop before commit")
     db.commit()
     write_json(profile, "witness", witness(state))
 
@@ -228,8 +245,9 @@ def tick(profile, pin, epoch):
             raise ValueError("Non-monotonic campaign clock")
 
         def authorized():
-            return (not halted(profile) and resources(profile) and occupied(profile, "supervisor")
-                    and approved(health(profile), state, now()))
+            receipt = health(profile)
+            return (not halted(profile) and resources(profile) and supervisor_present(profile, receipt)
+                    and approved(receipt, state, now()))
 
         with admission_lock(profile) as lease:
             permit = lease and authorized()
@@ -247,10 +265,37 @@ def tick(profile, pin, epoch):
 
 def stop(profile, pin):
     config(profile, pin)
-    with exclusive(profile, "publication"), (profile / "HALT").open("ab") as f:
+    # Persist even under prolonged publication contention. Never advertise
+    # acknowledgment until an in-flight transaction has released its lock.
+    with (profile / "HALT").open("ab") as f:
         f.write(b"HALT\n")
         f.flush()
         os.fsync(f.fileno())
+    if os.name == "posix":
+        directory = os.open(profile, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    try:
+        with exclusive(profile, "publication"):
+            return True
+    except Busy:
+        return False
+
+
+def repair_witness(profile, pin):
+    """Recover only an independently verifiable witness. Never launch or resume."""
+    attest(config(profile, pin)["revision"])
+    with (exclusive(profile, "launcher"), exclusive(profile, "supervisor"),
+          exclusive(profile, "worker"), exclusive(profile, "publication"),
+          closing(connect(profile)) as db):
+        db.execute("BEGIN")
+        state = snapshot(db, profile, pin, recover=True)
+        flat = engine.flat(state["books"])
+        return dict(phase=state["phase"], seq=state["seq"], halt=halted(profile),
+                    flat=flat, manual_required=not flat,
+                    action="RECONCILE_EXPOSURE" if not flat else "INSPECT_STATUS")
 
 
 def _launch(profile, pin, role, *args):
@@ -290,7 +335,8 @@ def verified_owner(profile, pin, state):
 
 
 def supervise(profile, pin, launch_id=None):
-    with exclusive(profile, "supervisor"):
+    generation = uuid4().hex
+    with exclusive(profile, "supervisor"), exclusive(profile, "supervisor-" + generation):
         if halted(profile):
             raise ValueError("HALT preserved")
         child = None
@@ -310,7 +356,7 @@ def supervise(profile, pin, launch_id=None):
         while True:
             last = watch.poll(
                 lambda: latest(profile, pin),
-                lambda row: write_json(profile, "health", dict(row, launch_id=launch_id)),
+                lambda row: write_json(profile, "health", dict(row, launch_id=launch_id, generation=generation)),
                 owner=lambda s: verified_owner(profile, pin, s),
                 resources=lambda: resources(profile),
             )
@@ -342,7 +388,7 @@ def start(profile, pin):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["init", "start", "serve", "status", "stop", "_worker"])
+    parser.add_argument("action", choices=["init", "start", "serve", "status", "stop", "repair-witness", "_worker"])
     parser.add_argument("profile", type=Path)
     parser.add_argument("pin", help="Expected clean Git revision for init, or the issued profile digest otherwise")
     parser.add_argument("epoch", nargs="?")
@@ -353,7 +399,13 @@ def main():
     elif args.action == "status":
         print(json.dumps(status(folder, pin), allow_nan=False))
     elif args.action == "stop":
-        stop(folder, pin)
+        if not stop(folder, pin):
+            print("HALT persisted. Publication acknowledgment pending. Verify status and retry stop.")
+            return 2
+    elif args.action == "repair-witness":
+        result = repair_witness(folder, pin)
+        print(json.dumps(result))
+        return 2 if result["manual_required"] else 0
     else:
         attest(config(folder, pin)["revision"])
         if args.action == "start":

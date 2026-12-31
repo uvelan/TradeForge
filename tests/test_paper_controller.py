@@ -5,6 +5,7 @@ import subprocess
 import sys
 from contextlib import closing
 from copy import deepcopy
+from dataclasses import replace
 
 import pytest
 
@@ -23,11 +24,14 @@ def profile(tmp_path, monkeypatch):
     return path, pin, clock
 
 
-def acknowledge(path, pin):
+GENERATION = "a" * 32
+
+
+def acknowledge(path, pin, generation=GENERATION):
     state = c.latest(path, pin)
     guard = Watchdog(state["epoch"], os.getpid(), c.now)
     return guard.poll(
-        lambda: state, lambda h: c.write_json(path, "health", h),
+        lambda: state, lambda h: c.write_json(path, "health", dict(h, generation=generation)),
         owner=lambda s: c.occupied(path, "worker"), resources=lambda: True,
     )
 
@@ -42,7 +46,8 @@ def next_tick(profile, *, epoch="a"):
 @pytest.fixture
 def owned(profile):
     path, pin, clock = profile
-    with c.exclusive(path, "supervisor"), c.exclusive(path, "worker"):
+    with (c.exclusive(path, "supervisor"), c.exclusive(path, "supervisor-" + GENERATION),
+          c.exclusive(path, "worker")):
         clock[0] += 5
         c.claim(path, pin, "a")
         yield profile
@@ -110,6 +115,7 @@ def test_missing_price_on_halt_remains_protected(owned, monkeypatch):
         ))
         paused = next_tick(owned)
     assert paused["phase"] == "PROTECT_ONLY" and not engine.flat(paused["books"])
+    assert all(v["protection"] == "DUE_UNPRICED" for v in paused["venues"].values())
     assert next_tick(owned)["phase"] == "STOPPED"
 
 
@@ -280,3 +286,149 @@ def test_windows_venv_proxy_pid_is_not_worker_identity(owned, monkeypatch):
     monkeypatch.setattr(c, "_launch", launch)
     monkeypatch.setattr(c, "occupied", held)
     assert c.start(path, pin) == 123456
+
+
+def test_stop_durable_while_publication_busy_and_at_commit(owned, monkeypatch):
+    path, pin, _ = owned
+    before = next_tick(owned)
+    commit = c._commit
+
+    def stop_midflight(db, profile, state):
+        assert not c.stop(profile, pin)
+        assert c.halted(profile)
+        commit(db, profile, state)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(c, "_commit", stop_midflight)
+        with pytest.raises(c.Busy, match="Operator stop"):
+            next_tick(owned)
+    assert c.latest(path, pin) == before
+    assert c.stop(path, pin)
+    s = next_tick(owned)
+    assert s["phase"] == "STOPPED" and all(not b["trades"] for b in s["books"].values())
+
+
+@pytest.mark.parametrize("exposed", [False, True])
+def test_offline_repair_after_halted_commit(profile, monkeypatch, exposed):
+    path, pin, clock = profile
+    write = c.write_json
+
+    def crash(folder, name, item):
+        if name == "witness":
+            raise OSError("crash")
+        write(folder, name, item)
+
+    with (c.exclusive(path, "supervisor"), c.exclusive(path, "worker"),
+          c.exclusive(path, "supervisor-" + GENERATION)):
+        clock[0] += 5
+        c.claim(path, pin, "a")
+        next_tick(profile)
+        if exposed:
+            next_tick(profile)
+        assert c.stop(path, pin)
+        with monkeypatch.context() as patch:
+            patch.setattr(c, "write_json", crash)
+            if exposed:
+                original = engine.advance
+
+                def unpriced(venue, stamp):
+                    session, cohort, row = engine._fixture(venue, stamp)
+                    return session, cohort, dict(row, bid_size=0)
+                patch.setattr(engine, "advance", lambda books, permit: original(
+                    books, permit=permit, fixture=unpriced,
+                ))
+            with pytest.raises(OSError, match="crash"):
+                next_tick(profile)
+        with pytest.raises(c.Busy):
+            c.repair_witness(path, pin)
+    with pytest.raises(ValueError, match="witness"):
+        c.status(path, pin)
+    for owner in ("worker", "publication"):
+        with c.exclusive(path, owner), pytest.raises(c.Busy):
+            c.repair_witness(path, pin)
+    monkeypatch.setattr(c, "_launch", lambda *args: pytest.fail("Never launch during repair"))
+    original = (path / c.JOURNAL).read_bytes()
+    result = c.repair_witness(path, pin)
+    assert result["halt"] and result["manual_required"] == exposed
+    assert result["phase"] == ("PROTECT_ONLY" if exposed else "STOPPED")
+    assert result["action"] == ("RECONCILE_EXPOSURE" if exposed else "INSPECT_STATUS")
+    assert (path / c.JOURNAL).read_bytes() == original
+    assert c.repair_witness(path, pin) == result
+    assert c.status(path, pin)["halt"]
+    with pytest.raises(ValueError, match="HALT"):
+        c.start(path, pin)
+
+
+def test_offline_repair_rejects_corrupt_history(profile):
+    path, pin, clock = profile
+    with c.exclusive(path, "supervisor"), c.exclusive(path, "worker"):
+        clock[0] += 5
+        c.claim(path, pin, "a")
+        next_tick(profile)
+    with closing(c.connect(path, write=True)) as db, db:
+        db.execute("UPDATE pulses SET sha='corrupt' WHERE seq=0")
+    with pytest.raises(ValueError, match="pulse"):
+        c.repair_witness(path, pin)
+
+
+def test_acknowledged_heartbeat_is_not_admission(owned):
+    path, pin, _ = owned
+    acknowledge(path, pin)
+    initial = c.status(path, pin)
+    assert initial["phase"] == "STARTING" and initial["heartbeat_current"] and not initial["healthy"]
+    with closing(sqlite3.connect(path / "writer.sqlite3")) as native:
+        native.execute("BEGIN IMMEDIATE")
+        assert next_tick(owned)["phase"] == "PROTECT_ONLY"
+        acknowledge(path, pin)
+        held = c.status(path, pin)
+        assert held["heartbeat_current"] and not held["healthy"]
+    assert c.stop(path, pin)
+    assert next_tick(owned)["phase"] == "STOPPED"
+    acknowledge(path, pin)
+    final = c.status(path, pin)
+    assert final["heartbeat_current"] and not final["healthy"]
+
+
+def test_old_supervisor_ok_cannot_authorize_replacement(profile):
+    path, pin, clock = profile
+    second = "b" * 32
+    with c.exclusive(path, "worker"):
+        with c.exclusive(path, "supervisor"), c.exclusive(path, "supervisor-" + GENERATION):
+            clock[0] += 5
+            c.claim(path, pin, "a")
+            next_tick(profile)
+            acknowledge(path, pin)
+            assert c.status(path, pin)["healthy"]
+        with c.exclusive(path, "supervisor"), c.exclusive(path, "supervisor-" + second):
+            assert not c.status(path, pin)["healthy"]
+            clock[0] += 10
+            paused = c.tick(path, pin, "a")
+            assert paused["phase"] == "PROTECT_ONLY"
+            assert all(not b["trades"] for b in paused["books"].values())
+            acknowledge(path, pin, second)
+            clock[0] += 10
+            assert c.tick(path, pin, "a")["phase"] == "SIMULATING"
+
+
+def test_finished_fixture_emits_no_repeat_observations(owned):
+    next_tick(owned)
+    next_tick(owned)
+    closed = next_tick(owned)
+    assert all(v["protection"] == "CLOSED" for v in closed["venues"].values())
+    for _ in range(3):
+        after = next_tick(owned)
+        assert not after["venues"] and after["books"] == closed["books"]
+
+
+@pytest.mark.parametrize("status,authorized", [("RENEW_REQUIRED", False), ("UNKNOWN", None)])
+def test_expired_session_is_not_closed(status, authorized):
+    def expired(venue, stamp):
+        session, cohort, row = engine._fixture(venue, stamp)
+        session = replace(session, expires_ms=stamp) if status == "RENEW_REQUIRED" else replace(session, calendar="")
+        return session, cohort, row
+
+    books, receipts = engine.advance(engine.initial(), permit=True, fixture=expired)
+    assert engine.flat(books)
+    for row in receipts.values():
+        assert row["market_open"] is None and row["authorized"] is authorized
+        assert row["session"] == status and not row["eligible"] and not row["admitted"]

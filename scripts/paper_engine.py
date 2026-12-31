@@ -90,17 +90,22 @@ def advance(books, *, permit, fixture=_fixture):
             stamp = SIGNAL + 15 * ledger.MINUTE
         elif pending:
             stamp = SIGNAL + 1_000
+        elif b["decisions"] or not permit:
+            # The fixture has one causal sequence. Later pulses are heartbeats.
+            continue
         else:
-            stamp = max(SIGNAL, b["updated_ms"])
+            stamp = SIGNAL
         session, cohort, row = fixture(venue, stamp)
         if session.source != BINDING.source or session.venue != venue:
             raise ValueError("Unexpected feed binding")
-        authorized = session.authenticated is True
-        market = session.status(stamp, warn_ms=0) == "ACTIVE"
+        status = session.status(stamp, warn_ms=0)
+        authorized = None if status == "UNKNOWN" else status != "RENEW_REQUIRED"
+        market = None if status in ("UNKNOWN", "RENEW_REQUIRED") else status == "ACTIVE"
         fresh = all(guards.side(session, row, stamp, side, since=OPEN) for side in ("ask", "bid"))
         admitted = False
+        protection = None
         if ledger.reserved(b):
-            updated[venue], _ = guards.protect(b, session, row, stamp, authorized=authorized)
+            updated[venue], protection = guards.protect(b, session, row, stamp, authorized=authorized)
         elif pending:
             for decision in pending:
                 reason = guards.screen(
@@ -119,7 +124,8 @@ def advance(books, *, permit, fixture=_fixture):
             b["updated_ms"] = stamp
         observations[venue] = dict(
             market_open=market, authorized=authorized, raw_fresh=fresh,
-            eligible=bool(market and fresh and permit), admitted=admitted, event_ms=stamp,
+            eligible=bool(market and fresh and permit and protection is None), admitted=admitted,
+            event_ms=stamp, protection=protection, session=status,
         )
     validate(updated)
     return updated, observations
