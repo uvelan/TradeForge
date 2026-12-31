@@ -221,3 +221,22 @@ test('invisible scrollbars retain keyboard and wheel scrolling in menus and acro
   await nav.getByRole('button', {name: 'Compact'}).focus();
   await expect.poll(() => nav.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
 });
+
+test('saved strategy names wrap inside the 320px library after it loads', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 720});
+  const name = 'Saved strategy recovered after unavailable library';
+  await page.route('**/strategies/v1?limit=40', route => route.fulfill({json: [
+    {strategy_id: 'sample', name, version: 1, status: 'READY_FOR_EVALUATION',
+     purpose: 'HISTORICAL_SIMULATION', created_at: 1780899120000}
+  ]}));
+  await page.goto('/');
+  await page.getByRole('button', {name: 'Open navigation'}).click();
+  await page.locator('.sidebar').getByText('Strategy Builder').click();
+  const saved = page.getByRole('button', {name, exact: true});
+  await expect(saved).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.locator('.main').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  expect(await saved.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await saved.scrollIntoViewIfNeeded();
+  await expect(saved).toBeInViewport({ratio: 1});
+});
