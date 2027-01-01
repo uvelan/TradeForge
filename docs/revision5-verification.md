@@ -20,3 +20,9 @@ The fixtures explicitly control synthetic owner rows as the CI administrator. Th
 ## Release decision
 
 The contract and storage gate remains open until all registered operations have reviewed successful and denied cases, actual profile authorization is demonstrated, and recovery, retention and exclusive ownership checks are complete. Keep downstream rollout, risk allocation, schedules, collectors, broker connections and model calls disabled.
+
+## Supplemental private history
+
+With the three approved read-only source variables set, `python -B -m scripts.research_offline_history` runs in the foreground. The command checks the exact chart prefixes, paired archive prices and four saved historical workflows inside isolated scratch storage. It emits aggregate counts and digests only. It requires normal Python assertions and rejects source changes. No service starts. Browser restart and relocation checks remain separate.
+
+The saved Midnight verifier binds the original version 2 input receipt even when the current template has moved on. A different pending-order expiry reason still counts as a mismatch. The diagnostic identifies that difference only when all other reference fields agree. An incomplete comparison or any discrepancy returns a failing exit code. Neither the original reference nor the simulator is changed.
