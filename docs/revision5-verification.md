@@ -26,3 +26,11 @@ The contract and storage gate remains open until all registered operations have 
 With the three approved read-only source variables set, `python -B -m scripts.research_offline_history` runs in the foreground. The command checks the exact chart prefixes, paired archive prices and four saved historical workflows inside isolated scratch storage. It emits aggregate counts and digests only. It requires normal Python assertions and rejects source changes. No service starts. Browser restart and relocation checks remain separate.
 
 The saved Midnight verifier binds the original version 2 input receipt even when the current template has moved on. A different pending-order expiry reason still counts as a mismatch. The diagnostic identifies that difference only when all other reference fields agree. An incomplete comparison or any discrepancy returns a failing exit code. Neither the original reference nor the simulator is changed.
+
+## Windows public fixtures
+
+Run 53088268437 failed parity because the providers returned 97 sessions to one runner and 95 to the other. The two optional Dukascopy hours were unavailable on the second runner. Retain that failure in the trial history.
+
+For each new paired trial, both the control and smoke runners must first complete the full public import, data and browser assertions, and restart check. The full receipt must account for both optional hours on 13 November 2025, either with verified source identity and tick counts or with explicit unavailability. Both full receipts are retained. A difference in optional availability is reported. Different contents for an hour observed by both runners, or different full digests with identical availability, fail comparison.
+
+Both runners additionally build an independent preview using the 95 required public sessions and the complete catalog from their own full preview. Each repeats the browser and restart checks. The fixed preview must reproduce the same required sessions and all catalog assets as its own full import. The cross-runner comparison checks the entire fixed preview digest, including all catalog coverage. No unavailable hour is filled with synthetic data. The two previews use separate directories and run sequentially. Only evidence is shared between runners.

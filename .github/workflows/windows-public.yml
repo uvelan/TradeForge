@@ -94,6 +94,15 @@ jobs:
         run: node node_modules/@playwright/test/cli.js install chromium
       - name: Public data API, desktop, mobile and restart checks
         run: node frontend/scripts/verify-public-preview.mjs "$env:TF_PYTHON" "$env:GITHUB_SHA" "$env:TF_EVIDENCE/public.json"
+      - name: Verify the fixed public cohort in a fresh profile
+        if: env.TF_WINDOWS_TRIAL == 'true'
+        env:
+          TF_WINDOWS_PAIRED_PREVIEW: '1'
+        run: |
+          & $env:TF_PYTHON -m scripts.market_preview prepare --expect $env:GITHUB_SHA
+          if ($LASTEXITCODE) { throw 'Fixed cohort preparation failed' }
+          node frontend/scripts/verify-public-preview.mjs "$env:TF_PYTHON" "$env:GITHUB_SHA" "$env:TF_EVIDENCE/paired-public.json"
+          if ($LASTEXITCODE) { throw 'Fixed cohort verification failed' }
       - name: Frontend unit checks
         if: ${{ !cancelled() && env.TF_EXTENDED != 'true' && steps.build.outcome == 'success' }}
         working-directory: frontend
@@ -133,6 +142,8 @@ jobs:
           name: windows-public-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ env.TF_EVIDENCE }}/public.json
+            ${{ env.TF_EVIDENCE }}/paired-public.json
+            ${{ env.TF_EVIDENCE }}/paired-public-*.png
             ${{ env.TF_EVIDENCE }}/public-*.png
             ${{ env.TF_EVIDENCE }}/regression/report.json
             ${{ env.TF_EVIDENCE }}/regression/*/run.log
@@ -238,6 +249,15 @@ jobs:
           & $env:TF_PYTHON scripts/verify_changes.py --windows-public --plan
           if ($LASTEXITCODE) { throw 'Plan failed' }
           & $env:TF_PYTHON -m pytest -q tests/test_verify_changes.py tests/test_windows_receipts.py
+      - name: Verify the fixed public cohort in a fresh profile
+        if: matrix.suite == 'smoke' && env.TF_WINDOWS_TRIAL == 'true'
+        env:
+          TF_WINDOWS_PAIRED_PREVIEW: '1'
+        run: |
+          & $env:TF_PYTHON -m scripts.market_preview prepare --expect $env:GITHUB_SHA
+          if ($LASTEXITCODE) { throw 'Fixed cohort preparation failed' }
+          node frontend/scripts/verify-public-preview.mjs "$env:TF_PYTHON" "$env:GITHUB_SHA" "$env:TF_EVIDENCE/paired-public.json"
+          if ($LASTEXITCODE) { throw 'Fixed cohort verification failed' }
       - name: Run trial jobs and validate their receipts
         if: github.event_name != 'push'
         run: '& $env:TF_PYTHON -m scripts.windows_receipts --produce $env:SUITE'

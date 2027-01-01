@@ -34,6 +34,8 @@ def records():
         if group in ("control", "smoke"):
             groups[group]["public_head"] = IDENTITY["sha"]
             groups[group]["fixture_digest"] = "a" * 64
+            groups[group]["full_fixture_digest"] = "b" * 64
+            groups[group]["full_hours"] = {"EURUSD": None, "GBPUSD": None}
     return groups
 
 
@@ -131,7 +133,15 @@ def test_smoke_requires_command_and_preview_receipts(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="fixture digest"):
         trial.publish(tmp_path, "smoke")
     (tmp_path / "public.json").write_text(json.dumps(
-        dict(head="candidate", status="PASS", completed=["preview"], fixture_digest="a" * 64)))
+        dict(head="candidate", status="PASS", completed=["preview"], fixture_digest="b" * 64,
+             cohort="full", reopened=True, core_digest="a" * 64, hours={"EURUSD": None, "GBPUSD": None},
+             coverage=dict(sessions=95, missingHours=[{"symbol":s} for s in ("EURUSD","GBPUSD")]))))
+    with pytest.raises(FileNotFoundError):
+        trial.publish(tmp_path, "smoke")
+    (tmp_path / "paired-public.json").write_text(json.dumps(
+        dict(head="candidate", status="PASS", completed=["preview"], fixture_digest="a" * 64,
+             cohort="fixed-95", reopened=True, core_digest="a" * 64, hours={},
+             coverage=dict(sessions=95, missingHours=[]))))
     trial.publish(tmp_path, "smoke")
     assert trial.load(tmp_path / "trial.json")["fixture_digest"] == "a" * 64
     assert set(trial.load(tmp_path / "trial.json")["jobs"]) == set(trial.SCHEDULE["smoke"])
@@ -160,3 +170,78 @@ def test_compare_cannot_use_failed_producers(tmp_path, monkeypatch, state):
     monkeypatch.setattr("sys.argv", ["compare", "--compare", str(tmp_path)])
     with pytest.raises(ValueError, match="Control or matrix"):
         trial.main()
+
+
+def test_full_probes_must_account_for_only_the_two_optional_hours():
+    groups = records()
+    smoke = groups["smoke"]
+    smoke["full_hours"]["EURUSD"] = "c" * 64
+    smoke["full_hours"]["GBPUSD"] = "e" * 64
+    smoke["full_fixture_digest"] = "c" * 64
+    assert trial.compare(groups.values(), IDENTITY)["backend"] == 7
+    groups["control"]["full_hours"]["EURUSD"] = "d" * 64
+    with pytest.raises(ValueError, match="Conflicting public hour"):
+        trial.compare(groups.values(), IDENTITY)
+    groups["control"]["full_hours"].update(smoke["full_hours"])
+    with pytest.raises(ValueError, match="Public preview drift"):
+        trial.compare(groups.values(), IDENTITY)
+    smoke["full_hours"].pop("GBPUSD")
+    with pytest.raises(ValueError, match="Missing public hour"):
+        trial.compare(groups.values(), IDENTITY)
+
+
+@pytest.mark.parametrize("change", [
+    {"status": "FAIL"}, {"reopened": False}, {"cohort": "full"}, {"head": "other"},
+    {"core_digest": "b" * 64}, {"fixture_digest": "c" * 64},
+    {"hours": {"EURUSD": None}}, {"coverage": {"sessions": 96, "missingHours": []}},
+])
+def test_invalid_fixed_cohort_cannot_substitute_for_full_public(tmp_path, change):
+    full = dict(head="candidate", status="PASS", completed=["preview"], fixture_digest="c" * 64,
+                cohort="full", reopened=True, core_digest="a" * 64, hours={"EURUSD": "b"*64, "GBPUSD": None},
+                coverage=dict(sessions=96, missingHours=[{"symbol":"GBPUSD"}]))
+    paired = dict(full, cohort="fixed-95", hours={}, coverage=dict(sessions=95, missingHours=[]),
+                  fixture_digest="a"*64)
+    (tmp_path / "public.json").write_text(json.dumps(full))
+    (tmp_path / "paired-public.json").write_text(json.dumps({**paired, **change}))
+    with pytest.raises(ValueError):
+        trial.public_pair(tmp_path, "candidate")
+
+
+def test_fixed_profile_is_an_independent_local_copy(tmp_path, monkeypatch):
+    from contextlib import closing
+
+    from scripts import market_preview, public_catalog
+
+    full = tmp_path / "tradeforge-preview"
+    paired = tmp_path / "tradeforge-paired-preview"
+    full.mkdir()
+    paired.mkdir()
+    with closing(public_catalog.connect(full, writing=True)) as conn:
+        conn.execute("INSERT INTO failures VALUES ('nse-rss','unavailable')")
+        conn.commit()
+    monkeypatch.setattr(market_preview, "PROFILE", paired)
+    assert market_preview.trial_catalog()["unavailable"] == ["nse-rss"]
+    with closing(public_catalog.connect(paired, writing=True)) as conn:
+        conn.execute("DELETE FROM failures")
+        conn.commit()
+    with closing(public_catalog.connect(full)) as conn:
+        assert public_catalog.stats(conn)["unavailable"] == ["nse-rss"]
+
+
+def test_fixed_archive_does_not_contact_optional_endpoint(monkeypatch):
+    from unittest.mock import MagicMock
+
+    from scripts import public_market_history as public
+
+    client = MagicMock()
+    monkeypatch.setattr(public.httpx, "Client", client)
+    monkeypatch.setattr(public, "equity", lambda *args: {"provider": "equity"})
+    monkeypatch.setattr(public, "forex", lambda *args: [])
+    monkeypatch.setattr(public, "extra_archives", lambda *args: None)
+    fetch = MagicMock(side_effect=public.HTTPException(404, "absent"))
+    monkeypatch.setattr(public, "public_hour", fetch)
+    fixed, missing = public.load_public(include_optional_hours=False)
+    assert fixed and not missing and not fetch.called
+    full, missing = public.load_public()
+    assert full == fixed and fetch.call_count == 2
+    assert {row["symbol"] for row in missing} == {"EURUSD", "GBPUSD"}

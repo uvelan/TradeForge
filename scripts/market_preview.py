@@ -10,7 +10,8 @@ from hashlib import sha256
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILE = Path(sys.prefix).resolve() / "tradeforge-preview"
+PAIRED = os.environ.get("TF_WINDOWS_PAIRED_PREVIEW") == "1"
+PROFILE = Path(sys.prefix).resolve() / ("tradeforge-paired-preview" if PAIRED else "tradeforge-preview")
 ORIGIN = "http://127.0.0.1:4196"
 DAYS = ("2025-11-10", "2025-11-11", "2025-11-12", "2025-11-13", "2025-11-14")
 BASKETS = {
@@ -65,11 +66,24 @@ def generate(spec, number, index):
                            "generated-v1",bars,end)["id"]
 
 
+def trial_catalog():
+    """Reuse the complete verified catalog locally. No public or private data crosses runners."""
+    from contextlib import closing
+
+    from scripts.public_catalog import connect, stats
+    original = PROFILE.with_name("tradeforge-preview")
+    if original.resolve() != original:
+        raise ValueError("Unexpected source profile")
+    with closing(connect(original)) as source, closing(connect(PROFILE, writing=True)) as target:
+        source.backup(target)
+        return stats(target)
+
+
 def prepare(head, mode):
     from research_backend.app import db
-    from research_backend.app.markets.contracts import Session
-    from research_backend.app.markets import providers
     from research_backend.app.main import app as research
+    from research_backend.app.markets import providers
+    from research_backend.app.markets.contracts import Session
     from tradeforge.api import app as terminal
     # Resolve FastAPI route types before the desktop user launches the UI.
     schema = research.openapi()
@@ -79,10 +93,10 @@ def prepare(head, mode):
     db.initialize()
     records, unavailable, catalog = [], [], None
     if mode == "public":
-        from scripts.public_market_history import load_public
         from scripts.public_catalog import synchronize
-        records, unavailable = load_public()
-        catalog = synchronize(PROFILE)
+        from scripts.public_market_history import load_public
+        records, unavailable = load_public(include_optional_hours=not PAIRED)
+        catalog = trial_catalog() if PAIRED else synchronize(PROFILE)
     elif mode == "synthetic":
         for venue, symbols in BASKETS.items():
             for number, symbol in enumerate(symbols):
@@ -95,6 +109,8 @@ def prepare(head, mode):
                "catalog_at_build":catalog, "data_mode":mode, "sources":records, "unavailable":unavailable,
                "market_paths":sum(k.startswith("/api/markets/") for k in schema["paths"]),
                "python":sys.version.split()[0], "node":subprocess.check_output(["node","--version"],text=True).strip()}
+    if mode == "public":
+        receipt["cohort"] = "fixed-95" if PAIRED else "full"
     temp = PROFILE / "build.tmp"
     temp.write_text(json.dumps(receipt, indent=2),encoding="utf-8")
     temp.replace(PROFILE / "build.json")
@@ -105,6 +121,7 @@ def application(mode):
     from fastapi import FastAPI
     from fastapi.responses import JSONResponse
     from starlette.middleware.trustedhost import TrustedHostMiddleware
+
     from research_backend.app.markets import routes
     from scripts.terminal import DIST, mount_terminal
 
@@ -166,6 +183,8 @@ def main():
         parser.error("Use --symbols with --group equities")
     if args.data and args.mode!="prepare":
         parser.error("Choose --data during prepare")
+    if PAIRED and (os.environ.get("TF_WINDOWS_TRIAL") != "true" or args.mode == "sync" or args.data not in (None,"public")):
+        parser.error("Fixed cohort is reserved for paired public verification")
     isolate()
     if sys.prefix==sys.base_prefix or sys.version_info[:2]!=(3,13) or sys.maxsize<=2**32:
         raise ValueError("Use a dedicated 64-bit Python 3.13 virtual environment")
@@ -189,11 +208,16 @@ def main():
     if args.mode=="prepare":
         if (PROFILE/"build.json").exists():
             raise ValueError("Preview already prepared. Use start or a new environment.")
-        terminal.install(PROFILE / "dependencies",False,without_mt5=True)
+        if PAIRED:
+            terminal.check(without_mt5=True)
+        else:
+            terminal.install(PROFILE / "dependencies",False,without_mt5=True)
         prepare(head, mode)
     else:
         terminal.check(without_mt5=True)
         receipt=json.loads((PROFILE/"build.json").read_text(encoding="utf-8"))
+        if PAIRED and receipt.get("cohort") != "fixed-95":
+            raise ValueError("Wrong preview cohort")
         if receipt.get("data_mode")!=mode or any(receipt.get(k)!=v for k,v in build_identity(head).items()):
             raise ValueError("Preview and checkout differ")
         if args.mode=="sync":
