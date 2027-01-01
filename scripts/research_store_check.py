@@ -77,8 +77,8 @@ exit 1
             raise RuntimeError("Could not start temporary PostgreSQL 16")
         port = int(ready.split()[1])
 
-        def connect():
-            conn = psycopg.connect(host="127.0.0.1", port=port, user=user, password=password, dbname="postgres",
+        def connect(dbname='postgres'):
+            conn = psycopg.connect(host="127.0.0.1", port=port, user=user, password=password, dbname=dbname,
                                    autocommit=True, connect_timeout=4, sslmode="disable")
             conn.execute("SET search_path TO research, pg_catalog")
             return conn
@@ -153,7 +153,13 @@ def main():
         with closing(sqlite3.connect(db.DATABASE)) as local:
             for query in queries:
                 print("SQLite", [r[-1] for r in local.execute("EXPLAIN QUERY PLAN " + query)])
+        after_peer_shutdown = None
         with temporary_cluster() as connect:
+            if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("TF_DISPOSABLE_PG16") == "1":
+                from scripts.research_profile_check import check_pair
+
+                after_peer_shutdown = check_pair(Path(os.environ["RUNNER_TEMP"]) / "pg-test", connect)
+
             with connect() as pg, pg.transaction():
                 pg.execute("CREATE ROLE tf_app")
                 pg.execute("CREATE ROLE tf_reader")
@@ -178,6 +184,8 @@ def main():
                     conn.execute("INSERT INTO desk_policy VALUES(?,?)", ("g1-rollback", "{}"))
                     conn.rollback()
                 assert not db.one("SELECT 1 FROM desk_policy WHERE key=?", ("g1-rollback",))
+        if after_peer_shutdown is not None:
+            after_peer_shutdown()
         assert exercise() == before
         assert recovered == exercise_recovery()
         print("Identical expired job on PostgreSQL and SQLite", recovered["id"])
