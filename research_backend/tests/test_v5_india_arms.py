@@ -1,6 +1,7 @@
 """Synthetic independent opportunities. Only adjudication knows the event missed by every arm."""
 
 from copy import deepcopy
+from dataclasses import replace
 
 import pytest
 from test_v5_india_identity import notice
@@ -10,11 +11,34 @@ from test_v5_india_ownership import fixture
 from test_v5_india_read import view
 from test_v5_india_swing import study
 
+from research_backend.app.india33.ownership import examples
 from research_backend.app.investigations.india import investigate
 from research_backend.app.markets import research_lab as lab
+from research_backend.app.ownership_views import factors, panel
 from research_backend.app.research_agent import digest
 from scripts.model_evaluation.arms import Cell
 from scripts.model_evaluation.india.arms import Fixture, Ownership, Replay, legacy, pins, report, verify
+
+
+def population():
+    # Map the legacy engineering fixture onto the same synthetic clock as the saved coordinator.
+    def shift(report):
+        year = int(report.period[:4]) - 57
+        return replace(report, period=f"{year}" + report.period[4:], published=70, received=75)
+
+    universe = tuple(
+        replace(
+            firm,
+            annual=tuple(map(shift, firm.annual)),
+            quarterly=tuple(map(shift, firm.quarterly)),
+            snapshot=replace(firm.snapshot, period="1970-01-01", published=89, received=90),
+        )
+        for firm in examples()
+        if firm.kind == "operating"
+    )
+    leader = factors(universe, 100)[0]
+    assert leader.score >= 0.8
+    return tuple(replace(f, key="issuer") if f.key == leader.issuer else f for f in universe)
 
 
 def trial(monkeypatch):
@@ -22,11 +46,15 @@ def trial(monkeypatch):
     monkeypatch.setattr(lab.intelligence, "enrich", lambda rows, *_: [dict(r, sector="sector") for r in rows])
     monkeypatch.setattr(lab.intelligence, "facts", lambda venue, cutoff, limit: retained[:limit])
     agent, original, options = prepared("ownership")
+    _, key, _, thesis, inventory = fixture()
+    key = key.model_copy(update=dict(case_id=agent.task.case))
+    firms = population()
+    factor = next(f for f in factors(firms, 100) if f.issuer == "issuer")
+    options["ownership"] = lambda: panel(original, key, factor, thesis, inventory, (), now_ms=101)
     note = investigate(agent, original, (doc(),), **options)
-    _, key, factor, thesis, inventory = fixture()
     ownership = Ownership(
-        key=key.model_copy(update=dict(case_id=note.case)),
-        factor=factor,
+        key=key,
+        firms=firms,
         thesis=thesis,
         inventory=inventory,
         history=(),
@@ -189,3 +217,18 @@ def test_second_horizon_coordinator_waits_or_abstains(monkeypatch, offline):
     assert arm["states"]["unavailable"] == (2 if offline else 1)
     if not offline:
         assert arm["states"]["rejected"] == 1
+
+
+def test_changed_peer_statements_reopen_strategy_and_ownership_note(monkeypatch):
+    grid, rows, truth = trial(monkeypatch)
+    replay = rows[0]
+    strategy = replay.strategy
+    # An incomplete universe drops below the incumbent minimum peer count.
+    firms = tuple(f for f in strategy.firms if f.key == "issuer")
+    assert len(firms) == 1
+    thinner = strategy.model_copy(update=dict(firms=firms))
+    changed = (replay.model_copy(update=dict(strategy=thinner)),) + rows[1:]
+    with pytest.raises(ValueError, match="Changed strategy"):
+        report(grid, changed, truth, pins(rows))
+    with pytest.raises(ValueError, match="Unbound investigation"):
+        report(grid, changed, truth, pins(changed))

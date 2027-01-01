@@ -38,7 +38,7 @@ def legacy(cell: Cell, symbol: str, desk: dict, *, candidate: bool) -> Control:
 
 class Ownership(Record):
     key: CaseKey
-    factor: ownership_views.Factor
+    firms: tuple[ownership_facts.Firm, ...]
     thesis: ownership_views.Thesis
     inventory: ownership_views.Inventory | None
     history: tuple[ownership_views.Journal, ...]
@@ -80,8 +80,12 @@ def _strategy(row):
         raise ValueError("Mismatched grid cell")
     study = row.strategy
     if isinstance(study, Ownership) and cell.horizon == "ownership":
+        factors = ownership_views.factors(study.firms, cell.cutoff_ms)
+        factor = next((f for f in factors if f.issuer == cell.instrument), None)
+        if factor is None:
+            raise ValueError("Unranked ownership issuer")
         actual = ownership_views.panel(
-            row.view, study.key, study.factor, study.thesis, study.inventory, study.history, now_ms=cell.cutoff_ms
+            row.view, study.key, factor, study.thesis, study.inventory, study.history, now_ms=cell.cutoff_ms
         )
         return actual, actual.queue in ("buy", "add", "partial-sell", "sell"), None
     if isinstance(study, swing_views.Study) and study.snapshot == snap:
@@ -155,6 +159,7 @@ def _replay(row):
     incomplete = (
         row.view.evidence.omissions
         or row.view.conflicts
+        or row.view.retractions
         or row.view.unresolved
         or row.view.window.start_ms > cell.cutoff_ms
         or cell.cutoff_ms >= expires
@@ -258,6 +263,8 @@ def report(grid, rows, adjudication, expected):
     if frozen != expected or tuple(r.control.cell for r in rows) != grid:
         raise ValueError("Changed strategy, input, configuration or population")
     observations = tuple(o for row in rows for o in _replay(row))
+    if frozen != pins(rows):
+        raise ValueError("Concurrent replay drift")
     return evaluate("INDIA", grid, observations, adjudication, frozen)
 
 
