@@ -102,6 +102,15 @@ def test_crash_before_critic_does_not_refresh_budget():
     assert restarted.investigate(cat, lambda *_: pytest.fail("Budget reset")) is None
     with store.transaction(co.task.key) as row:
         assert row["reads"] == 1 and row["calls"] == 2 and "outbox" not in row
+        attempt = row["attempt"]
+    with pytest.raises(PermissionError):
+        restarted.reconcile(lambda *_: False)
+    assert restarted.current() is None
+    result = restarted.reconcile(lambda task, worker: task == co.task and worker == attempt)
+    assert result.decision == "insufficient" and result.cause == "interrupted"
+    assert restarted.investigate(cat, lambda *_: pytest.fail("unexpected inference")) == result
+    with store.transaction(co.task.key) as row:
+        assert row["reads"] == 1 and row["calls"] == 2 and "outbox" not in row
 
 
 def test_expiry_during_generation():
@@ -145,3 +154,12 @@ def test_metrics_are_local_and_absence_never_invokes_inference():
     assert stats["counts"]["model_requests"] == 3 and stats["latency"]["reader"]["samples"] == 1
     with pytest.raises(PermissionError):
         co.metrics.snapshot("INDIA")
+
+
+@pytest.mark.parametrize("kind,cls", [(India, IndiaCoordinator), (Forex, ForexCoordinator)])
+def test_decision_time_never_sees_resolved_outcomes(kind, cls):
+    co, _ = setup(kind, cls)
+    for tool in kind.resolved:
+        changed = co.task.model_copy(update={"references": (projected(kind, tool).request,)})
+        with pytest.raises(PermissionError):
+            cls(changed, FixtureStore(), lambda _: True, lambda: 40)

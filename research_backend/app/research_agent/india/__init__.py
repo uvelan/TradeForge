@@ -3,5 +3,5 @@ from .. import Coordinator
 
 
 class IndiaCoordinator(Coordinator):
-    allowed = frozenset(India.tools) - {"run_backtest", "simulate_order"}
+    allowed = frozenset(India.tools) - India.resolved - {"run_backtest", "simulate_order"}
     venues = frozenset(("NSE", "BSE"))

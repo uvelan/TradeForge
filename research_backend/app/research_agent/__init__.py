@@ -3,6 +3,7 @@
 import hashlib
 import json
 from typing import Literal
+from uuid import uuid4
 
 from pydantic import Field
 
@@ -118,6 +119,8 @@ class Coordinator:
                 return False
             if phase == "planner" and row.get("calls"):
                 return False
+            if phase == "planner":
+                row["attempt"] = str(uuid4())
             if phase == "read":
                 if row.get("rounds", 0) >= 2 or row.get("reads", 0) + amount > 6:
                     return False
@@ -156,6 +159,33 @@ class Coordinator:
             elif live and row["result"] != result.model_dump(mode="json"):
                 raise PermissionError("Competing disposition")
             return result
+
+    def reconcile(self, retired):
+        """Consume a trusted local worker-retirement proof under the case lock.
+        Active workers and absent proofs keep their reservations. No new dispatch.
+        """
+        with self._store.transaction(self.task.key) as row:
+            if not row.get("calls"):
+                return None
+            if "result" in row:
+                if self._live(row):
+                    return Result.model_validate_json(json.dumps(row["result"]))
+                return None
+            if row.get("pin") != self._pin:
+                raise PermissionError("Case version collision")
+            if retired(self.task, row["attempt"]) is not True:
+                raise PermissionError("Worker retirement is unresolved")
+            live = self._live(row)
+            result = Result(
+                decision="insufficient" if live else "expired",
+                cause="interrupted" if live else "stale",
+                citations=(),
+                expires=row.get("expires", self.task.deadline),
+                calls=row["calls"],
+                reads=row.get("reads", 0),
+            )
+            row["result"] = result.model_dump(mode="json")
+            return result if live else None
 
     def current(self):
         with self._store.transaction(self.task.key) as row:

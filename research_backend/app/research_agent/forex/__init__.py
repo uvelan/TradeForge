@@ -3,5 +3,5 @@ from .. import Coordinator
 
 
 class ForexCoordinator(Coordinator):
-    allowed = frozenset(Forex.tools) - {"run_backtest", "simulate_order"}
+    allowed = frozenset(Forex.tools) - Forex.resolved - {"run_backtest", "simulate_order"}
     venues = frozenset(("FX",))
