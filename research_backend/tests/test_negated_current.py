@@ -99,7 +99,7 @@ def test_historical_negation_remains_latched(client,monkeypatch,phase):
 
 
 @pytest.mark.parametrize("phase",["context","setup"])
-def test_negated_current_historical_single_and_resumed_successor_agree(client,monkeypatch,phase):
+def test_negated_current_historical_single_and_resumed_successor_agree(client,monkeypatch,phase,manual_historical_claims):
     from research_backend.app import historical_strategy_engine as engine
     from research_backend.app import historical_strategy_store as store
     from research_backend.app.historical_strategy_inputs import HistoricalInput, prepare_historical, verified_evidence
@@ -108,7 +108,6 @@ def test_negated_current_historical_single_and_resumed_successor_agree(client,mo
     from test_strategy_evaluator import frozen_candles, request_body
     from test_strategy_evaluator_integrity import selection
 
-    monkeypatch.setattr("research_backend.app.historical_strategy_worker.claim",lambda _:None)
     rows = []
     frozen_candles(rows,"EURUSD","M5",BASE,[(99,100,97,99)]*8)
     frozen_candles(rows,"EURUSD","M5",BASE+2400,[(100,108,100,108),(106,110,105,109),

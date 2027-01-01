@@ -20,8 +20,7 @@ API = "/api/historical-strategy-runs/v1"
 
 
 @pytest.fixture
-def prepared(client,monkeypatch):
-    monkeypatch.setattr("research_backend.app.historical_strategy_worker.claim",lambda owner:None)
+def prepared(client,monkeypatch,manual_historical_claims):
     # Intentionally lead with a mitigated/invalidated range, followed by
     # separately formed gaps that can qualify and rearm.
     def create(mirrored=False,rearm="NEW_CONTEXT_FAMILY",extra_bars=0,split=None):
@@ -346,11 +345,10 @@ def test_warmup_candidates_follow_existing_selection_without_extra_attempts(prep
 
 
 @pytest.fixture
-def overflow_context(client,monkeypatch):
+def overflow_context(client,monkeypatch,manual_historical_claims):
     # Reuse deterministic strategy identities when replaying the reviewed baseline.
     identifiers = count(1)
     monkeypatch.setattr("research_backend.app.strategy_routes.uuid4",lambda:UUID(int=next(identifiers)))
-    monkeypatch.setattr("research_backend.app.historical_strategy_worker.claim",lambda _:None)
     lanes = []
     bars = [(99,100,97,99)]*8 + [
         (100,108,100,108),(106,110,105,109),(109,111,109,110),(110,112,110,111),
