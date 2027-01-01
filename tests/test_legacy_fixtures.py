@@ -61,3 +61,34 @@ def test_only_reviewed_files_can_enter_control(tmp_path, monkeypatch):
     (root / "docs/independence/baseline.json").write_text("{}", encoding="utf8")
     with pytest.raises(ValueError):
         compare.export_harness(source)
+
+
+def test_reviewed_inputs_are_local_only(monkeypatch):
+    import pytest
+
+    from scripts import legacy_compare, legacy_reviewed
+
+    monkeypatch.setenv("CI", "true")
+    with pytest.raises(PermissionError):
+        legacy_compare.native_reference(reviewed=True)
+    with pytest.raises(PermissionError):
+        legacy_reviewed.collect()
+    with pytest.raises(SystemExit):
+        legacy_reviewed.main()
+
+
+def test_reviewed_pair_rechecks_both_legs(monkeypatch):
+    import pytest
+
+    from scripts import legacy_reviewed as gate
+
+    for key in ("CI", "GITHUB_ACTIONS"):
+        monkeypatch.delenv(key, raising=False)
+    changes = iter(("initial", "different"))
+    monkeypatch.setattr(gate.sources, "preflight", lambda jobs: {"paired": {}})
+    monkeypatch.setattr(gate.sources, "inspect_source", lambda *_: None)
+    monkeypatch.setattr(gate.sources, "snapshot_inventory", lambda *_: next(changes))
+    monkeypatch.setattr(gate, "native_reference", lambda **kw: {})
+    monkeypatch.setattr(gate, "collect", lambda: {})
+    with pytest.raises(SystemExit, match="ValueError"):
+        gate.main()

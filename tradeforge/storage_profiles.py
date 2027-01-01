@@ -8,6 +8,7 @@ from typing import Literal
 from uuid import UUID
 
 from psycopg import sql
+from psycopg.pq import TransactionStatus
 from psycopg.types.json import Jsonb
 
 Market = Literal["INDIA", "FX"]
@@ -216,6 +217,13 @@ def install(conn, profile: Profile):
                 interval_end bigint NOT NULL CHECK (interval_start < interval_end AND interval_end <= observed_ms),
                 rights_epoch bigint NOT NULL CHECK (rights_epoch > 0),
                 payload jsonb NOT NULL CHECK (jsonb_typeof(payload)='object')
+            );
+            CREATE TABLE tf_evidence.publication_seal (
+                profile uuid PRIMARY KEY REFERENCES tf_evidence.owner(profile),
+                generation bigint NOT NULL CHECK (generation > 0),
+                rights bigint NOT NULL CHECK (rights > 0),
+                position bigint NOT NULL CHECK (position >= 0),
+                sealed_ms bigint NOT NULL CHECK (sealed_ms > 0)
             );
             CREATE TABLE tf_evidence.coverage_page (
                 delivery uuid PRIMARY KEY REFERENCES tf_evidence.observation,
@@ -454,8 +462,8 @@ def validate_snapshot(snapshot, market):
         )
 
 
-def restore_rows(conn, profile: Profile, snapshot):
-    """Restore into a newly installed quarantine. Independent verification is still mandatory."""
+def _restore_rows(conn, profile: Profile, snapshot):
+    """Only restore_fenced supplies reconciled rows. No privileges or seals are restored."""
     with conn.transaction():
         check_instance(conn, profile)
         dest = conn.execute(
@@ -479,6 +487,48 @@ def restore_rows(conn, profile: Profile, snapshot):
         conn.execute("UPDATE tf_evidence.owner SET position=%s,restored=true WHERE singleton", (count,))
         if canonical(export_rows(conn, profile)) != canonical(snapshot):
             raise ValueError("Receipt mismatch")
+
+
+def seal_committed(conn, profile: Profile, generation: int, position: int) -> int:
+    """Observe an already committed head in a new, privileged transaction on the writer session.
+
+    Server time bounds when the whole committed prefix was observable. A new
+    generation, rights epoch or position requires its own observation. Neither
+    the intake role nor the publisher has write access to the seal.
+    """
+    if conn.info.transaction_status != TransactionStatus.IDLE:
+        raise PermissionError("A separate postcommit transaction is required")
+    if type(generation) is not int or generation < 1 or type(position) is not int or position < 0:
+        raise ValueError("Invalid committed boundary")
+    with conn.transaction():
+        check_instance(conn, profile)
+        head = conn.execute(
+            "SELECT rights FROM tf_evidence.owner WHERE profile=%s AND market=%s AND generation=%s"
+            " AND position=%s AND mode='collect' AND NOT restored" + _WRITER + " FOR UPDATE",
+            (profile.profile, profile.market, generation, position),
+        ).fetchone()
+        if not head:
+            raise PermissionError("Missing committed owner or changed position")
+        (rights,) = head
+        prior = conn.execute(
+            "SELECT generation,rights,position,sealed_ms FROM tf_evidence.publication_seal WHERE profile=%s",
+            (profile.profile,),
+        ).fetchone()
+        if prior and prior[:3] == (generation, rights, position):
+            return prior[3]
+        count, observed = conn.execute(
+            "SELECT count(*),coalesce(max(observed_ms),0) FROM tf_evidence.observation"
+        ).fetchone()
+        (stamp,) = conn.execute("SELECT ceil(extract(epoch FROM clock_timestamp()) * 1000)::bigint").fetchone()
+        if count != position or stamp < observed or (prior and stamp < prior[3]):
+            raise PermissionError("Unproven committed time or position")
+        conn.execute(
+            """INSERT INTO tf_evidence.publication_seal VALUES (%s,%s,%s,%s,%s)
+               ON CONFLICT (profile) DO UPDATE SET generation=excluded.generation, rights=excluded.rights,
+                   position=excluded.position, sealed_ms=excluded.sealed_ms""",
+            (profile.profile, generation, rights, position, stamp),
+        )
+        return stamp
 
 
 def install_publisher(conn, profile: Profile):
@@ -506,8 +556,10 @@ def install_publisher(conn, profile: Profile):
             $body$;
             REVOKE ALL ON FUNCTION tf_evidence.publisher_instance() FROM PUBLIC;
             CREATE VIEW tf_evidence.publication_head WITH (security_barrier=true) AS
-                SELECT profile,market,generation,rights,position
-                FROM tf_evidence.owner WHERE singleton AND NOT restored AND mode IN ('collect','read_only');
+                SELECT a.profile,a.market,a.generation,a.rights,a.position,s.sealed_ms
+                FROM tf_evidence.owner a LEFT JOIN tf_evidence.publication_seal s
+                    USING(profile,generation,rights,position)
+                WHERE a.singleton AND NOT a.restored AND a.mode IN ('collect','read_only');
             CREATE VIEW tf_evidence.publication_pages WITH (security_barrier=true) AS
                 SELECT o.delivery,o.venue,o.source,o.position,o.observed_ms,o.interval_start,o.interval_end,
                        c.page,c.expected,o.payload
@@ -516,11 +568,11 @@ def install_publisher(conn, profile: Profile):
                 JOIN tf_evidence.outbox b USING(delivery)
                 CROSS JOIN tf_evidence.publication_head a
                 WHERE b.generation=a.generation AND b.rights_epoch=a.rights AND o.rights_epoch=a.rights
-                  AND NOT b.invalidated AND o.payload->>'format'='news.v1';
+                  AND a.sealed_ms IS NOT NULL AND NOT b.invalidated AND o.payload->>'format'='news.v1';
             CREATE FUNCTION tf_evidence.publication_valid(v text, feeds text[], cutoff bigint)
             RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp
             AS $body$
-                SELECT EXISTS (SELECT FROM tf_evidence.publication_head) AND NOT EXISTS (
+                SELECT EXISTS (SELECT FROM tf_evidence.publication_head WHERE sealed_ms <= cutoff) AND NOT EXISTS (
                     SELECT FROM tf_evidence.observation o
                     WHERE o.venue=v AND o.source=ANY(feeds) AND o.observed_ms<=cutoff
                       AND NOT EXISTS (SELECT FROM tf_evidence.publication_pages p WHERE p.delivery=o.delivery)
@@ -595,6 +647,49 @@ class RecoveryOrder:
             raise ValueError("Missing retention revision")
 
 
+def _news_items(payload):
+    """Bind every revision and relay to the same upstream item, regardless of delivery or subject."""
+    if payload.keys() != {"format", "notices"} or payload["format"] != "news.v1":
+        return None
+    if type(payload["notices"]) is not list:
+        return None
+    items = set()
+    for notice in payload["notices"]:
+        if not isinstance(notice, dict) or not all(
+            isinstance(notice.get(k), str) and notice[k].strip() for k in ("origin", "id", "version")
+        ):
+            return None
+        items.add((notice["origin"], notice["id"]))
+    return items
+
+
+def _tombstone(rows, order):
+    """Apply withdrawals to the full witnessed base and tail before inserting any page."""
+    removed = {str(v) for v in order.removed}
+    if not removed.issubset(row["delivery"] for row in rows):
+        raise ValueError("Deletion register has no witnessed delivery")
+    if any(row["rights_epoch"] > order.checkpoint.rights for row in rows):
+        raise ValueError("Stale rights register")
+    removed.update(row["delivery"] for row in rows if row["rights_epoch"] < order.checkpoint.rights)
+    if not removed:
+        return
+    withdrawn = set()
+    for row in rows:
+        if row["delivery"] in removed:
+            items = _news_items(row["payload"])
+            if items is None:
+                # Unknown provenance cannot establish which copies may survive.
+                if len(removed) != len(rows):
+                    raise ValueError("Unknown withdrawal lineage")
+            else:
+                withdrawn.update(items)
+    for row in rows:
+        items = _news_items(row["payload"])
+        if row["delivery"] in removed or items is None or not withdrawn.isdisjoint(items):
+            # A mixed page is indivisible. Never reconstruct the retained part.
+            row["payload"] = {"removed": True}
+
+
 def reconcile_copy(base, tail, order: RecoveryOrder):
     """Verify a gapless committed prefix and its suffix, then tombstone before inserting any rows.
 
@@ -623,12 +718,7 @@ def reconcile_copy(base, tail, order: RecoveryOrder):
     validate_snapshot(result, mark.market)
     if any(not r["invalidated"] or r["generation"] >= mark.generation for r in result["tables"]["outbox"]):
         raise ValueError("Unfenced outbox")
-    removed = {str(v) for v in order.removed}
-    for row in result["tables"]["observation"]:
-        if row["delivery"] in removed or row["rights_epoch"] < mark.rights:
-            row["payload"] = {"removed": True}
-        if row["rights_epoch"] > mark.rights:
-            raise ValueError("Stale rights register")
+    _tombstone(result["tables"]["observation"], order)
     return result
 
 
@@ -642,7 +732,7 @@ def restore_fenced(conn, profile: Profile, base, tail, authority):
         raise PermissionError("No current recovery authority")
     with conn.transaction():
         restored = reconcile_copy(base, tail, order)
-        restore_rows(conn, profile, restored)
+        _restore_rows(conn, profile, restored)
         if authority(profile.market, profile.profile) != order:
             raise PermissionError("Rights, stop or receipt changed during restore")
         return receipt_digest(restored)

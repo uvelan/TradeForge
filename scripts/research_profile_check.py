@@ -3,6 +3,7 @@
 import os
 import re
 import sys
+import time
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
@@ -11,6 +12,8 @@ from uuid import UUID, uuid4
 import psycopg
 from psycopg import sql
 
+from scripts import research_review_check
+from tradeforge import review_journal
 from tradeforge import storage_profiles as store
 
 
@@ -85,9 +88,19 @@ def rehearse_restore(profile, reconnect, frozen, target_name, item):
 
     with reconnect(dbname=target_name) as target:
         store.install(target, profile)
-        denied(store.restore_rows, target, profile, {**frozen, "position": 2}, error=ValueError)
-        denied(store.restore_rows, target, profile, {**frozen, "profile": str(uuid4())}, error=ValueError)
-        store.restore_rows(target, profile, frozen)
+        order = store.RecoveryOrder(witness, frozenset(), 1)
+
+        def authority(market, key):
+            assert (market, key) == (profile.market, profile.profile)
+            return order
+
+        def restore(snapshot):
+            tail = {k: [] for k in store.TABLES}
+            return store.restore_fenced(target, profile, snapshot, tail, authority)
+
+        denied(restore, {**frozen, "position": 2}, error=ValueError)
+        denied(restore, {**frozen, "profile": str(uuid4())}, error=ValueError)
+        restore(frozen)
         restored = store.export_rows(target, profile)
         checkpoint = store.Checkpoint(
             profile.market, profile.profile, 2, restored["position"], 1, 1, store.receipt_digest(restored)
@@ -104,7 +117,8 @@ def rehearse_restore(profile, reconnect, frozen, target_name, item):
         denied(store.capture, target, profile, 1, item)
         denied(store.install_writer, target, profile)
         denied(bind_writer, target, 1)
-        denied(store.restore_rows, target, profile, frozen, error=ValueError)
+        denied(restore, frozen, error=ValueError)
+        assert not target.execute("SELECT * FROM tf_evidence.publication_seal").fetchall()
         denied(
             target.execute,
             "UPDATE tf_evidence.owner SET mode='read_only'",
@@ -140,12 +154,12 @@ def _news_fixture():
     }
 
 
-def _publication(profile, reconnect, venue, position=1, generation=1):
+def _publication(profile, reconnect, venue, cutoff_ms, position=1, generation=1):
     from research_backend.app.contracts_v2 import Epochs, Scope, Snapshot
     from research_backend.app.evidence_publication_v2 import committed_reader
     from research_backend.app.evidence_reader_v2 import Grant
 
-    scope = Scope(venue=venue, subject="SYNTH", horizon="session" if venue == "FX" else "swing", cutoff_ms=25)
+    scope = Scope(venue=venue, subject="SYNTH", horizon="session" if venue == "FX" else "swing", cutoff_ms=cutoff_ms)
     snapshot = Snapshot(
         scope=scope,
         profile=str(profile.profile),
@@ -153,7 +167,7 @@ def _publication(profile, reconnect, venue, position=1, generation=1):
         id="sample",
         position=position,
         epochs=Epochs(**(dict.fromkeys(Epochs.model_fields, 1) | {"owner": generation})),
-        expires_ms=30,
+        expires_ms=cutoff_ms + 60_000,
     )
     grant = Grant(
         snapshot=snapshot,
@@ -170,7 +184,9 @@ def _publication(profile, reconnect, venue, position=1, generation=1):
             conn.execute(sql.SQL("SET ROLE {}").format(sql.Identifier("tf_publisher_" + profile.profile.hex)))
             yield conn
 
-    reader = committed_reader(profile, publisher, grant, lambda _: "fixture", lambda *_: grant)
+    reader = committed_reader(
+        profile, publisher, grant, lambda _: "fixture", lambda *_: grant, clock_ms=lambda: time.time_ns() // 1_000_000
+    )
     result = reader.read(None, snapshot, "events", None, None, 10)
     assert [c.id for c in result.claims] == ["one"] and result.coverage[0].state == "partial"
     return reader, snapshot
@@ -183,6 +199,7 @@ def exercise(conn, profile, reconnect):
     reader = store.install_reader(conn, profile)
     writer = store.install_writer(conn, profile)
     publisher = store.install_publisher(conn, profile)
+    reviewer = review_journal.install(conn, profile)
     denied_sql(conn, reader, "SELECT * FROM tf_evidence.publication_pages")
     denied_sql(conn, writer, "SELECT * FROM tf_evidence.publication_pages")
     denied_sql(conn, reader, "SELECT * FROM tf_evidence.publisher_instance()")
@@ -193,6 +210,7 @@ def exercise(conn, profile, reconnect):
     bind_writer(conn, 1)
     for query in (
         "SELECT * FROM tf_evidence.observation",
+        "UPDATE tf_evidence.publication_seal SET sealed_ms=1",
         "UPDATE tf_evidence.owner SET generation=9",
         "DELETE FROM tf_evidence.coverage_page",
         "UPDATE tf_evidence.outbox SET invalidated=false",
@@ -209,13 +227,25 @@ def exercise(conn, profile, reconnect):
     mutated["notices"][0]["precision_ms"] = True
     denied(as_writer, conn, profile, 1, replace(item, payload=mutated), error=ValueError)
     denied(as_writer, conn, profile, 1, replace(item, rights_epoch=2))
+    assert conn.execute("SELECT sealed_ms FROM tf_evidence.publication_head").fetchone() == (None,)
+    assert not conn.execute("SELECT * FROM tf_evidence.publication_pages").fetchall()
+    with reconnect() as observer:
+        denied(store.seal_committed, observer, profile, 1, 1)
+    denied(store.seal_committed, conn, profile, 1, 0)
+    cutoff = store.seal_committed(conn, profile, 1, 1)
+    assert cutoff == store.seal_committed(conn, profile, 1, 1)
+    denied(_publication, profile, reconnect, venue, cutoff - 1)
     with conn.transaction():
         conn.execute(sql.SQL("SET LOCAL ROLE {}").format(reader))
         assert conn.execute("SELECT page,expected FROM tf_evidence.current_pages").fetchall() == [(1, 2)]
-    published, snapshot = _publication(profile, reconnect, venue)
+    published, snapshot = _publication(profile, reconnect, venue, cutoff)
+    evidence = published.read(None, snapshot, "events", None, None, 10)
+    research_review_check.exercise(conn, profile, reconnect, reviewer, evidence)
     with reconnect() as observer, conn.transaction(force_rollback=True):
         assert published.valid(None, snapshot)
         assert as_writer(conn, profile, 1, replace(item, delivery=uuid4(), page=2)) == 2
+        denied(store.seal_committed, conn, profile, 1, 2)
+        assert conn.execute("SELECT sealed_ms FROM tf_evidence.publication_head").fetchone() == (None,)
         # Plain MVCC reads cannot observe the allocated but uncommitted watermark or its page.
         assert observer.execute("SELECT position FROM tf_evidence.owner").fetchone() == (1,)
         assert observer.execute("SELECT page FROM tf_evidence.current_pages").fetchall() == [(1,)]
@@ -238,8 +268,10 @@ def exercise(conn, profile, reconnect):
         denied(store.fence, conn, profile, 2)
         denied(as_writer, conn, profile, 2, replace(item, delivery=uuid4(), page=2))
         assert as_writer(successor, profile, 2, replace(item, delivery=uuid4(), page=2)) == 2
+        assert not successor.execute("SELECT * FROM tf_evidence.publication_pages").fetchall()
+        next_cutoff = store.seal_committed(successor, profile, 2, 2)
         # A new writer cannot silently republish an invalidated generation.
-        denied(_publication, profile, reconnect, venue, 2, 2)
+        denied(_publication, profile, reconnect, venue, next_cutoff, 2, 2)
         assert conn.execute("SELECT position FROM tf_evidence.publication_pages").fetchall() == [(2,)]
         assert store.fence(successor, profile, 2) == 3
         assert not conn.execute("SELECT * FROM tf_evidence.publication_pages").fetchall()
@@ -253,7 +285,9 @@ def after_shutdown(peer, profile, reconnect, previous):
         assert store.receipt_digest(store.export_rows(check, profile)) == store.receipt_digest(previous)
         bind_writer(check, 3)
         venue = "BSE" if profile.market == "INDIA" else "FX"
-        item = store.Receipt(uuid4(), "fixture", venue, 30, {}, 20, 28, 1, 1, 1)
+        separate = _news_fixture()
+        separate["notices"][0].update(id="two", title="Unrelated notice", available_ms=31)
+        item = store.Receipt(uuid4(), "fixture", venue, 30, separate, 20, 28, 1, 1, 1)
         assert as_writer(check, profile, 3, item) == 3
         assert store.fence(check, profile, 3) == 4
         saved = store.export_rows(check, profile)
@@ -320,7 +354,8 @@ def check_pair(socket: Path, connect):
             restored = store.export_rows(db, target)
             assert digest == store.receipt_digest(restored) and restored["position"] == image["position"]
             for row in restored["tables"]["observation"]:
-                if row["position"] == 1:
+                # Delivery 2 replays the same origin and item in a later generation.
+                if row["position"] in (1, 2):
                     assert row["payload"] == {"removed": True}
                 else:
                     assert row in image["tables"]["observation"]

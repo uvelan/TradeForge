@@ -261,3 +261,96 @@ def test_unknown_recovery_fields_cannot_carry_removed_material(table):
     data["tables"][table][0]["extra"] = "unreviewed"
     with pytest.raises(ValueError, match="Unexpected recovery columns"):
         store.validate_snapshot(data, "INDIA")
+
+
+def _copies():
+    from uuid import UUID
+
+    data = snapshot()
+    rows = data["tables"]
+    first = str(UUID(int=1))
+    for table in rows.values():
+        table[0]["delivery"] = first
+    notice = dict(origin="issuer", id="one", version="v1", title="Withdrawn")
+    rows["observation"][0]["payload"] = dict(format="news.v1", notices=[notice])
+    tail = {table: [] for table in rows}
+    for position, notices in enumerate(
+        (
+            [notice],
+            [dict(notice, version="v2", title="Amendment"), dict(notice, id="mixed")],
+            [dict(notice, id="other", title="Keep")],
+        ),
+        start=2,
+    ):
+        for table, items in rows.items():
+            tail[table].append(dict(items[0], delivery=str(UUID(int=position))))
+        tail["observation"][-1].update(
+            position=position, source="relay", payload=dict(format="news.v1", notices=notices)
+        )
+    return data, tail
+
+
+def _order(data, tail, removed):
+    from uuid import UUID
+
+    combined = {name: data["tables"][name] + rows for name, rows in tail.items()}
+    image = dict(data, tables=combined, position=4)
+    mark = store.Checkpoint("INDIA", UUID(data["profile"]), 4, 4, 2, 9, store.receipt_digest(image))
+    return store.RecoveryOrder(mark, frozenset(UUID(int=n) for n in removed), 1)
+
+
+@pytest.mark.parametrize("withdrawal", ["base", "relay", "older-rights"])
+def test_withdrawal_covers_redelivery_across_base_and_tail(withdrawal):
+    data, tail = _copies()
+    if withdrawal == "older-rights":
+        for name in ("observation", "outbox"):
+            data["tables"][name][0]["rights_epoch"] = 1
+    removed = {"base": [1], "relay": [2], "older-rights": []}[withdrawal]
+    order = _order(data, tail, removed)
+    restored = store.reconcile_copy(data, tail, order)
+    pages = [r["payload"] for r in restored["tables"]["observation"]]
+    assert pages[:3] == [{"removed": True}] * 3
+    assert pages[3] == tail["observation"][2]["payload"]
+    assert "Withdrawn" not in store.canonical(restored)
+    assert data["tables"]["observation"][0]["payload"]["notices"][0]["title"] == "Withdrawn"
+
+
+def test_unwitnessed_removal_and_unknown_lineage_fail_closed():
+    data, tail = _copies()
+    with pytest.raises(ValueError, match="Deletion register"):
+        store.reconcile_copy(data, tail, _order(data, tail, [5]))
+    data["tables"]["observation"][0]["payload"]["notices"][0].pop("origin")
+    with pytest.raises(ValueError, match="withdrawal lineage"):
+        store.reconcile_copy(data, tail, _order(data, tail, [1]))
+
+
+def test_postcommit_seal_requires_a_fresh_connection_and_proven_observation(tmp_path):
+    from contextlib import nullcontext
+    from unittest.mock import Mock
+
+    from psycopg.pq import TransactionStatus
+
+    profile = store.Profile("INDIA", uuid4(), "42", tmp_path.resolve() / "data", tmp_path.resolve() / "backup")
+    conn = Mock()
+    conn.transaction.return_value = nullcontext()
+    conn.info.transaction_status = TransactionStatus.INTRANS
+    with pytest.raises(PermissionError, match="postcommit"):
+        store.seal_committed(conn, profile, 1, 2)
+    conn.execute.assert_not_called()
+    conn.info.transaction_status = TransactionStatus.IDLE
+
+    def sealing(stamp, prior=None, count=2):
+        rows = iter([("42", 160000, str(profile.data)), (1,), prior, (count, 20), (stamp,)])
+
+        def execute(sql, *_):
+            if "INSERT INTO" in sql:
+                pytest.fail("Invalid proof must never reach storage")
+            return Mock(fetchone=Mock(return_value=next(rows)))
+
+        conn.execute.side_effect = execute
+        with pytest.raises(PermissionError, match="Unproven committed"):
+            store.seal_committed(conn, profile, 1, 2)
+
+    sealing(19)
+    sealing(22, prior=(1, 1, 1, 23))
+    sealing(25, count=1)

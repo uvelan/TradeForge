@@ -72,8 +72,10 @@ def test_before_limit_and_no_wildcard(tmp_path, subject):
     profile, grant = fixture(tmp_path)
     rows = [row(1, item()), row(2, item(id="blank", subject=subject, title="Not company news"))]
     rows.extend(row(i, item(subject="OTHER", id=str(i), available_ms=i + 50)) for i in range(3, 516))
-    cut = pub._project(grant, rows)
-    reader = LocalReader("INDIA", str(profile.profile), [cut], lambda _: "demo", lambda *_: grant)
+    cut = pub._project(grant, sealed_ms=1000, rows=rows)
+    reader = LocalReader(
+        "INDIA", str(profile.profile), [cut], lambda _: "demo", lambda *_: grant, clock_ms=lambda: 1001
+    )
     result = reader.read(None, grant.snapshot, "events", None, None, 1)
     assert [x.id for x in result.claims] == ["one"]
     assert not result.next_cursor and not result.omissions
@@ -84,8 +86,8 @@ def test_before_limit_and_no_wildcard(tmp_path, subject):
 def test_conservative_cutoff_and_population(tmp_path, market):
     profile, grant = fixture(tmp_path, market)
     assert pub._sources(profile, grant) == ["official"]
-    assert pub._project(grant, []).evidence.coverage[0].state == "unknown"
-    cut = pub._project(grant, [row(2, item(available_ms=999, precision_ms=2, uncertainty_ms=1))])
+    assert pub._project(grant, sealed_ms=1000, rows=[]).evidence.coverage[0].state == "unknown"
+    cut = pub._project(grant, sealed_ms=1000, rows=[row(2, item(available_ms=999, precision_ms=2, uncertainty_ms=1))])
     assert not cut.evidence.claims and cut.evidence.coverage[0].state == "partial"
     for bad in (
         row(601),
@@ -95,7 +97,7 @@ def test_conservative_cutoff_and_population(tmp_path, market):
         row(1, item(subject="WILD*")),
     ):
         with pytest.raises(ValueError):
-            pub._project(grant, [bad])
+            pub._project(grant, sealed_ms=1000, rows=[bad])
     for update in (
         dict(enabled=False),
         dict(reconciled=False),
@@ -117,7 +119,7 @@ def test_publisher_requires_fresh_storage_and_current_grants(tmp_path):
     identity = Mock()
     identity.fetchone.return_value = (profile.cluster, 160001, str(profile.data))
     owner = Mock()
-    owner.fetchone.return_value = (profile.profile, "INDIA", 1, 1, 600)
+    owner.fetchone.return_value = (profile.profile, "INDIA", 1, 1, 600, 800)
 
     valid = Mock()
     valid.fetchone.return_value = (True,)
@@ -139,9 +141,21 @@ def test_publisher_requires_fresh_storage_and_current_grants(tmp_path):
     conn.execute.side_effect = execute
 
     def build():
-        return pub.committed_reader(profile, lambda: nullcontext(conn), grant, lambda _: "demo", authority)
+        return pub.committed_reader(
+            profile, lambda: nullcontext(conn), grant, lambda _: "demo", authority, clock_ms=lambda: 1001
+        )
 
+    original = owner.fetchone.return_value
+    for late in (None, 1001, True, 0):
+        owner.fetchone.return_value = (*original[:5], late)
+        with pytest.raises(PermissionError):
+            build()
+    owner.fetchone.return_value = original
     reader = build()
+    owner.fetchone.return_value = (*original[:5], 801)
+    with pytest.raises(PermissionError):
+        reader.valid(None, snap)
+    owner.fetchone.return_value = original
     assert reader.valid(None, snap)
     for changed in ([], [(b"tombstone",)]):
         witness[:] = changed
@@ -174,7 +188,18 @@ def test_repeat_delivery_preserves_first_evidence_and_conflicts_block(tmp_path):
     first = row(1, item())
     second = ("relay", *row(2, item(available_ms=35))[1:])
     for rows in ((first, second), (second, first), (first, row(3, item(), item()))):
-        (only,) = pub._project(grant, rows).evidence.claims
+        (only,) = pub._project(grant, sealed_ms=1000, rows=rows).evidence.claims
         assert (only.committed, only.source, only.available_ms) == (1, "official", 30)
     with pytest.raises(ValueError, match="Disputed"):
-        pub._project(grant, [first, row(2, item(title="Different claim"))])
+        pub._project(grant, sealed_ms=1000, rows=[first, row(2, item(title="Different claim"))])
+
+
+def test_local_commit_is_a_separate_causal_bound(tmp_path):
+    _, grant = fixture(tmp_path)
+    for stamp in (19, 1001, None):
+        with pytest.raises(ValueError):
+            pub._project(grant, [row(1, item())], stamp)
+    with pytest.raises(ValueError):
+        pub._project(grant, [row(1, item(clock_domain="device"))], 800)
+    (claim,) = pub._project(grant, [row(1, item())], 800).evidence.claims
+    assert claim.latest_ms == 800 and claim.available_ms == 30

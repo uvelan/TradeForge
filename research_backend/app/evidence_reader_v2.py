@@ -13,7 +13,7 @@ from typing import Literal
 from fastapi import Request
 from pydantic import model_validator
 
-from .contracts_v2 import ID, Case, CaseKey, Claim, Evidence, Market, Page, Record, Scope, Snapshot, reject
+from .contracts_v2 import ID, Case, CaseKey, Claim, Evidence, Expired, Market, Page, Record, Scope, Snapshot, reject
 
 
 class Grant(Record):
@@ -78,6 +78,18 @@ def _head(rows: list[Claim]) -> Claim:
     )
 
 
+def current_case(case: Case, evidence: Evidence) -> bool:
+    """Never allow a superseded, withdrawn or disputed basis to act as current."""
+    groups = defaultdict(list)
+    for claim in evidence.claims:
+        groups[claim.origin, claim.id].append(claim)
+    for claim in case.claims:
+        rows = groups.get((claim.origin, claim.id))
+        if not rows or claim.status in ("retracted", "conflict") or _head(rows) != claim:
+            return False
+    return True
+
+
 class LocalReader:
     """A bounded immutable publication set, with live local checks on every use.
 
@@ -92,9 +104,12 @@ class LocalReader:
         publications: Iterable[Publication],
         principal: Callable[[Request], str | None],
         current: Callable[[str, Scope], Grant | None],
+        *,
+        clock_ms: Callable[[], int],
     ):
         if market not in ("INDIA", "FX") or not profile:
             raise ValueError("Missing market profile")
+        self._clock = clock_ms
         self._principal = principal
         self._current = current
         self._secret = secrets.token_bytes(32)
@@ -119,6 +134,11 @@ class LocalReader:
             reject("denied")
         if snap not in self._cuts or self._cuts[snap].grant != grant:
             reject("stale")
+        now = self._clock()
+        if type(now) is not int or not snap.scope.cutoff_ms <= now < 2**63:
+            reject("unavailable")
+        if now >= snap.expires_ms:
+            raise Expired()
         return grant
 
     def _cursor(self, snap: Snapshot, limit: int, offset: int) -> str:
@@ -153,21 +173,17 @@ class LocalReader:
         evidence = cut.evidence
         if kind == "coverage":
             return Page(snapshot=snapshot, coverage=evidence.coverage, claims=())
+        if kind == "case":
+            for case in cut.cases:
+                if _key(case) == identity:
+                    if not current_case(case, evidence):
+                        reject("stale")
+                    return case
+            reject("missing")
         groups = defaultdict(list)
         for claim in evidence.claims:
             if kind != "event" or claim.id == identity:
                 groups[claim.origin, claim.id].append(claim)
-        if kind == "case":
-            for case in cut.cases:
-                if _key(case) == identity:
-                    # Keep the immutable assessment intact. Never present it as
-                    # current once a dependency was superseded or withdrawn.
-                    for claim in case.claims:
-                        head = _head(groups[claim.origin, claim.id])
-                        if head != claim or head.status in ("retracted", "conflict"):
-                            reject("stale")
-                    return case
-            reject("missing")
         if kind == "event":
             history = []
             for rows in groups.values():

@@ -9,6 +9,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from starlette.exceptions import HTTPException as HTTPError
 
+from .evidence_metrics_v2 import EvidenceMetrics
+
 Market = Literal["INDIA", "FX"]
 Venue = Literal["NSE", "BSE", "FX"]
 Horizon = Literal["intraday", "swing", "ownership", "session"]
@@ -104,7 +106,8 @@ class Claim(Record):
     available_ms: Stamp
     committed: Stamp
     receipt_position: Stamp
-    clock_domain: ID
+    clock_domain: Literal["UTC"]
+    local_committed_by_ms: Stamp | None = None
     precision_ms: Stamp
     uncertainty_ms: Stamp
 
@@ -114,6 +117,8 @@ class Claim(Record):
             raise ValueError("Unproven dependencies")
         if self.precision_ms < 1 or self.receipt_position > self.committed:
             raise ValueError("Unproven receipt")
+        if self.local_committed_by_ms is not None and self.local_committed_by_ms < self.received_ms:
+            raise ValueError("Receipt after commit proof")
         if self.latest_ms > self.scope.cutoff_ms:
             raise ValueError("Claim not yet available")
         if (self.status == "original" and self.supersedes is not None) or (
@@ -126,7 +131,7 @@ class Claim(Record):
 
     @property
     def latest_ms(self) -> int:
-        return self.available_ms + self.precision_ms - 1 + self.uncertainty_ms
+        return max(self.local_committed_by_ms or 0, self.available_ms + self.precision_ms - 1 + self.uncertainty_ms)
 
 
 class Evidence(Record):
@@ -235,6 +240,11 @@ class Reader(Protocol):
         ...
 
 
+class Expired(Refused):
+    def __init__(self):
+        super().__init__(Problem(code="stale"))
+
+
 STATUS = {"invalid": 422, "denied": 403, "missing": 404, "stale": 409, "unavailable": 503}
 ERRORS = {code: {"model": Problem} for code in STATUS.values()}
 
@@ -243,7 +253,9 @@ def reject(code):
     raise Refused(Problem(code=code))
 
 
-def create_app(market: Market, profile: str, reader: Reader, clock_ms: Callable[[], int]) -> FastAPI:
+def create_app(
+    market: Market, profile: str, reader: Reader, clock_ms: Callable[[], int], *, metrics: EvidenceMetrics | None = None
+) -> FastAPI:
     """No startup handlers, credentials or permissive fallback. Not mounted in either legacy app."""
     if market not in ("INDIA", "FX") or not profile:
         raise ValueError("Missing market profile")
@@ -274,7 +286,20 @@ def create_app(market: Market, profile: str, reader: Reader, clock_ms: Callable[
         result.headers["Cache-Control"] = "no-store"
         return result
 
-    def load(request, kind, venue, subject, horizon, cutoff_ms, identity=None, cursor=None, limit=50):
+    def load(*args, **kwargs):
+        if metrics is None:
+            return guarded_read(*args, **kwargs)
+        with metrics.measure(market, "reader"):
+            try:
+                return guarded_read(*args, **kwargs)
+            except Refused as exc:
+                if isinstance(exc, Expired):
+                    metrics.record(market, "expired")
+                elif exc.problem.code == "unavailable":
+                    metrics.record(market, "unavailable")
+                raise
+
+    def guarded_read(request, kind, venue, subject, horizon, cutoff_ms, identity=None, cursor=None, limit=50):
         allowed = {"venue", "subject", "horizon", "cutoff_ms"}
         if kind == "case":
             allowed.update({"version", "portfolio", "review_version"})
@@ -306,8 +331,10 @@ def create_app(market: Market, profile: str, reader: Reader, clock_ms: Callable[
                 reject("denied")
 
             def guard():
-                if reader.valid(request, snap) is not True or now() >= snap.expires_ms:
+                if reader.valid(request, snap) is not True:
                     reject("stale")
+                if now() >= snap.expires_ms:
+                    raise Expired()
 
             guard()
             try:

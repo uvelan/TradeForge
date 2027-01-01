@@ -86,7 +86,9 @@
     "/research GET /research/api/market/engine/watch/settings",
     "/research GET /research/api/market/imported-deals",
     "/research GET /research/api/market/mt5/depth",
+    "/research GET /research/api/market/mt5/heartbeat",
     "/research GET /research/api/market/mt5/heartbeat/history",
+    "/research GET /research/api/market/mt5/stream",
     "/research GET /research/api/market/mt5/symbols",
     "/research GET /research/api/market/quote",
     "/research GET /research/api/market/recordings",
@@ -100,6 +102,7 @@
     "/research GET /research/api/markets/activation",
     "/research GET /research/api/markets/adjust/{key}",
     "/research GET /research/api/markets/agents",
+    "/research GET /research/api/markets/agents/chart/{key}",
     "/research GET /research/api/markets/agents/india-paper/{venue}",
     "/research GET /research/api/markets/agents/live-ai",
     "/research GET /research/api/markets/agents/models",
@@ -109,6 +112,7 @@
     "/research GET /research/api/markets/candidates",
     "/research GET /research/api/markets/candidates/example",
     "/research GET /research/api/markets/candidates/health",
+    "/research GET /research/api/markets/candidates/{key}",
     "/research GET /research/api/markets/capabilities",
     "/research GET /research/api/markets/captures",
     "/research GET /research/api/markets/captures/{key}",
@@ -181,14 +185,17 @@
     "/research GET /research/api/markets/research-lab/{venue}/{key}",
     "/research GET /research/api/markets/research-lab/{venue}/{key}/window",
     "/research GET /research/api/markets/rolling",
+    "/research GET /research/api/markets/rolling/{stream_id}",
     "/research GET /research/api/markets/schedule",
     "/research GET /research/api/markets/selection",
     "/research GET /research/api/markets/selection/example",
     "/research GET /research/api/markets/selection/health",
+    "/research GET /research/api/markets/selection/{key}",
     "/research GET /research/api/markets/sessions",
     "/research GET /research/api/markets/shadow",
     "/research GET /research/api/markets/shadow/example",
     "/research GET /research/api/markets/shadow/health",
+    "/research GET /research/api/markets/shadow/{key}",
     "/research GET /research/api/markets/strategies/compatibility",
     "/research GET /research/api/markets/strategies/parity",
     "/research GET /research/api/markets/studies/{key}",
@@ -198,6 +205,7 @@
     "/research GET /research/api/markets/upstox/status",
     "/research GET /research/api/markets/walk",
     "/research GET /research/api/markets/walk/example",
+    "/research GET /research/api/markets/walk/{key}",
     "/research GET /research/api/markets/watchlists",
     "/research GET /research/api/midnight-continuation/{symbol}/{day}/adaptive",
     "/research GET /research/api/midnight-monitor/performance",
@@ -300,7 +308,9 @@
     "/research POST /research/api/indicators/calculate",
     "/research POST /research/api/indicators/evaluate",
     "/research POST /research/api/indicators/smt",
+    "/research POST /research/api/indicators/smt/live",
     "/research POST /research/api/indicators/smt/monitor",
+    "/research POST /research/api/indicators/smt/monitor/archive",
     "/research POST /research/api/indicators/smt/strict",
     "/research POST /research/api/journal",
     "/research POST /research/api/learning/broker-exercises",
@@ -310,6 +320,7 @@
     "/research POST /research/api/learning/reviews/{trade}/{version}/complete",
     "/research POST /research/api/learning/reviews/{trade}/{version}/practice",
     "/research POST /research/api/learning/reviews/{trade}/{version}/reveal",
+    "/research POST /research/api/market/arrival/capture/start",
     "/research POST /research/api/market/arrival/capture/stop",
     "/research POST /research/api/market/arrival/exact-pair",
     "/research POST /research/api/market/arrival/manifests",
@@ -323,7 +334,14 @@
     "/research POST /research/api/market/engine/watch/scan/{key}",
     "/research POST /research/api/market/engine/watch/settings",
     "/research POST /research/api/market/import/bi5",
+    "/research POST /research/api/market/import/dukascopy-hour",
+    "/research POST /research/api/market/import/mt5",
+    "/research POST /research/api/market/import/mt5-deals",
+    "/research POST /research/api/market/recordings",
+    "/research POST /research/api/market/recordings/{key}/recover",
     "/research POST /research/api/market/recordings/{key}/stop",
+    "/research POST /research/api/markets/activation",
+    "/research POST /research/api/markets/agents/model-replay",
     "/research POST /research/api/markets/alerts",
     "/research POST /research/api/markets/alerts/{key}/edit",
     "/research POST /research/api/markets/alerts/{key}/{action}",
@@ -338,12 +356,15 @@
     "/research POST /research/api/markets/archive/queue",
     "/research POST /research/api/markets/archive/queue/{job}/{action}",
     "/research POST /research/api/markets/archive/register",
+    "/research POST /research/api/markets/breakout",
     "/research POST /research/api/markets/bridge",
     "/research POST /research/api/markets/broker/lock",
     "/research POST /research/api/markets/broker/read",
+    "/research POST /research/api/markets/broker/unlock",
     "/research POST /research/api/markets/calendar",
     "/research POST /research/api/markets/calendar/import",
     "/research POST /research/api/markets/calendar/sync",
+    "/research POST /research/api/markets/captures",
     "/research POST /research/api/markets/captures/{key}/stop",
     "/research POST /research/api/markets/cash-rules",
     "/research POST /research/api/markets/cash-rules/draft",
@@ -360,12 +381,18 @@
     "/research POST /research/api/markets/daily/rules",
     "/research POST /research/api/markets/daily/run",
     "/research POST /research/api/markets/daily/signals",
+    "/research POST /research/api/markets/data-center/india",
     "/research POST /research/api/markets/data-center/schedule",
     "/research POST /research/api/markets/data-center/search-schedule",
+    "/research POST /research/api/markets/data-center/sync",
+    "/research POST /research/api/markets/data-center/train",
     "/research POST /research/api/markets/discover",
+    "/research POST /research/api/markets/drift/{key}/ack",
     "/research POST /research/api/markets/events/desktop/complete",
     "/research POST /research/api/markets/events/desktop/next",
     "/research POST /research/api/markets/events/desktop/verify",
+    "/research POST /research/api/markets/events/mobile/forget",
+    "/research POST /research/api/markets/events/mobile/save",
     "/research POST /research/api/markets/events/preferences",
     "/research POST /research/api/markets/exposure",
     "/research POST /research/api/markets/facts",
@@ -397,6 +424,8 @@
     "/research POST /research/api/markets/kite/credentials",
     "/research POST /research/api/markets/kite/disconnect",
     "/research POST /research/api/markets/kite/forget",
+    "/research POST /research/api/markets/kite/login",
+    "/research POST /research/api/markets/kite/session",
     "/research POST /research/api/markets/membership/sync",
     "/research POST /research/api/markets/methods/notes",
     "/research POST /research/api/markets/methods/practice/submit",
@@ -406,8 +435,10 @@
     "/research POST /research/api/markets/nse/activity",
     "/research POST /research/api/markets/nse/announcements",
     "/research POST /research/api/markets/nse/flows",
+    "/research POST /research/api/markets/paper-controls",
     "/research POST /research/api/markets/paper/emergency",
     "/research POST /research/api/markets/paper/reset",
+    "/research POST /research/api/markets/paper/resolve",
     "/research POST /research/api/markets/portfolio",
     "/research POST /research/api/markets/positions",
     "/research POST /research/api/markets/practice/{key}",
@@ -421,11 +452,15 @@
     "/research POST /research/api/markets/research-lab/practice-v2/{key}",
     "/research POST /research/api/markets/research-lab/preview",
     "/research POST /research/api/markets/review",
+    "/research POST /research/api/markets/rolling",
     "/research POST /research/api/markets/schedule",
     "/research POST /research/api/markets/screen",
     "/research POST /research/api/markets/sessions/resolve",
     "/research POST /research/api/markets/studies",
     "/research POST /research/api/markets/surveillance",
+    "/research POST /research/api/markets/tickets/confirm",
+    "/research POST /research/api/markets/tickets/preview",
+    "/research POST /research/api/markets/tickets/{key}/reconcile",
     "/research POST /research/api/markets/upstox/check",
     "/research POST /research/api/markets/upstox/credentials",
     "/research POST /research/api/markets/upstox/forget",
@@ -436,6 +471,7 @@
     "/research POST /research/api/month-replay/{month}/{session}/advance",
     "/research POST /research/api/month-replay/{month}/{session}/packages",
     "/research POST /research/api/operations/integrity",
+    "/research POST /research/api/operations/jobs",
     "/research POST /research/api/operations/settings",
     "/research POST /research/api/paper/execution-studies",
     "/research POST /research/api/paper/forward",
@@ -992,6 +1028,14 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/indicators/smt/monitor memory-only": {
+      "attachment": null,
+      "bytes": 688,
+      "cache": null,
+      "sha256": "dcb12e0961ac4fb378bf9eb7879f77079d2891404dc47316d03b5dade52dabc2",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/indicators/smt/monitor ok": {
       "attachment": null,
       "bytes": 22,
@@ -1232,11 +1276,35 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/market/imported-deals synthetic": {
+      "attachment": null,
+      "bytes": 106,
+      "cache": null,
+      "sha256": "37b94e6763262717ae418d740682f01638b19a0b6353ad5d3aa810e60c45ae45",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/market/mt5/depth ok": {
       "attachment": null,
       "bytes": 31,
       "cache": null,
       "sha256": "b6021ccbebefd6f330fe7a190acfbe6de5a43b9d2ebf873dc1fc441e297c218f",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/mt5/heartbeat launch-stub": {
+      "attachment": null,
+      "bytes": 227,
+      "cache": "no-store",
+      "sha256": "0453550dc36358a975dcdf09a7753a178c0b72e976d6289984c02293d7749870",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/mt5/heartbeat launch-stub-expired": {
+      "attachment": null,
+      "bytes": 245,
+      "cache": "no-store",
+      "sha256": "1b75abf3c0b1337d8d45717dfe94ff239e908463f4606549540cdc1011a8f1a9",
       "status": 200,
       "type": "application/json"
     },
@@ -1247,6 +1315,22 @@
       "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "status": 200,
       "type": "application/json"
+    },
+    "/research GET /research/api/market/mt5/heartbeat/history synthetic": {
+      "attachment": null,
+      "bytes": 229,
+      "cache": null,
+      "sha256": "5dc5f520688073feb2207f1cc9cfb64ff9da75e147c8a2f3ebe3c855c01592e6",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/mt5/stream launch-stub": {
+      "attachment": null,
+      "bytes": 349,
+      "cache": "no-cache",
+      "sha256": "a95fe5a0e05c22e6f50d40951b77c83f4683d7c35ee48775ff0f7b09787a4928",
+      "status": 200,
+      "type": "text/event-stream; charset=utf-8"
     },
     "/research GET /research/api/market/mt5/symbols ok": {
       "attachment": null,
@@ -1277,6 +1361,14 @@
       "bytes": 856,
       "cache": null,
       "sha256": "433355ae0df528768fd3bc2e6f185dacde01e8f3f2a31b32ec9fa0563f26725a",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/recordings/{key} synthetic-recovered": {
+      "attachment": null,
+      "bytes": 876,
+      "cache": null,
+      "sha256": "0871a6e5748d83390eaa661e2223b53260f2944b3f69525fe28d6873392b9452",
       "status": 200,
       "type": "application/json"
     },
@@ -1344,11 +1436,51 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/markets/agents cases-rank": {
+      "attachment": null,
+      "bytes": 5197,
+      "cache": "no-store",
+      "sha256": "94da00ed7fa429b86297292889535bd332ccf5acc21ee5f5887083f349f28385",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/agents cases-shadow": {
+      "attachment": null,
+      "bytes": 1915,
+      "cache": "no-store",
+      "sha256": "bd7da8f5079451967f6069a5ede290ab291d8cae75188c84c95f46b06b8dc166",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/agents cases-trial": {
+      "attachment": null,
+      "bytes": 6438,
+      "cache": "no-store",
+      "sha256": "68a3a1a373b29400838d54e55443aa7e7cabd125d6731dec0e21e48c66e8df73",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/agents cases-walk": {
+      "attachment": null,
+      "bytes": 891,
+      "cache": "no-store",
+      "sha256": "ed5e13f089f23c7eece93f8a7ff625598cce5ad78e04c2b7c1b04e6080d30b4f",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/markets/agents research": {
       "attachment": null,
       "bytes": 218,
       "cache": "no-store",
       "sha256": "2745029e4a36aa3b024920974a86923e0b07b29dbb4a22ca73f3a24a16cfbefc",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/agents/chart/{key} cases": {
+      "attachment": null,
+      "bytes": 634,
+      "cache": "no-store",
+      "sha256": "e0066109079a95ed4fed7976bfb9a9798bfa873b20231ec98c7e65588e4898bf",
       "status": 200,
       "type": "application/json"
     },
@@ -1373,6 +1505,14 @@
       "bytes": 382,
       "cache": "no-store",
       "sha256": "c95a973c0e3e7c630c114213281c5cf7c6909ae033f568c9050383a81b803af7",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/agents/replay cases": {
+      "attachment": null,
+      "bytes": 3317,
+      "cache": "no-store",
+      "sha256": "ccfe33ad5f1fe0bb2f01bd0ac7831f811251d0f719b62e9571b4f5e5dc3ff010",
       "status": 200,
       "type": "application/json"
     },
@@ -1416,6 +1556,14 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/markets/candidates cases": {
+      "attachment": null,
+      "bytes": 320,
+      "cache": "no-store",
+      "sha256": "cef40dc37855ac5fe6801ac2fc84e9759348096bfc4b56cbb827d9bd75596129",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/markets/candidates ok": {
       "attachment": null,
       "bytes": 85,
@@ -1437,6 +1585,14 @@
       "bytes": 37,
       "cache": "no-store",
       "sha256": "f7ab738dd96fce8b7e682fd69a40d30af391c00f62951260f4fc6269b2d46071",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/candidates/{key} cases": {
+      "attachment": null,
+      "bytes": 10536,
+      "cache": "no-store",
+      "sha256": "cf50f61c747bb9921acb1644cd6b53a23af318d33660c1a2ae97fc5920bda4c9",
       "status": 200,
       "type": "application/json"
     },
@@ -1592,6 +1748,22 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/markets/drift acknowledged": {
+      "attachment": null,
+      "bytes": 2881,
+      "cache": "no-store",
+      "sha256": "17d304a91a7b7bfa1bc1e81f3c286a9a3135aa2912f6249c282bfbd54d7cf5a5",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/drift cases": {
+      "attachment": null,
+      "bytes": 2882,
+      "cache": "no-store",
+      "sha256": "a1754d0ba64975b4c9a425661adcdf45e7e19990da5c816ee2456fba6ae1959b",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/markets/drift ok": {
       "attachment": null,
       "bytes": 2,
@@ -1613,6 +1785,14 @@
       "bytes": 156,
       "cache": "no-store",
       "sha256": "61be2695b209755d352727c0dc98975b4ced0e9c1effa96d51097ccd31c797e0",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/events/mobile offline-manual": {
+      "attachment": null,
+      "bytes": 152,
+      "cache": "no-store",
+      "sha256": "643a85b0d8082d6a4ae59e8d2646324c209429a906ec0ef3d0729191c173c943",
       "status": 200,
       "type": "application/json"
     },
@@ -2144,11 +2324,43 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/markets/rolling/{stream_id} beyond": {
+      "attachment": null,
+      "bytes": 42,
+      "cache": null,
+      "sha256": "bddbe967d06e7f57f75dc42ea153a450f0668c7ca780b2d4a35dec6827a6ea5d",
+      "status": 409,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/rolling/{stream_id} ok": {
+      "attachment": null,
+      "bytes": 789,
+      "cache": "no-store",
+      "sha256": "3ab6493ea0ab874fceefcea6a46817360f479e63f5ab869f9e9e17082aba920f",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/rolling/{stream_id} resume": {
+      "attachment": null,
+      "bytes": 354,
+      "cache": "no-store",
+      "sha256": "7292828e8793281c44e2732a0bcf4d351f24d77dac1d7345d768fe387ecb2e38",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/markets/schedule ok": {
       "attachment": null,
       "bytes": 224,
       "cache": "no-store",
       "sha256": "db1ecf93bfc19f7d7546baeef30344e71073efa61707fb8e992adb8d076788d7",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/selection cases": {
+      "attachment": null,
+      "bytes": 182,
+      "cache": "no-store",
+      "sha256": "c3ed3c2e8ffaf8854326e1865850a6689c936ca9b8ac8da75a4797f3f51eb05f",
       "status": 200,
       "type": "application/json"
     },
@@ -2176,11 +2388,35 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/markets/selection/{key} cases": {
+      "attachment": null,
+      "bytes": 6787,
+      "cache": "no-store",
+      "sha256": "0cb4e7a4db0bbebf82f12dac127d4a00e421b05d7731947937cff6627c03fd81",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/selection/{key} wrong-kind": {
+      "attachment": null,
+      "bytes": 41,
+      "cache": null,
+      "sha256": "20aae4940bf7c432e1f523a31fc7093ede5ee2a4f8caa7bf4311b7a19af3cd5c",
+      "status": 404,
+      "type": "application/json"
+    },
     "/research GET /research/api/markets/sessions ok": {
       "attachment": null,
       "bytes": 2,
       "cache": "no-store",
       "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/shadow cases": {
+      "attachment": null,
+      "bytes": 312,
+      "cache": "no-store",
+      "sha256": "5602b20d2887dba096e9e61ffa2e6697180f0ce8216a738d973919eaaece90df",
       "status": 200,
       "type": "application/json"
     },
@@ -2205,6 +2441,14 @@
       "bytes": 39,
       "cache": "no-store",
       "sha256": "1f53245f9678b879bb1d3715ba331c440dbe6a9acf415abef16a6c5421f18b5e",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/shadow/{key} cases": {
+      "attachment": null,
+      "bytes": 3645,
+      "cache": "no-store",
+      "sha256": "ece871059d78ecc0b3442be65504fbce86a4ec1e210a165c6adb64b5d0b90e80",
       "status": 200,
       "type": "application/json"
     },
@@ -2272,6 +2516,14 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/markets/walk cases": {
+      "attachment": null,
+      "bytes": 208,
+      "cache": "no-store",
+      "sha256": "17d7be994ae2acc399f70fd8d84ce0566d51222e5efac1f65010191c7de47e12",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/markets/walk ok": {
       "attachment": null,
       "bytes": 62,
@@ -2285,6 +2537,14 @@
       "bytes": 4207,
       "cache": "no-store",
       "sha256": "3321ae4592011cd055040677ac10539b9ea5651e15ce3ca08cf0f4536c787810",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/walk/{key} cases": {
+      "attachment": null,
+      "bytes": 668,
+      "cache": "no-store",
+      "sha256": "32a2646c5b58b144b940bbb83b5fc4466499e2c5730f1fc80cb349001d01ee77",
       "status": 200,
       "type": "application/json"
     },
@@ -3280,6 +3540,30 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research POST /research/api/indicators/smt/live candidate": {
+      "attachment": null,
+      "bytes": 1872,
+      "cache": null,
+      "sha256": "474129d0d4c1665999acecab74e6e4a468ed4f3500e43d030ed48f34eff6c463",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/indicators/smt/live synthetic": {
+      "attachment": null,
+      "bytes": 3675,
+      "cache": null,
+      "sha256": "0da0d189048d58b97c1ac002a7301acf25e8c633fca817cb6ba14af655a114c4",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/indicators/smt/monitor memory-only": {
+      "attachment": null,
+      "bytes": 17,
+      "cache": null,
+      "sha256": "5acf3ff77b4420677b5923071f303facaba7a9273a346284a667a275df325146",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research POST /research/api/indicators/smt/monitor ok": {
       "attachment": null,
       "bytes": 17,
@@ -3294,6 +3578,14 @@
       "cache": null,
       "sha256": "9d00cf7dcc76f7b56e6abd00122e27539a8e76301bca0d8fabad120d0cae7ae8",
       "status": 409,
+      "type": "application/json"
+    },
+    "/research POST /research/api/indicators/smt/monitor/archive memory-only": {
+      "attachment": null,
+      "bytes": 601,
+      "cache": null,
+      "sha256": "676fd5d498ae47ee2cd2d37e15b36a328cf4ed641ad73d0331ffc774bb0790f5",
+      "status": 200,
       "type": "application/json"
     },
     "/research POST /research/api/indicators/smt/strict ok": {
@@ -3373,6 +3665,14 @@
       "bytes": 729,
       "cache": null,
       "sha256": "9bd989e09ef1d2542b974cd87a95d477e743fc6466c3f5c8717307c3d9a5b993",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/market/arrival/capture/start launch-intercepted": {
+      "attachment": null,
+      "bytes": 321,
+      "cache": null,
+      "sha256": "2e93f919d25d5515b3105d448ba059c9cd78be020096537494114c3eb8b420ad",
       "status": 200,
       "type": "application/json"
     },
@@ -3496,12 +3796,76 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research POST /research/api/market/import/dukascopy-hour ok": {
+      "attachment": null,
+      "bytes": 2882,
+      "cache": null,
+      "sha256": "40d67259aeb24e8f9451d9696c3d9c01a5ae4e6ac2587734b5c4c2017b1910d8",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/market/import/mt5 ok": {
+      "attachment": null,
+      "bytes": 377,
+      "cache": null,
+      "sha256": "6adab607f12dbcad21ee0ae09ad01ab836ab3472b8f1736abd049b3bbfc5066b",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/market/import/mt5-deals duplicate": {
+      "attachment": null,
+      "bytes": 101,
+      "cache": null,
+      "sha256": "9991eff5f3fe7f9d646c1bfbd37abf480cafe2d6624eaa2f4ef3d6d54d8b4242",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/market/import/mt5-deals synthetic": {
+      "attachment": null,
+      "bytes": 101,
+      "cache": null,
+      "sha256": "95bbfcc537f1ba27c6b38aa95f4b25bbb09c0adcfa91c851aaacbbed245bd18a",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research POST /research/api/market/import/reviewed unreviewed": {
       "attachment": null,
       "bytes": 66,
       "cache": null,
       "sha256": "dd3d367e39500ffc2329361af55bc61937489b0f1fd03a57eb4512b533344922",
       "status": 422,
+      "type": "application/json"
+    },
+    "/research POST /research/api/market/recordings launch-intercepted": {
+      "attachment": null,
+      "bytes": 287,
+      "cache": null,
+      "sha256": "41fa10f1b89fab239c958750adf7d4ace3e9e703bb082916a9147c3890ddbe43",
+      "status": 201,
+      "type": "application/json"
+    },
+    "/research POST /research/api/market/recordings launch-stub": {
+      "attachment": null,
+      "bytes": 550,
+      "cache": null,
+      "sha256": "0eefe7c863daa6cf41b29bddc5a0c659d0233765b91a8c9518bce0ffc3f96307",
+      "status": 201,
+      "type": "application/json"
+    },
+    "/research POST /research/api/market/recordings/{key}/recover already-claimed": {
+      "attachment": null,
+      "bytes": 58,
+      "cache": null,
+      "sha256": "44b0d87e5a3439cc50eff0d9413495a4a765860ab4784509feb56079d21026c5",
+      "status": 409,
+      "type": "application/json"
+    },
+    "/research POST /research/api/market/recordings/{key}/recover launch-stub": {
+      "attachment": null,
+      "bytes": 590,
+      "cache": null,
+      "sha256": "0239e98c40229ad7c2f91524b1da43371b0357bb5a9939b19ad6f9570b05395c",
+      "status": 201,
       "type": "application/json"
     },
     "/research POST /research/api/market/recordings/{key}/stop ok": {
@@ -3518,6 +3882,30 @@
       "cache": null,
       "sha256": "fd44fa3431032a2da8b4666bb9830a8b9d1d379a9a4345173b01be86e148fb45",
       "status": 409,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/activation stopped": {
+      "attachment": null,
+      "bytes": 220,
+      "cache": "no-store",
+      "sha256": "d4c1cc8319830e1a44d4d880da3af11ff121fc9aa7327b34ff861a7dccb2ee74",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/agents/model-replay cases": {
+      "attachment": null,
+      "bytes": 512,
+      "cache": "no-store",
+      "sha256": "5627f8212aa7b56eb3461b1e9c95432474c5843bda4906c6ee4e1ec908335366",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/agents/model-replay no-consent": {
+      "attachment": null,
+      "bytes": 54,
+      "cache": null,
+      "sha256": "dc695a9c3f0e294697dd27c81468e8fa5bde959c6b0137db1d4ee9d75763d2cd",
+      "status": 403,
       "type": "application/json"
     },
     "/research POST /research/api/markets/alerts frozen-desk": {
@@ -3648,6 +4036,14 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research POST /research/api/markets/archive/queue/{job}/{action} cancel-memory": {
+      "attachment": null,
+      "bytes": 274,
+      "cache": "no-store",
+      "sha256": "8888856f6e087e5c96908da5a9a87fb38007bd145f775e4ad5e8e2836cc4d36d",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research POST /research/api/markets/archive/queue/{job}/{action} cohort": {
       "attachment": null,
       "bytes": 398,
@@ -3696,11 +4092,35 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research POST /research/api/markets/breakout offline-manual": {
+      "attachment": null,
+      "bytes": 22319,
+      "cache": "no-store",
+      "sha256": "cccaca28ff41da7046029355e68d8a8163381d09cfc4b5fcc8e10d3df460f9ba",
+      "status": 201,
+      "type": "application/json"
+    },
     "/research POST /research/api/markets/bridge history": {
       "attachment": null,
       "bytes": 751,
       "cache": "no-store",
       "sha256": "a6702c29733244d2ec216f3bde1cbaf467194b441401187623b635c74b85f159",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/broker/lock offline-manual": {
+      "attachment": null,
+      "bytes": 60,
+      "cache": "no-store",
+      "sha256": "983404e8239668b0be0965ece1567a59da00e8eef3396291990fb327285841f0",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/broker/lock restore-synthetic-lock": {
+      "attachment": null,
+      "bytes": 60,
+      "cache": "no-store",
+      "sha256": "983404e8239668b0be0965ece1567a59da00e8eef3396291990fb327285841f0",
       "status": 200,
       "type": "application/json"
     },
@@ -3712,11 +4132,35 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research POST /research/api/markets/broker/preview permanent-denial": {
+      "attachment": null,
+      "bytes": 56,
+      "cache": null,
+      "sha256": "9b471a59d67259e2b10be883a0217b153d3e1981f9f82626f70c769f53786337",
+      "status": 403,
+      "type": "application/json"
+    },
     "/research POST /research/api/markets/broker/read simulated": {
       "attachment": null,
       "bytes": 134,
       "cache": "no-store",
       "sha256": "982c7162bce38964bc9822fd3a9c4a835aab38d71fcce0e3da83963fabe19f3b",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/broker/send permanent-denial": {
+      "attachment": null,
+      "bytes": 59,
+      "cache": null,
+      "sha256": "9464d1313458f2dbae90510f8ae4b1150eda8650c06d49373c5e3c28ee2ceb3f",
+      "status": 403,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/broker/unlock offline-manual": {
+      "attachment": null,
+      "bytes": 17,
+      "cache": "no-store",
+      "sha256": "d86df284a64828cfa71fea050c3f3aaa00ccdaf13e071e1263c024268ec43872",
       "status": 200,
       "type": "application/json"
     },
@@ -3742,6 +4186,14 @@
       "cache": "no-store",
       "sha256": "49fbdb97e36f70fbf78c691c6eadbc333898cd1083ec05eddbec6775c935900c",
       "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/captures launch-intercepted": {
+      "attachment": null,
+      "bytes": 41,
+      "cache": "no-store",
+      "sha256": "0517acdd4ce95f5d3c8f4abb3f1fa785900d44ef5f9dc8958d1218bda1311cc2",
+      "status": 201,
       "type": "application/json"
     },
     "/research POST /research/api/markets/captures/{key}/stop frozen-desk": {
@@ -3912,6 +4364,14 @@
       "status": 503,
       "type": "application/json"
     },
+    "/research POST /research/api/markets/data-center/india memory-only": {
+      "attachment": null,
+      "bytes": 74,
+      "cache": "no-store",
+      "sha256": "fe0e7331074a93aa1b28790aa8458e40749c36466595aea12a8cd86b82bcd078",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research POST /research/api/markets/data-center/schedule disabled": {
       "attachment": null,
       "bytes": 17,
@@ -3928,12 +4388,44 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research POST /research/api/markets/data-center/sync launch-intercepted": {
+      "attachment": null,
+      "bytes": 16,
+      "cache": "no-store",
+      "sha256": "56f30abaa83b65884d832ab2e8218b1c8efa65f2f1c016fb5ba3670ca83cfb5f",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/data-center/train launch-intercepted": {
+      "attachment": null,
+      "bytes": 16,
+      "cache": "no-store",
+      "sha256": "56f30abaa83b65884d832ab2e8218b1c8efa65f2f1c016fb5ba3670ca83cfb5f",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research POST /research/api/markets/discover history": {
       "attachment": null,
       "bytes": 9081,
       "cache": "no-store",
       "sha256": "ad4c783c435be7731e8785355a9113129a01bd741333ef8d3ba0f0c6b6aa556f",
       "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/drift/{key}/ack cases": {
+      "attachment": null,
+      "bytes": 96,
+      "cache": "no-store",
+      "sha256": "23102bfdffd57eb8755ecac0bf7cabeff3a62685a19b9977fbb6382dde004ccb",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/drift/{key}/ack stale": {
+      "attachment": null,
+      "bytes": 39,
+      "cache": null,
+      "sha256": "4edb542b39fb1950f975d9d5402d14030642df8afca5d6d56895b7f8db3aceb3",
+      "status": 409,
       "type": "application/json"
     },
     "/research POST /research/api/markets/events/desktop/complete frozen-desk": {
@@ -3957,6 +4449,22 @@
       "bytes": 14,
       "cache": "no-store",
       "sha256": "8daf09a6fc31937457dd77e9c25ce4b21349d605b561a8c5d557841bf964c9a0",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/events/mobile/forget offline-manual": {
+      "attachment": null,
+      "bytes": 152,
+      "cache": "no-store",
+      "sha256": "e97c6883c3bbd48c8c859a64e36c4c2a0b8974ae5775e6b4b4c545fbe251826c",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/events/mobile/save offline-manual": {
+      "attachment": null,
+      "bytes": 148,
+      "cache": "no-store",
+      "sha256": "b67ba19739d95386d446d3809858e1e52702c8351f17aa0a975b17884ee69998",
       "status": 200,
       "type": "application/json"
     },
@@ -4240,11 +4748,35 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research POST /research/api/markets/kite/disconnect offline-manual": {
+      "attachment": null,
+      "bytes": 151,
+      "cache": "no-store",
+      "sha256": "20821783662cebac3ac3c8cbc85b39ab83deafe764a70b8764c49803e2968ea6",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research POST /research/api/markets/kite/forget disabled": {
       "attachment": null,
       "bytes": 152,
       "cache": "no-store",
       "sha256": "fdd126f6c14cc4ef92f3f58a8fe477b7561d635143bcde0d6342a0b5d6d8f788",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/kite/login offline-manual": {
+      "attachment": null,
+      "bytes": 108,
+      "cache": "no-store",
+      "sha256": "5f6b3277e87e25edc3c411e3dfa991c27ddc58b558ace689610b7af30cd3fe45",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/kite/session offline-manual": {
+      "attachment": null,
+      "bytes": 201,
+      "cache": "no-store",
+      "sha256": "eac982071ce1848bb8334441cdcbe221e7ac8bf0d1723eef2e6f3ed2a8109d09",
       "status": 200,
       "type": "application/json"
     },
@@ -4336,6 +4868,22 @@
       "status": 409,
       "type": "application/json"
     },
+    "/research POST /research/api/markets/paper-controls stopped": {
+      "attachment": null,
+      "bytes": 305,
+      "cache": "no-store",
+      "sha256": "5096f954e688cadd3fb54de286ca3ae51f74b90d6deab7de310bfa8fcbb7bc59",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/paper/emergency before-resolution": {
+      "attachment": null,
+      "bytes": 44,
+      "cache": "no-store",
+      "sha256": "6533369e1a983bca850f8a4ecf18574818a8231d31b995e0679ce042878bfe7a",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research POST /research/api/markets/paper/emergency disabled": {
       "attachment": null,
       "bytes": 44,
@@ -4349,6 +4897,22 @@
       "bytes": 16,
       "cache": "no-store",
       "sha256": "99fb24b49424af106fc1177a590d5011d3ed6346ff0ee48adf198d7182b2458e",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/paper/resolve ok": {
+      "attachment": null,
+      "bytes": 39,
+      "cache": "no-store",
+      "sha256": "55d714594fa3f2499f2980dd2c5d8640a62b70462f6222e667539de44962ea63",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/portfolio cases": {
+      "attachment": null,
+      "bytes": 24233,
+      "cache": "no-store",
+      "sha256": "14347bef8a9555aa46588f85da43618df31d04d544aa6ae120bf3bea566cad54",
       "status": 200,
       "type": "application/json"
     },
@@ -4464,6 +5028,14 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research POST /research/api/markets/rolling stopped": {
+      "attachment": null,
+      "bytes": 224,
+      "cache": "no-store",
+      "sha256": "7991314d13a806ece0f174a9c6a17fa850e124485226979d4d7fd4f1030c0f40",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research POST /research/api/markets/schedule simulated": {
       "attachment": null,
       "bytes": 163,
@@ -4509,6 +5081,46 @@
       "bytes": 15,
       "cache": "no-store",
       "sha256": "08c53699ba511d38a02941d501bb561adeb42173fa7b4c3865f2b95e04955485",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/tickets/confirm duplicate": {
+      "attachment": null,
+      "bytes": 74,
+      "cache": null,
+      "sha256": "7fbaf30e425f618327534f5a6467e883607dd8db1e2d75c602e936a5aeec5c3c",
+      "status": 409,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/tickets/confirm offline-manual": {
+      "attachment": null,
+      "bytes": 87,
+      "cache": "no-store",
+      "sha256": "5a353194ef9da6749398e1641cf2abdbd9e196256b03eaee39c13ad36345cef2",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/tickets/preview offline-manual": {
+      "attachment": null,
+      "bytes": 376,
+      "cache": "no-store",
+      "sha256": "703f5d33cdd322d4bf7bf06a3a4a5e22ba37c584c28ad90706379b5279d201fa",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/tickets/preview size-limit": {
+      "attachment": null,
+      "bytes": 51,
+      "cache": null,
+      "sha256": "fb6df44abc3a8d1d785c8c1d207a910ab37970890b95e59ae407534a63983ce6",
+      "status": 422,
+      "type": "application/json"
+    },
+    "/research POST /research/api/markets/tickets/{key}/reconcile offline-manual": {
+      "attachment": null,
+      "bytes": 33,
+      "cache": "no-store",
+      "sha256": "378af34e6d63bf9832de626243f5716807b6345f6816b72145563cab5c6c3864",
       "status": 200,
       "type": "application/json"
     },
@@ -4726,6 +5338,22 @@
       "cache": null,
       "sha256": "c703efae1b42af13ccfd3bfe895c0491988a0abfed9478bda21b7095b23d289e",
       "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/operations/jobs return-disabled": {
+      "attachment": null,
+      "bytes": 2288,
+      "cache": null,
+      "sha256": "6ec2039edc3da464cff209d4c908b1cf371dc8232202c635571f20f0be1c081a",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/operations/jobs stale-transfer": {
+      "attachment": null,
+      "bytes": 42,
+      "cache": null,
+      "sha256": "caa66100e06c18bdfe4382d426a5fb26f346826fe1621eb8951a8d3202b6379d",
+      "status": 409,
       "type": "application/json"
     },
     "/research POST /research/api/operations/settings ok": {
@@ -5467,7 +6095,7 @@
   },
   "policy_sha256": "0303def185204c34815ad2e82164ce2712ecc3957bf123b7e542cc17beba07c7",
   "untrusted_origin": 524,
-  "harness_sha256": "1616f6fe1a92120b282ea53e4766762d2f3405d202c8d41430dfc9ad5998a3d7",
+  "harness_sha256": "c1201541ccf80b95f236c654c159da3e8bc77503efca7325b0c3e60188488d1c",
   "portable": [
     "/research GET /research/api/ai/packages ok",
     "/research GET /research/api/ai/packages/{pkg}/download checksum",

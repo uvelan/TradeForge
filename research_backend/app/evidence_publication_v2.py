@@ -30,7 +30,7 @@ class Notice(Record):
     citation: ID
     published_ms: Stamp
     available_ms: Stamp
-    clock_domain: ID
+    clock_domain: Literal["UTC"]
     precision_ms: Stamp = Field(ge=1)
     uncertainty_ms: Stamp
 
@@ -66,10 +66,12 @@ def _sources(profile: Profile, grant: Grant):
     return sorted(grant.current_sources)
 
 
-def _project(grant, rows):
+def _project(grant, rows, sealed_ms):
     """Filter the complete authorised population before revision grouping or pagination."""
     snap = grant.snapshot
     scope = snap.scope
+    if type(sealed_ms) is not int or not 0 < sealed_ms <= scope.cutoff_ms:
+        raise ValueError("Missing committed cutoff proof")
     claims = {}
     seen = defaultdict(list)
     unresolved = set()
@@ -78,7 +80,7 @@ def _project(grant, rows):
         if (
             source not in grant.current_sources
             or not 0 < position <= snap.position
-            or not 0 <= start < end <= received <= scope.cutoff_ms
+            or not 0 <= start < end <= received <= sealed_ms
         ):
             raise ValueError("Invalid committed observation")
         page = NewsPage.model_validate_json(payload)
@@ -99,7 +101,9 @@ def _project(grant, rows):
                 source=source,
                 received_ms=received,
                 committed=position,
+                # This intake persists receipt and projection in one atomic page.
                 receipt_position=position,
+                local_committed_by_ms=sealed_ms,
                 **item.model_dump(exclude={"subject"}),
             )
             # Preserve first committed visibility. Re-delivery never rewrites
@@ -159,9 +163,15 @@ def _read(conn, profile, grant, *, include_pages):
         ):
             raise PermissionError("Wrong publication cluster")
         current = conn.execute("""
-            SELECT profile,market,generation,rights,position FROM tf_evidence.publication_head
+            SELECT profile,market,generation,rights,position,sealed_ms FROM tf_evidence.publication_head
         """).fetchone()
-        if current != (profile.profile, profile.market, snap.epochs.owner, snap.epochs.rights, snap.position):
+        if (
+            not current
+            or current[:5] != (profile.profile, profile.market, snap.epochs.owner, snap.epochs.rights, snap.position)
+            or len(current) != 6
+            or type(current[5]) is not int
+            or not 0 < current[5] <= snap.scope.cutoff_ms
+        ):
             raise PermissionError("Stale publication authority")
         params = (snap.scope.venue, sources, snap.scope.cutoff_ms, snap.position)
         if conn.execute("SELECT tf_evidence.publication_valid(%s,%s::text[],%s::bigint)", params[:3]).fetchone() != (
@@ -193,15 +203,18 @@ def _read(conn, profile, grant, *, include_pages):
             """,
                 params,
             )
-            return _project(grant, rows), witness
-        return witness
+            return _project(grant, rows, current[5]), (current[5], witness)
+        return current[5], witness
 
 
-def committed_reader(profile: Profile, connect, grant: Grant, principal, current):
+def committed_reader(profile: Profile, connect, grant: Grant, principal, current, *, clock_ms):
     """One grant per cut. Both local authority and committed head must still match on every use."""
     grant = Grant.model_validate(grant)
     snap = grant.snapshot
     _sources(profile, grant)
+    now = clock_ms()
+    if type(now) is not int or not snap.scope.cutoff_ms <= now < snap.expires_ms:
+        raise PermissionError("Outside publication interval")
     if current(snap.principal, snap.scope) != grant:
         raise PermissionError("No publication grant")
     with connect() as conn:
@@ -217,4 +230,4 @@ def committed_reader(profile: Profile, connect, grant: Grant, principal, current
 
     if not live(snap.principal, snap.scope):
         raise PermissionError("Publication grant changed")
-    return LocalReader(profile.market, str(profile.profile), (cut,), principal, live)
+    return LocalReader(profile.market, str(profile.profile), (cut,), principal, live, clock_ms=clock_ms)

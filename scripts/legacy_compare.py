@@ -24,12 +24,19 @@ print(json.dumps(result, sort_keys=True))
 """
 
 
+REVIEWED = """import json
+from scripts import legacy_reviewed
+print(json.dumps(legacy_reviewed.collect(),sort_keys=True))
+"""
+
 HARNESS = (
     "docs/legacy-cash-inputs.json",
     "docs/legacy-strategy-inputs.json",
     "scripts/legacy_archive.py",
     "scripts/legacy_capture.py",
+    "scripts/legacy_cases.py",
     "scripts/legacy_cash.py",
+    "scripts/legacy_commands.py",
     "scripts/legacy_compare.py",
     "scripts/legacy_controls.py",
     "scripts/legacy_crt.py",
@@ -39,10 +46,13 @@ HARNESS = (
     "scripts/legacy_history.py",
     "scripts/legacy_lab.py",
     "scripts/legacy_london.py",
+    "scripts/legacy_manual.py",
     "scripts/legacy_markets.py",
     "scripts/legacy_midnight.py",
+    "scripts/legacy_offline_fx.py",
     "scripts/legacy_quotes.py",
     "scripts/legacy_replay.py",
+    "scripts/legacy_reviewed.py",
     "scripts/legacy_strategies.py",
     "scripts/verify_independence.py",
 )
@@ -76,8 +86,10 @@ def export_harness(source):
         shutil.copyfile(_public_file(name), target)
 
 
-def native_reference():
+def native_reference(*, reviewed=False):
     """Export fresh code, keeping the release application and baseline in different processes."""
+    if reviewed and (not __debug__ or os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS")):
+        raise PermissionError("Private fixtures are local only")
     with TemporaryDirectory(prefix="legacy-") as parent:
         source = Path(parent) / "source"
         bundle = Path(parent) / "control.zip"
@@ -94,11 +106,12 @@ def native_reference():
             archive.extractall(source)
         export_harness(source)
         control = subprocess.run(
-            [sys.executable, "-B", "-X", "utf8", "-c", SCRIPT],
+            [sys.executable, "-B", "-X", "utf8", "-c", REVIEWED if reviewed else SCRIPT],
             cwd=source,
             env=env,
             check=True,
             stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE if reviewed else None,
             timeout=150,
         )
         return json.loads(control.stdout)

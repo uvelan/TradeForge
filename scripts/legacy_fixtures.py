@@ -562,7 +562,9 @@ async def replay(operations):
         if key not in operations or f"{key} {label}" in receipts:
             raise AssertionError(key)
         headers = {}
-        if method == "POST" and template.startswith("/research/api/markets/"):
+        if method == "POST" and (
+            template.startswith("/research/api/markets/") or template == "/research/api/operations/jobs"
+        ):
             headers["Origin"] = "http://127.0.0.1:4180"
         dispatched.clear()
         response = await client.request(
@@ -570,10 +572,11 @@ async def replay(operations):
         )
         if response.status_code != status:
             raise AssertionError((key, status, response.status_code))
-        if 200 <= status < 300:
+        if 200 <= status < 300 or label == "permanent-denial":
             mount = "" if surface == "root" else surface
             if dispatched != [(method, mount, template.removeprefix(mount), handlers[key])]:
                 raise AssertionError((key, handlers[key], dispatched))
+        if 200 <= status < 300:
             covered.add(key)
         receipts[f"{key} {label}"] = fingerprint(response)
         return response
@@ -686,7 +689,14 @@ async def replay(operations):
             return (
                 response.content
                 if response.headers.get("content-type", "").split(";")[0]
-                in ("image/png", "text/csv", "application/x-ndjson", "application/zip", "application/octet-stream")
+                in (
+                    "text/event-stream",
+                    "image/png",
+                    "text/csv",
+                    "application/x-ndjson",
+                    "application/zip",
+                    "application/octet-stream",
+                )
                 else response.json()
             )
 
@@ -694,7 +704,9 @@ async def replay(operations):
         from scripts import (
             legacy_archive,
             legacy_capture,
+            legacy_cases,
             legacy_cash,
+            legacy_commands,
             legacy_controls,
             legacy_crt,
             legacy_desk,
@@ -702,8 +714,10 @@ async def replay(operations):
             legacy_history,
             legacy_lab,
             legacy_london,
+            legacy_manual,
             legacy_markets,
             legacy_midnight,
+            legacy_offline_fx,
             legacy_quotes,
             legacy_replay,
             legacy_strategies,
@@ -724,8 +738,18 @@ async def replay(operations):
         await legacy_midnight.exercise(request, stamp)
         await legacy_quotes.exercise(request, stamp)
         await legacy_london.exercise(request, stamp)
+        await legacy_cases.exercise(request, stamp)
+        await legacy_offline_fx.exercise(request, stamp)
+        await legacy_manual.exercise(request, stamp)
+        await legacy_commands.exercise(request, stamp)
         archive.write_bytes(b"damaged")
         await check(client, template, path, status=409, label="checksum")
+    private = "/research POST /research/api/market/import/reviewed"
+    forbidden = {"/research POST /research/api/markets/broker/" + action for action in ("send", "preview")}
+    if set(operations) - covered != forbidden | {private}:
+        raise AssertionError("Incomplete legacy operation coverage")
+    if any(receipts[name + " permanent-denial"]["status"] != 403 for name in forbidden):
+        raise AssertionError("Kite write policy changed")
     return {
         "control_commit": "b530621d52aa49ebc4e1df267f49b5718ddd12c1",
         "untrusted_origin": len(operations),

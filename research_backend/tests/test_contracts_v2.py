@@ -90,8 +90,8 @@ class Reader:
         return self.live and snapshot.principal == "user" and snapshot.epochs.rights == 1
 
 
-def get(reader, path="/v2/news/events", query="", venue="NSE", market="INDIA", horizon="swing"):
-    api = v2.create_app(market, "local", reader, lambda: reader.clock)
+def get(reader, path="/v2/news/events", query="", venue="NSE", market="INDIA", horizon="swing", metrics=None):
+    api = v2.create_app(market, "local", reader, lambda: reader.clock, metrics=metrics)
 
     async def request():
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=api), base_url="http://test") as client:
@@ -294,3 +294,18 @@ def test_missing_attempt_is_explicit(state):
     response = get(reader, "/v2/research/cases/watch/evidence")
     assert response.status_code == 200
     assert response.json()["coverage"][0]["attempted_ms"] is None
+
+
+def test_metrics_count_guarded_attempts_without_inventing_model_admissions():
+    metrics = v2.EvidenceMetrics("INDIA")
+    reader = Reader()
+    assert get(reader, metrics=metrics).status_code == 200
+    reader.response = {"raise": True}
+    assert get(reader, metrics=metrics).status_code == 503
+    reader.clock = 40
+    assert get(reader, metrics=metrics).status_code == 409
+    reader.live = False
+    assert get(reader, metrics=metrics).status_code == 409
+    result = metrics.snapshot("INDIA")
+    assert result["latency"]["reader"]["samples"] == 4
+    assert {k: v for k, v in result["counts"].items() if v} == {"expired": 1, "unavailable": 1}

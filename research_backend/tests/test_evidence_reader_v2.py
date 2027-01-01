@@ -99,7 +99,9 @@ class Desk:
         self.grants = {(c.grant.snapshot.principal, c.grant.snapshot.scope): c.grant for c in cuts}
         self.scope = cuts[0].grant.snapshot.scope
         market = "FX" if self.scope.venue == "FX" else "INDIA"
-        self.reader = LocalReader(market, "desk", cuts, lambda _: self.user, lambda u, s: self.grants.get((u, s)))
+        self.reader = LocalReader(
+            market, "desk", cuts, lambda _: self.user, lambda u, s: self.grants.get((u, s)), clock_ms=lambda: self.clock
+        )
         self.app = api.create_app(market, "desk", self.reader, lambda: self.clock)
 
     def get(self, path="/v2/news/events", status=200, **kwargs):
@@ -259,3 +261,17 @@ def test_mixed_source_empty_and_invalid_interval_refused():
         api.Coverage.model_validate(row.model_copy(update={"attempted_from_ms": 81}))
     with pytest.raises(ValidationError, match="interval"):
         api.Coverage.model_validate(empty.model_copy(update={"attempted_from_ms": 90, "complete_from_ms": 0}))
+
+
+def test_direct_reader_checks_deadline_without_http():
+    cut = publication()
+    desk = Desk(cut)
+    snap = cut.grant.snapshot
+    desk.clock = 120
+    with pytest.raises(api.Expired):
+        desk.reader.valid(None, snap)
+    with pytest.raises(api.Expired):
+        desk.reader.read(None, snap, "events", None, None, 10)
+    desk.clock = 99
+    with pytest.raises(api.Refused):
+        desk.reader.valid(None, snap)
