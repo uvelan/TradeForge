@@ -202,6 +202,7 @@ def exercise(conn, profile, reconnect):
     reviewer = review_journal.install(conn, profile)
     denied_sql(conn, reader, "SELECT * FROM tf_evidence.publication_pages")
     denied_sql(conn, writer, "SELECT * FROM tf_evidence.publication_pages")
+    denied_sql(conn, writer, "SELECT * FROM tf_evidence.publication_head")
     denied_sql(conn, reader, "SELECT * FROM tf_evidence.publisher_instance()")
     denied_sql(conn, reader, "SELECT tf_evidence.publication_valid('NSE',ARRAY['test'],1)")
     venue = "NSE" if profile.market == "INDIA" else "FX"
@@ -245,6 +246,9 @@ def exercise(conn, profile, reconnect):
         assert published.valid(None, snapshot)
         assert as_writer(conn, profile, 1, replace(item, delivery=uuid4(), page=2)) == 2
         denied(store.seal_committed, conn, profile, 1, 2)
+        # Releasing the intake savepoint preserves its SET LOCAL ROLE until
+        # the outer rollback. Inspect the unsealed view as the publisher.
+        conn.execute(sql.SQL("SET LOCAL ROLE {}").format(publisher))
         assert conn.execute("SELECT sealed_ms FROM tf_evidence.publication_head").fetchone() == (None,)
         # Plain MVCC reads cannot observe the allocated but uncommitted watermark or its page.
         assert observer.execute("SELECT position FROM tf_evidence.owner").fetchone() == (1,)
