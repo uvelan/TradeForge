@@ -26,25 +26,27 @@ def model(_, raw):
     return json.dumps(dict(conclusion="observe", facts=payload["facts"], contrary="recomputed")).encode()
 
 
-def prepared(horizon, *, version=1, rows=None, copies=0, shares=0, target=500, offline_model=model):
-    snap = snapshot(horizon=horizon, cutoff=99 + version)
+def prepared(horizon, *, version=1, rows=None, copies=0, shares=0, target=500, offline_model=model, decision=None):
+    snap = decision or snapshot(horizon=horizon, cutoff=99 + version)
+    base = decision.scope.cutoff_ms if decision else 100
+    now = base + 1
     rows = (notice(),) if rows is None else rows
     batches = []
     for i in range(copies + 1):
         source = f"copy{i}" if i else "nse"
-        grant = request(source).grant.model_copy(update=dict(model=True))
+        grant = request(source).grant.model_copy(update=dict(model=True, expires_ms=base + 50))
         req = request(source, grant=grant, end_ms=snap.scope.cutoff_ms)
         events = (
             tuple(n.model_copy(update=dict(source=source, receipt_position=3, committed=4)) for n in rows)
             if i
             else rows
         )
-        batches.append(collect(req, (page(req, events, total=len(events), position=snap.position),), snap, now_ms=101))
+        batches.append(collect(req, (page(req, events, total=len(events), position=snap.position),), snap, now_ms=now))
 
     def authority():
-        return snap, tuple(b.request.grant for b in batches), 101
+        return snap, tuple(b.request.grant for b in batches), now
 
-    args = tuple(batches), (listing(),), Window(kind="control24", start_ms=0, expires_ms=145)
+    args = tuple(batches), (listing(ends_ms=base + 1000),), Window(kind="control24", start_ms=0, expires_ms=base + 45)
 
     def current():
         return project(snap, *args, authority=authority, purpose="model")
@@ -52,24 +54,24 @@ def prepared(horizon, *, version=1, rows=None, copies=0, shares=0, target=500, o
     cut = current()
     ref = Request(snapshot=snap, tool="analyze_news", subject=snap.scope.subject, purpose="research", reference=snap.id)
     projected = news(ref, *args, authority=authority)
-    cat = India(snap, (ref,), (projected,), lambda _: True, lambda: 101)
+    cat = India(snap, (ref,), (projected,), lambda _: True, lambda: now)
     task = Task(
         snapshot=snap,
         portfolio="A",
         case="case-" + horizon,
         version=version,
-        deadline=140,
+        deadline=base + 40,
         model="fixture",
         references=(ref,),
     )
-    agent = IndiaCoordinator(task, FixtureStore(), lambda _: True, lambda: 101)
+    agent = IndiaCoordinator(task, FixtureStore(), lambda _: True, lambda: now)
     agent.investigate(cat, offline_model)
-    options = dict(current=current, now_ms=101)
+    options = dict(current=current, now_ms=now)
     if horizon == "ownership":
         _, key, factor, thesis, inventory = fixture(shares, target=target)
         key = key.model_copy(update=dict(case_id=task.case, version=version))
         factor = factor.model_copy(update={"cutoff_ms": snap.scope.cutoff_ms})
-        result = panel(cut, key, factor, thesis, inventory, (), now_ms=101)
+        result = panel(cut, key, factor, thesis, inventory, (), now_ms=now)
         options["ownership"] = lambda: result
     return agent, cut, options
 
@@ -162,3 +164,15 @@ def test_correction_keeps_the_original_period_and_receipt():
     assert later.filing.status == "confirmed" and later.disposition == "review"
     assert later.prior_sha256 == first.fingerprint and later.filing.citations == ("new",)
     assert run("swing", previous=doc(item="absent")).disposition == "abstain"
+
+
+def test_ownership_note_must_expire_with_the_underlying_panel():
+    agent, cut, options = prepared("ownership")
+    _, key, factor, thesis, inventory = fixture(expiry=102)
+    key = key.model_copy(update={"case_id": agent.task.case})
+    short = panel(cut, key, factor, thesis, inventory, (), now_ms=101)
+    options["ownership"] = lambda: short
+    assert investigate(agent, cut, (doc(),), **options).expires_ms == 102
+    options["now_ms"] = 102
+    with pytest.raises(PermissionError):
+        investigate(agent, cut, (doc(),), **options)

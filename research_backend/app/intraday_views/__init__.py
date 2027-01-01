@@ -55,6 +55,9 @@ class Result(Record):
     minutes: Literal[15, 30]
     status: Literal["no-trigger", "late", "unavailable", "unfilled", "open", "unpriced", "closed"]
     signal_ms: Stamp | None
+    decision_ms: Stamp | None
+    signal_position: Stamp | None
+    entry_bound_ms: Stamp | None
     due_ms: Stamp | None
     entry_paise: Stamp | None
     trigger: Literal["stop", "inside", "timer"] | None
@@ -118,13 +121,16 @@ def _signal(frames, slots):
 def _run(tape, minutes, pins):
     spec = tape.rules
     frames = tape.frames
-    end = due = entry = reason = None
+    end = due = entry = reason = decision = position = entry_bound = None
 
     def result(status, net=None):
         return Result(
             minutes=minutes,
             status=status,
             signal_ms=end,
+            decision_ms=decision,
+            signal_position=position,
+            entry_bound_ms=entry_bound,
             due_ms=due,
             entry_paise=entry,
             trigger=reason,
@@ -137,6 +143,7 @@ def _run(tape, minutes, pins):
         return result("no-trigger")
     index, peak = signal
     decision = frames[index].known_ms
+    position = max(f.committed for f in frames[: index + 1])
     end = spec.opens_ms + (index + 1) * 5 * MINUTE
     due = end + 15 * MINUTE
     if decision > end + 45000 or due >= spec.closes_ms:
@@ -166,6 +173,8 @@ def _run(tape, minutes, pins):
         if entry <= spec.stop_paise:
             entry = None
             return result("unfilled")
+        # Same lower clock bound as india33.intraday_entry. A delayed review cannot inherit the fill.
+        entry_bound = min(event.quote.trade, event.quote.ask.at) - event.quote.error
         break
     if entry is None:
         return result("unfilled")

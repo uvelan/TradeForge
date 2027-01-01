@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 from test_v5_india_identity import notice, snapshot
 from test_v5_india_read import view
@@ -73,14 +75,14 @@ def test_ev4_scope_generation_history_and_fingerprint():
     cut, key, factor, thesis, stock = fixture(1)
     base = panel(cut, key, factor, thesis, stock, (), now_ms=101)
     active = Selection(generation=3, snapshot=cut.evidence.snapshot, key=key)
-    assert active.accepts(3, base) and not active.accepts(1, base)
+    assert active.accepts(3, base, now_ms=101) and not active.accepts(1, base, now_ms=101)
     changed = panel(cut, key, factor, thesis.model_copy(update=dict(summary="Revised")), stock, (), now_ms=101)
     assert changed.vector != base.vector
     journal = Journal(
         portfolio="A", case_id="case", version=1, review_version=1, actor="reviewer", decision="defer", recorded_ms=101
     )
     new = panel(cut, key.model_copy(update=dict(review_version=1)), factor, thesis, stock, (journal,), now_ms=102)
-    assert new.vector == base.vector and not active.accepts(3, new)
+    assert new.vector == base.vector and not active.accepts(3, new, now_ms=102)
     with pytest.raises(ValueError):
         panel(cut, key, factor, thesis, stock, (journal,), now_ms=102)
     with pytest.raises(ValueError):
@@ -88,8 +90,34 @@ def test_ev4_scope_generation_history_and_fingerprint():
 
 
 def test_original_quality_and_valuation_ranks():
-    firms = tuple(examples())
+    firms = tuple(replace(f, issuer=f"company-{i}") for i, f in enumerate(examples()))
     rows = factors(firms, CUTOFF)
+    assert {r.issuer for r in rows} == {f.issuer for f in firms}
+    assert {r.issuer for r in rows}.isdisjoint(f.key for f in firms)
     assert any(r.score is not None and r.score == (r.quality + r.value) / 2 for r in rows)
     with pytest.raises(ValueError):
         factors(firms + firms, CUTOFF)
+
+
+@pytest.mark.parametrize("deadline", ["valuation", "holding", "review", "window"])
+def test_earliest_deadline_blocks_stale_buy_and_requires_review(deadline):
+    current, key, factor, thesis, inventory = fixture(expiry=102 if deadline == "valuation" else 200)
+    if deadline == "holding":
+        inventory = inventory.model_copy(update=dict(holding=inventory.holding.model_copy(update={"expires_ms": 102})))
+    if deadline == "review":
+        thesis = thesis.model_copy(update={"next_review_ms": 102})
+    if deadline == "window":
+        current = current.model_copy(update=dict(window=current.window.model_copy(update={"expires_ms": 102})))
+    args = current, key, factor, thesis, inventory, ()
+    first = panel(*args, now_ms=101)
+    assert first.queue == "buy" and first.case.snapshot.expires_ms == 102
+    active = Selection(generation=1, snapshot=current.evidence.snapshot, key=key)
+    assert active.accepts(1, first, now_ms=101)
+    assert not active.accepts(1, first, now_ms=102)
+    if deadline == "window":
+        with pytest.raises(PermissionError):
+            panel(*args, now_ms=102)
+    else:
+        stale = panel(*args, now_ms=102)
+        assert stale.queue == "review-required" and stale.case.snapshot.expires_ms == 150
+        assert first.vector != stale.vector and active.accepts(1, stale, now_ms=102)

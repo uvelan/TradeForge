@@ -117,6 +117,7 @@ def project(
         ):
             raise PermissionError("Evidence changed")
         for batch in batches:
+            batch.authorize_subject(snap)
             right = batch.request.grant
             if (
                 (not right.allows(snap, now, purpose) and not (batch.coverage.state == "stopped" and not batch.records))
@@ -131,6 +132,9 @@ def project(
                 raise PermissionError("No current news grant")
 
     authorize()
+    # Bound every downstream use by the earliest grant for any participating source.
+    deadlines = [b.request.grant.expires_ms for b in batches if b.coverage.state != "stopped"]
+    window = window.model_copy(update={"expires_ms": min(window.expires_ms, snap.expires_ms, *deadlines)})
     groups = defaultdict(list)
     coverage = []
     archived = unresolved = conflicts = retractions = 0

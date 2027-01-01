@@ -91,7 +91,16 @@ def _strategy(row):
     if isinstance(study, swing_views.Study) and study.snapshot == snap:
         actual = swing_views.screen(study)
         return actual, actual.state == "ready", None
-    if isinstance(study, intraday_views.Tape) and study.snapshot == snap:
+    if isinstance(study, intraday_views.Tape) and cell.horizon == "intraday":
+        # The evidence cut is the decision, while the tape may extend through the exit.
+        outcome = study.snapshot
+        if (
+            snap.position > outcome.position
+            or cell.cutoff_ms > outcome.scope.cutoff_ms
+            or snap.scope.model_copy(update={"cutoff_ms": outcome.scope.cutoff_ms}) != outcome.scope
+            or (snap.profile, snap.principal, snap.epochs) != (outcome.profile, outcome.principal, outcome.epochs)
+        ):
+            raise ValueError("Foreign or incomplete outcome tape")
         actual, _ = intraday_views.compare(study)
         return actual, actual.entry_paise is not None, actual.net_paise
     raise ValueError("Strategy absent or wrong snapshot")
@@ -156,6 +165,8 @@ def _replay(row):
     evidence = digest(row.view.model_dump(mode="json"))
     base = [evidence, digest(actual.model_dump(mode="json"))]
     expires = min(snap.expires_ms, row.view.window.expires_ms)
+    if isinstance(actual, ownership_views.Panel):
+        expires = min(expires, actual.case.snapshot.expires_ms)
     incomplete = (
         row.view.evidence.omissions
         or row.view.conflicts
@@ -172,6 +183,18 @@ def _replay(row):
     )
     if incomplete:
         origins = ()
+
+    def retrospective(latency):
+        if not isinstance(actual, intraday_views.Result) or actual.entry_paise is None:
+            return False
+        completed = cell.cutoff_ms + latency
+        return not (
+            actual.signal_position <= snap.position
+            and actual.decision_ms <= cell.cutoff_ms
+            and completed <= actual.signal_ms + 45_000
+            and completed < actual.entry_bound_ms
+        )
+
     state = (
         "unavailable"
         if incomplete
@@ -180,7 +203,7 @@ def _replay(row):
         else "no_candidate"
         if not candidate
         else "no_outcome"
-        if net is None
+        if net is None or retrospective(0)
         else "candidate"
     )
     observed = net if state == "candidate" else None
@@ -193,6 +216,8 @@ def _replay(row):
             continue
         choice = fixture.decision if cell.cutoff_ms + fixture.latency_ms < expires else "unavailable"
         status = {"reject": "rejected", "unavailable": "unavailable", "keep": state}[choice]
+        if status != "unavailable" and retrospective(fixture.latency_ms):
+            status = "no_outcome"
         yield observation(
             arm,
             status,
@@ -201,7 +226,7 @@ def _replay(row):
             fixture.cost,
             fixture.latency_ms,
             int(arm == "D"),
-            observed if choice == "keep" else None,
+            observed if status == "candidate" else None,
         )
     note = row.investigation
     if note is None and (row.investigation_cost or row.investigation_latency_ms):
@@ -240,6 +265,8 @@ def _replay(row):
         status = (
             "unavailable"
             if note.disposition == "abstain" or note.expires_ms <= cell.cutoff_ms + row.investigation_latency_ms
+            else "no_outcome"
+            if retrospective(row.investigation_latency_ms)
             else "rejected"
             if note.disposition in ("reject", "review", "wait")
             else state
@@ -252,7 +279,7 @@ def _replay(row):
             row.investigation_cost,
             row.investigation_latency_ms,
             note.result.calls,
-            observed if status == state else None,
+            observed if status == "candidate" else None,
         )
 
 

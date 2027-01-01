@@ -103,3 +103,24 @@ def test_other_issuer_retraction_and_conflict_do_not_change_subject():
     assert view((target, retraction, gap)) == view((target,))
     with pytest.raises(PermissionError):
         view((target,), purpose="other")
+
+
+def test_projection_preserves_earliest_source_grant_deadline():
+    snap = snapshot(horizon="ownership")
+    grant = request().grant.model_copy(update={"expires_ms": 102})
+    req = request(grant=grant)
+    batch = collect(req, (page(req, (notice(),), position=snap.position),), snap, now_ms=101)
+    window = Window(kind="control24", start_ms=0, expires_ms=145)
+    result = project(snap, (batch,), (listing(),), window, authority=lambda: (snap, (grant,), 101), purpose="display")
+    assert result.window.expires_ms == 102 and result.evidence.snapshot == snap
+
+
+@pytest.mark.parametrize("channel", ["issuer", "Upstox"])
+def test_empty_batch_cannot_be_reused_for_another_subject(channel):
+    original = snapshot()
+    foreign = original.model_copy(update=dict(scope=original.scope.model_copy(update={"subject": "other"})))
+    req = request(channel, channel)
+    batch = collect(req, (page(req, (), total=0),), original, now_ms=101)
+    window = Window(kind="control24", start_ms=0, expires_ms=145)
+    with pytest.raises(ValueError, match="No target key"):
+        project(foreign, (batch,), (), window, authority=lambda: (foreign, (req.grant,), 101), purpose="display")

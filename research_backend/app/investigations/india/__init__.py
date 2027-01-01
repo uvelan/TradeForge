@@ -117,7 +117,8 @@ def investigate(
     if panel:
         case = panel.case
         if (
-            case.snapshot != snap
+            not now_ms < case.snapshot.expires_ms <= min(snap.expires_ms, view.window.expires_ms)
+            or case.snapshot != snap.model_copy(update={"expires_ms": case.snapshot.expires_ms})
             or (case.case_id, case.version, case.portfolio) != (task.case, task.version, task.portfolio)
             or panel.issuer != scope.subject
             or panel.queue != case.decision
@@ -216,7 +217,9 @@ def investigate(
         contrary=panel.thesis.contrary if panel else None,
         prior_sha256=prior.fingerprint if prior else None,
         correction=correction,
-        expires_ms=min(result.expires, view.window.expires_ms, snap.expires_ms),
+        expires_ms=min(
+            result.expires, view.window.expires_ms, panel.case.snapshot.expires_ms if panel else snap.expires_ms
+        ),
     )
 
 

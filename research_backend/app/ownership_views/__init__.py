@@ -32,7 +32,7 @@ def factors(firms: tuple[Firm, ...], cutoff_ms: int) -> tuple[Factor, ...]:
         raise ValueError("Duplicate issuer")
     return tuple(
         Factor(
-            issuer=row["key"],
+            issuer=row["issuer"],
             cutoff_ms=cutoff_ms,
             quality=row["quality"],
             value=row["value"],
@@ -192,9 +192,15 @@ def panel(
     inputs = [r.model_dump(mode="json") if r else None for r in (factor, thesis, inventory, view.window)]
     inputs.extend(p.model_dump(mode="json") for p in view.proofs)
     fingerprint = hashlib.sha256(json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    # Already lapsed estimates only support review. Bound the resulting decision by remaining live inputs.
+    deadlines = [snap.expires_ms, view.window.expires_ms, thesis.expires_ms, thesis.next_review_ms]
+    if held:
+        deadlines.append(held.expires_ms)
+    expires = min(at for at in deadlines if at > now_ms)
     case = Case(
         **key.model_dump(),
-        **view.evidence.model_dump(),
+        **view.evidence.model_dump(exclude={"snapshot"}),
+        snapshot=snap.model_copy(update={"expires_ms": expires}),
         available_ms=scope.cutoff_ms,
         committed=snap.position,
         decision=queue,
@@ -224,12 +230,14 @@ class Selection(Record):
     snapshot: Snapshot
     key: CaseKey
 
-    def accepts(self, generation: int, panel: Panel) -> bool:
+    def accepts(self, generation: int, panel: Panel, *, now_ms: int) -> bool:
         case = panel.case
         return (
             type(generation) is int
             and generation == self.generation
-            and self.snapshot == case.snapshot
+            and type(now_ms) is int
+            and self.snapshot.scope.cutoff_ms <= now_ms < case.snapshot.expires_ms <= self.snapshot.expires_ms
+            and self.snapshot.model_copy(update={"expires_ms": case.snapshot.expires_ms}) == case.snapshot
             and all(getattr(case, k) == getattr(self.key, k) for k in CaseKey.model_fields)
             and panel.vector == bindings(case)[1]
         )

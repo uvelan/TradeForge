@@ -4,7 +4,7 @@ from copy import deepcopy
 from dataclasses import replace
 
 import pytest
-from test_v5_india_identity import notice
+from test_v5_india_identity import notice, snapshot
 from test_v5_india_intraday import MINUTE, START, tape, tick
 from test_v5_india_investigation import doc, prepared
 from test_v5_india_ownership import fixture
@@ -29,16 +29,17 @@ def population():
     universe = tuple(
         replace(
             firm,
+            issuer=f"company-{i}",
             annual=tuple(map(shift, firm.annual)),
             quarterly=tuple(map(shift, firm.quarterly)),
             snapshot=replace(firm.snapshot, period="1970-01-01", published=89, received=90),
         )
-        for firm in examples()
+        for i, firm in enumerate(examples())
         if firm.kind == "operating"
     )
     leader = factors(universe, 100)[0]
     assert leader.score >= 0.8
-    return tuple(replace(f, key="issuer") if f.key == leader.issuer else f for f in universe)
+    return tuple(replace(f, issuer="issuer") if f.issuer == leader.issuer else f for f in universe)
 
 
 def trial(monkeypatch):
@@ -66,6 +67,10 @@ def trial(monkeypatch):
     for i, source in enumerate((ownership, swing, active, inactive, study(volume=149))):
         snap = original.evidence.snapshot if i == 0 else source.snapshot
         horizon = snap.scope.horizon
+        if horizon == "intraday":
+            snap = snapshot(START + 35 * MINUTE + 1, position=30, horizon="intraday").model_copy(
+                update={"id": "decision"}
+            )
         cell = Cell(
             venue="NSE",
             instrument="issuer",
@@ -224,7 +229,7 @@ def test_changed_peer_statements_reopen_strategy_and_ownership_note(monkeypatch)
     replay = rows[0]
     strategy = replay.strategy
     # An incomplete universe drops below the incumbent minimum peer count.
-    firms = tuple(f for f in strategy.firms if f.key == "issuer")
+    firms = tuple(f for f in strategy.firms if f.issuer == "issuer")
     assert len(firms) == 1
     thinner = strategy.model_copy(update=dict(firms=firms))
     changed = (replay.model_copy(update=dict(strategy=thinner)),) + rows[1:]
@@ -232,3 +237,58 @@ def test_changed_peer_statements_reopen_strategy_and_ownership_note(monkeypatch)
         report(grid, changed, truth, pins(rows))
     with pytest.raises(ValueError, match="Unbound investigation"):
         report(grid, changed, truth, pins(changed))
+
+
+@pytest.mark.parametrize(
+    "cut_offset,entry_offset,latency,post_entry,baseline,model_net",
+    [
+        (1, 20, 18, False, 6, 6),  # Completion just before the first verified ask/trade.
+        (1, 20, 19, False, 6, None),  # An equal timestamp does not prove order.
+        (1, 20, 20, False, 6, None),
+        (45_000, 46_000, 1, False, 6, None),  # Crossing the native deadline before the ask.
+        (60_000, 20, 2, True, None, None),  # New publication cannot explain an earlier entry.
+        (25 * MINUTE, 20, 2, False, None, None),  # Old end-of-replay evidence cut.
+    ],
+)
+def test_intraday_credit_requires_timely_evidence_and_inference(
+    monkeypatch, cut_offset, entry_offset, latency, post_entry, baseline, model_net
+):
+    grid, rows, truth = trial(monkeypatch)
+    at = START + 35 * MINUTE
+    original = rows[2]
+    decision = snapshot(
+        cutoff=at + cut_offset, position=30 if cut_offset < entry_offset else 100, horizon="intraday"
+    ).model_copy(update={"id": "decision"})
+    event = (
+        notice(published_ms=at + 30, received_ms=at + 31, parsed_ms=at + 32, committed_by_ms=at + 33)
+        if post_entry
+        else notice()
+    )
+    agent, cut, options = prepared("intraday", rows=(event,), decision=decision)
+    note = investigate(agent, cut, (doc(committed=22, verified_ms=at + 35 if post_entry else 50),), **options)
+    assert note.disposition == "watch"
+    model = Fixture(evidence_sha256=digest(cut.model_dump(mode="json")), decision="keep", cost=1, latency_ms=latency)
+    outcome = tape(ticks=(tick(at + entry_offset), tick(at + 15 * MINUTE + 20, 1030)))
+    cell = grid[2].model_copy(update={"cutoff_ms": decision.scope.cutoff_ms})
+    truth[cell] = truth.pop(grid[2])
+    grid = grid[:2] + (cell,) + grid[3:]
+    old = legacy(cell, "EXAMPLE", lab.desk("NSE", ["EXAMPLE"], cell.cutoff_ms), candidate=True)
+    updated = original.model_copy(
+        update=dict(
+            control=old,
+            view=cut,
+            strategy=outcome,
+            structured=model,
+            fixed=model,
+            investigation=note,
+            investigation_cost=3,
+            investigation_latency_ms=latency,
+        )
+    )
+    rows = rows[:2] + (updated,) + rows[3:]
+    result = report(grid, rows, truth, pins(rows))
+    outputs = result["ledger"][2]["outputs"]
+    assert outputs[1]["net"] == baseline
+    for arm in outputs[2:]:
+        assert arm["net"] == model_net
+        assert arm["state"] == ("candidate" if model_net is not None else "no_outcome")
