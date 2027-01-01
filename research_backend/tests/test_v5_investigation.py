@@ -5,8 +5,10 @@ import pytest
 from test_research_tools_v5 import projected
 
 from research_backend.app.research_agent import Task
+from research_backend.app.research_agent.forex import ForexCoordinator
 from research_backend.app.research_agent.india import IndiaCoordinator
 from research_backend.app.research_agent.ledger import FixtureStore
+from research_backend.app.research_tools.forex import Forex
 from research_backend.app.research_tools.india import India
 
 
@@ -33,7 +35,7 @@ def fixture(model, payload):
     return json.dumps(dict(facts=p["facts"], contrary="recomputed", conclusion="wait")).encode()
 
 
-@pytest.mark.parametrize("kind,cls", [(India, IndiaCoordinator)])
+@pytest.mark.parametrize("kind,cls", [(India, IndiaCoordinator), (Forex, ForexCoordinator)])
 def test_replay_and_model_absence(kind, cls):
     co, cat = setup(kind, cls)
     result = co.investigate(cat, fixture)
