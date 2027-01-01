@@ -246,6 +246,20 @@ def exercise(conn, profile, reconnect):
     research_access_check.exercise(conn, profile, reconnect, access, snapshot)
     evidence = published.read(None, snapshot, "events", None, None, 10)
     research_review_check.exercise(conn, profile, reconnect, reviewer, evidence)
+    from research_backend.app.research_agent.ledger import PostgresStore
+
+    ledger = PostgresStore(conn, profile)
+    ledger.install()
+    denied_sql(conn, reader, "SELECT * FROM tf_evidence.investigation")
+    denied_sql(conn, writer, "SELECT * FROM tf_evidence.investigation")
+    with ledger.transaction("synthetic") as row:
+        row.update(calls=3, reads=6)
+    with reconnect() as resumed:
+        with PostgresStore(resumed, profile).transaction("synthetic") as row:
+            assert row["calls"] == 3 and row["reads"] == 6
+            assert row["owner"] == [1, 1, 1, str(profile.profile), profile.market == "FX"]
+    print(profile.market, "durable offline case budget survived reconnection")
+
     with reconnect() as observer, conn.transaction(force_rollback=True):
         assert published.valid(None, snapshot)
         assert as_writer(conn, profile, 1, replace(item, delivery=uuid4(), page=2)) == 2
@@ -330,8 +344,13 @@ def check_pair(socket: Path, connect):
             # Simulated withdrawal from the live source, independent of the saved bytes.
             (delivery,) = observer.execute("SELECT delivery FROM tf_evidence.observation WHERE position=1").fetchone()
             pin = recovery_witness.capture(
-                observer, profile, directory, position=1, removed=frozenset({delivery}),
-                stop_revision=1, retention_revision=1,
+                observer,
+                profile,
+                directory,
+                position=1,
+                removed=frozenset({delivery}),
+                stop_revision=1,
+                retention_revision=1,
             )
         base, tail = recovery_witness.split(image, 1)
         profile.backup.mkdir(mode=0o700)
