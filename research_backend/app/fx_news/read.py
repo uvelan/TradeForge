@@ -18,6 +18,7 @@ Gate = Literal["clear", "unknown", "blocked"]
 class Access(Record):
     snapshot: Snapshot
     enabled: bool
+    model: bool = False
     reconciled: bool
     historical_sources: frozenset[ID]
     current_sources: frozenset[ID]
