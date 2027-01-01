@@ -1,0 +1,258 @@
+{
+  "reference": "a22fdb9c02fa442ba13725e28d6b49f4f58ae159",
+  "scope": "Static sources only. No live host visibility, campaign changes, enablement or transfer.",
+  "sources": {
+    "research_backend/app/arrival_capture.py": {
+      "classification": "Legacy arrival capture and outstanding provider task",
+      "sha256": "916f153cb9743d9411e61d4254c46cef4484a93cf292ce8f5a445a7d68d95c1a"
+    },
+    "research_backend/app/broker_heartbeat.py": {
+      "classification": "Legacy broker monitor and delayed probe",
+      "sha256": "a42e039f60d2cfcfaa20c14046ade417b33281e80b58f0d9818cd5d91cc7e96c"
+    },
+    "research_backend/app/evaluation_pool.py": {
+      "classification": "Legacy background evaluation threads",
+      "sha256": "a1702bf49284b7954510da1250a42c88878d6620cd7da5653731641157f908f5"
+    },
+    "research_backend/app/event_mobile.py": {
+      "classification": "Legacy consented delivery thread",
+      "sha256": "2640bb12ee1f9cb997e4bdb76e90980fe483d97dfe6a3451066da761c4e0d5f4"
+    },
+    "research_backend/app/historical_strategy_worker.py": {
+      "classification": "Legacy source-bound historical worker subprocess",
+      "sha256": "4b6d3715aa358510905cabf9ba3a01792104565e8ee75a7e932ec65d8e90c178"
+    },
+    "research_backend/app/job_ownership.py": {
+      "classification": "Managed admission, legacy default, exclusive claims and scheduler restrictions",
+      "sha256": "9f2fb1b5e7873e3d2f30113f992a3949128e08887fed11b48236995d1438eefd"
+    },
+    "research_backend/app/main.py": {
+      "classification": "Legacy manual context, managed branch and ordered shutdown",
+      "sha256": "0ba5d4043e29f0fa2ea6ce47c19596eb888559433526d979aa17fe274d315be6"
+    },
+    "research_backend/app/markets/acquisition.py": {
+      "classification": "Legacy archive queue producer, claims and consumer",
+      "sha256": "da816c9a836aa730e92f1b8b061016e072d8d2fa7f83ce131f055175d7260f00"
+    },
+    "research_backend/app/markets/automation.py": {
+      "classification": "Legacy archive consumption and opted-in venue routines",
+      "sha256": "ec369bbbb5a8fe7fe9025de111ac26f79eb45551f1262ad59bcefd5c6644a65e"
+    },
+    "research_backend/app/markets/capture.py": {
+      "classification": "Legacy markets recorder",
+      "sha256": "4f2ba2a32b311b7dd696767f56d26da7571d20c30a875ec6fc0770c53afa5bed"
+    },
+    "research_backend/app/markets/data_center.py": {
+      "classification": "Legacy history collector, model fitting and scheduled search",
+      "sha256": "67bd09c92361a015a59b245738eb4834ca63d7a5f2aa2e02570a6203269682b4"
+    },
+    "research_backend/app/markets/rolling.py": {
+      "classification": "Legacy rolling observer and delayed apply",
+      "sha256": "d3ec5ccf81a3339410507b4b25702247665f6f3530d1cb051a1df7aad42c1e14"
+    },
+    "research_backend/app/markets/safety.py": {
+      "classification": "Legacy safety monitor",
+      "sha256": "642ff4d28167d8b3ba714c0d884d0fb23d564da7d9ea6aeb68a4a4a9072183b8"
+    },
+    "research_backend/app/markets/stream_ticks.py": {
+      "classification": "Legacy market recording subprocess and parent watcher",
+      "sha256": "467c516744296a2f5c2f19874689dac730fdebf30b95b4ba10d1fd79e2996a91"
+    },
+    "research_backend/app/mt5_stream.py": {
+      "classification": "Legacy FX serial stream and outstanding fetches",
+      "sha256": "84fc66c355d360da6ac6b8b1d8ff83d8e74fd29f6fa6cea76832fe005ce3f787"
+    },
+    "research_backend/app/ops_policy.py": {
+      "classification": "Legacy operation policy and explicit backup settings",
+      "sha256": "a4ced42d10960014835757afb5b61366d8265f099235ae529a19388ef3afe33a"
+    },
+    "research_backend/app/quote_recording.py": {
+      "classification": "Legacy FX quote recorder",
+      "sha256": "2a57177544dce23159410c93d6c40e4350db07e6af1c8c19c64adb79d0092ee4"
+    },
+    "research_backend/app/recording_hub.py": {
+      "classification": "Legacy opt-in recording schedule and retention",
+      "sha256": "38d18d05c79a36a5ba459cd60bd52c6285d8fa2ce1ba6fe71366a2cd5ebb6886"
+    },
+    "research_backend/app/recording_lease.py": {
+      "classification": "Legacy outstanding recording lease writes",
+      "sha256": "3ea2be8b1dea7b3205165dbc539a50a57ea00f6219ca4965aae301ed2d20627b"
+    },
+    "research_backend/app/recording_worker.py": {
+      "classification": "Legacy recording subprocess and parent watcher",
+      "sha256": "3b6259a0ebdf1aecb695da65a4c17520d3881ae16111b10d6eb92fca615b3535"
+    },
+    "research_backend/app/replay/reports/incident.py": {
+      "classification": "Isolated incident report observer",
+      "sha256": "d89088b3ea9c234a0a9bd46aecb6b3aaec87f21fef7c2d3603781bd858cc6ad6"
+    },
+    "research_backend/app/venue_status.py": {
+      "classification": "Managed scheduler and venue status publisher",
+      "sha256": "25c9c3e11ea6eb920f015d71d394264fde481216ca210ecd01ea4ff80df20134"
+    },
+    "research_backend/app/worker_lifecycle.py": {
+      "classification": "Legacy startup rollback, cancellation, cleanup and pending ownership claims",
+      "sha256": "2d48c912e6a54fa90eab339f4b5d54107de44497f3e2144e8f460efd8c2d50df"
+    },
+    "scripts/ai_comparison.py": {
+      "classification": "External comparison book and paper worker",
+      "sha256": "794de1018411b6e4b4a5eb2c7a9a4438ee8e6adac34d885524bbe0b9eb05f200"
+    },
+    "scripts/ai_comparison_models.py": {
+      "classification": "External comparison model thread",
+      "sha256": "7fe17212c758209041fa6ee120a1ef6a02da4a20ad0bdb4380fd2773ddc8617d"
+    },
+    "scripts/ai_history_check.py": {
+      "classification": "External historical check pool",
+      "sha256": "608404cfd28f4a8585da2af6e9eb370718aafdd3246e9d94b9e29a62a96cf0a5"
+    },
+    "scripts/ai_index.py": {
+      "classification": "External historical indexing pool",
+      "sha256": "ca8b0a259a3c9130445c51e1af7d53a78520754d43e3464a56f7e002a0e69285"
+    },
+    "scripts/ai_live_paper.py": {
+      "classification": "External separate diagnostic FX paper script",
+      "sha256": "e85bbdb73f4c70f4e53396ec2e45f94321998ad0101cd520157a573bbdfd32b3"
+    },
+    "scripts/ai_reversal_live.py": {
+      "classification": "External FX reversal diagnostic",
+      "sha256": "eb6fd2ae7862c445332c1f5f9d493a4bb44b3533dc5b22d9b1751adddc7862cd"
+    },
+    "scripts/benchmark_agent_explanations.py": {
+      "classification": "Test only explanation benchmark",
+      "sha256": "30b17ee0143da37d9b164732495b448213c5f42eb7e3b2b8460ecc3cc325065e"
+    },
+    "scripts/forex_backup.py": {
+      "classification": "External offline backup writer",
+      "sha256": "74a6f62944b068d9691478f0ff219a612fb740474014089213485a04eae3438e"
+    },
+    "scripts/india_paper.py": {
+      "classification": "Excluded isolated India campaign, never transfer",
+      "sha256": "07b945e914501a6fc613c504e1f50f148808814fb23bc11c71c19d87002ee740"
+    },
+    "scripts/install-midnight-daily.ps1": {
+      "classification": "External manual Windows task installer with capture, distinct from managed summary",
+      "sha256": "5b5011c1a0422fc14edc20a5b00dd4add07f48397b82260a68d06c11fa4a4601"
+    },
+    "scripts/market_preview.py": {
+      "classification": "Public preview parent watcher",
+      "sha256": "8b644549a448ef29cd3dbea45142c54bf7f750fc6c1753c7278ad62a875e4b10"
+    },
+    "scripts/midnight_calendar_acquire.py": {
+      "classification": "External calendar acquisition pool",
+      "sha256": "610a33b7292046dd64c8d53775119e784923df16d4f1477649a4fa2341b5f94a"
+    },
+    "scripts/midnight_daily.py": {
+      "classification": "External post-close capture and synchronization",
+      "sha256": "50ad6ab4e77bed1740ee068ce8e9aef801810802378d7db68b2b0fd242d06fff"
+    },
+    "scripts/midnight_monitor.py": {
+      "classification": "External Midnight monitor",
+      "sha256": "2ac43d425ffcfad8a05df9b16aecf0b67025ee2fbb61fd0e6e5257ead3f67dbc"
+    },
+    "scripts/midnight_monitor_worker.py": {
+      "classification": "External opt-in Midnight monitoring worker",
+      "sha256": "69aecb64e2cb6539475d6070840a1dc5715c715e5a1b652fdc1363993a334b6e"
+    },
+    "scripts/midnight_paper.py": {
+      "classification": "External Midnight paper ledger",
+      "sha256": "080ea31d55f5ac653729524a227de31b03c220b09db4388e30a1d15bc2d9fc2a"
+    },
+    "scripts/midnight_rejection_audit.py": {
+      "classification": "External rejection analysis pool",
+      "sha256": "b9c1ebe2eea8d776e0046411281e3063bdb16f9e7be655eb3a27be6a5474b5e9"
+    },
+    "scripts/midnight_stale_capture.py": {
+      "classification": "External historical quote pool",
+      "sha256": "062cbb8a3dd45bed6a0be6399c6c40992f78ca6592f68325859d35d15bfdd7ba"
+    },
+    "scripts/overnight.py": {
+      "classification": "External comparison subprocess",
+      "sha256": "58cd8e31c2c2da003579b513af3bb8908ed0ea95edaa6657cd65c285597a767e"
+    },
+    "scripts/overnight_supervisor.py": {
+      "classification": "External opt-in comparison supervisor",
+      "sha256": "677bc682d0be481f53824fe8b4d73de991a1e6e07d2da2d5e00ab9adcc3810ab"
+    },
+    "scripts/paper_controller.py": {
+      "classification": "External isolated paper controller and worker",
+      "sha256": "20480186b2a7948fa0645ffa33940439ac2048587d14ff69f393e8da097f1e73"
+    },
+    "scripts/paper_watchdog.py": {
+      "classification": "External isolated paper watchdog",
+      "sha256": "2d3f3bdb277307a93423625baa5ba83f2a058375bdef64fcac4c55bf6d284173"
+    },
+    "scripts/public_catalog.py": {
+      "classification": "Public catalog pool",
+      "sha256": "79da6f81d16bea1def68ca16fb1645baafe6ca4e7bef65b74cfb9b9c074a613b"
+    },
+    "scripts/qualification_run.py": {
+      "classification": "Test only qualification processes",
+      "sha256": "5b6455da24cf72a2f0572ae4d4426d970ac90eb19fa6f82b83e123d856ffe7fc"
+    },
+    "scripts/research_store_check.py": {
+      "classification": "Test only hosted disposable database subprocess",
+      "sha256": "5c5ddc30bbddc4caa79af33b70847c99680e868a3ce4ba83cf1d82da63f43fe3"
+    },
+    "scripts/supervisor.py": {
+      "classification": "External opt-in foreground watchdog and API child",
+      "sha256": "c02dffcdf60eb4862916a30d29093ac1de976c2c1c5cfe6871bd15e41c771e49"
+    },
+    "scripts/terminal.py": {
+      "classification": "External terminal child and parent watcher",
+      "sha256": "59d549a54f95e602d09a7809a00f9daa8fd65e3a5595daff9eceece9229f81f8"
+    },
+    "scripts/verify-market-candidate.ps1": {
+      "classification": "Test only Windows installation and checks",
+      "sha256": "ee9727d477ab0ecc5a7ed1325fef40b5764e745eb6585e07a461dc42b7c13374"
+    },
+    "scripts/verify_changes.py": {
+      "classification": "Test only verification job pool",
+      "sha256": "672cdc63ca6db46d349f639ba4bd9586d9c79d32e0861cd25a99c2c45bcb2da3"
+    },
+    "scripts/verify_historical_package.py": {
+      "classification": "Test only historical package comparison",
+      "sha256": "d1922c2311df37455b5823b23c2a5cda62497c9ed065e48623f26e5cefb3cc4d"
+    },
+    "scripts/verify_midnight_manual.py": {
+      "classification": "Test only operator verification",
+      "sha256": "57e1aa1808f7676abc7f20dc506d734b191d4c6edabdbb1dd84afe9861a08c26"
+    },
+    "scripts/verify_midnight_operator.py": {
+      "classification": "Test only operator API and browser harness",
+      "sha256": "4b0e79c7925671d3005da081d6409b1815499ac9279d3c88330c174651525957"
+    },
+    "scripts/verify_postgres_migration.py": {
+      "classification": "Test only migration pool",
+      "sha256": "a3f98e24b1c3ef9d7246933374ede23f910b554fbfe198d6acc6790be90ba79d"
+    },
+    "scripts/verify_review_integrity.py": {
+      "classification": "Test only review comparison pool",
+      "sha256": "4f9bb13b5d4862b653747c210e1e9ad9afa0e1911d0175da7a9bf9a7921bc0c6"
+    },
+    "scripts/verify_saved_midnight_browser.py": {
+      "classification": "Test only historical browser verification",
+      "sha256": "2b8cd57337fc7131f1e4187644cade3c8e4b835dd89075bf4964b82eb5e26e66"
+    },
+    "start-api.ps1": {
+      "classification": "External manual API entry",
+      "sha256": "e52e412cc124fd0f1572bcafcb8d5551b32970f01af5da8e4ae74ea6c605ff2a"
+    },
+    "start-progress.ps1": {
+      "classification": "External local progress writer",
+      "sha256": "0d4b3a5173b20428a8d2718f9bff28a8ff2db88d16685764cab50c8e7ef2b1b1"
+    },
+    "start-supervisor.ps1": {
+      "classification": "External managed supervisor entry",
+      "sha256": "8a8a41f72f457a7c3dab8fb390f3f1498cb0e754a5e896d8e33ffa08ca6beef8"
+    },
+    "start-terminal.ps1": {
+      "classification": "External manual terminal entry",
+      "sha256": "302ad9ba07748b2297c512f72d37a0ec08325e205d0a503352ac70a5fc0e32e3"
+    },
+    "tradeforge/supervisor_lock.py": {
+      "classification": "Watchdog acknowledgement, API ownership and stopped intent",
+      "sha256": "5a04df8143d1e43aca88b3d35d939db9ea483b0b2e37202b1ccd12175af14399"
+    }
+  }
+}
