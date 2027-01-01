@@ -40,6 +40,7 @@ class Document(Record):
     item: ID
     version: ID
     citation: ID
+    content_sha256: str = Field(pattern="^[0-9a-f]{64}$")
     kind: Literal["filing", "regulator", "transcript", "news", "issuer"]
     language: Literal["hi", "en", "mixed"]
     period: ID
@@ -92,12 +93,23 @@ def interpret(
     ):
         return result("unavailable", "coverage")
     claims = {(c.origin, c.id, c.version, c.citation): c for c in view.evidence.claims}
+    proofs = {(p.origin, p.item, p.version, p.citation): p for p in view.proofs}
+    if len(proofs) != len(view.proofs):
+        return result("unavailable", "ambiguous-source")
     facts, refs, stages = {}, set(), set()
     for raw in documents:
         d = Document.model_validate(raw)
-        c = claims.get((d.origin, d.item, d.version, d.citation))
+        identity = (d.origin, d.item, d.version, d.citation)
+        c = claims.get(identity)
+        proof = proofs.get(identity)
         if (
             not c
+            or not proof
+            or proof.source != c.source
+            or proof.content_sha256 != d.content_sha256
+            or proof.document_kind != d.kind
+            or d.kind in ("filing", "regulator", "issuer")
+            and not proof.primary
             or c.title == "Link only"
             or not d.quality_verified
             or not c.latest_ms <= d.verified_ms <= scope.cutoff_ms

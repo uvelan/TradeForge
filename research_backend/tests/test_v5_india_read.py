@@ -94,3 +94,12 @@ def test_revoked_during_use_and_late_grant_are_denied():
         calls = iter(((snap, (allowed,), 100), (snap, (allowed.model_copy(update=change),), 100)))
         with pytest.raises(PermissionError):
             view((notice(),), purpose="model", authority=calls.__next__)
+
+
+def test_other_issuer_retraction_and_conflict_do_not_change_subject():
+    target = notice()
+    retraction = notice(item="different", exchange_id="other", version="v2", predecessor="v1", change="retracted")
+    gap = notice(item="another", exchange_id="other", version="v2", predecessor="v1", change="amended")
+    assert view((target, retraction, gap)) == view((target,))
+    with pytest.raises(PermissionError):
+        view((target,), purpose="other")

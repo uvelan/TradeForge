@@ -7,6 +7,8 @@ from pydantic import Field, model_validator
 from ..contracts_v2 import ID, Record, Snapshot, Stamp
 from ..india_workspace import Listing, Positive, Venue
 
+DocumentKind = Literal["filing", "issuer", "regulator", "transcript", "news"]
+
 
 class Notice(Record):
     source: ID
@@ -16,6 +18,7 @@ class Notice(Record):
     predecessor: ID | None
     change: Literal["original", "amended", "retracted", "reinstated"]
     authoritative: bool
+    document_kind: DocumentKind | None = None
     kind: Literal["issuer", "general"]
     venue: Venue
     exchange_id: ID | None = None
@@ -123,6 +126,7 @@ def history(records: tuple[Notice, ...], snap: Snapshot) -> History:
             getattr(first, k) != getattr(n, k)
             for k in (
                 "content_sha256",
+                "document_kind",
                 "predecessor",
                 "change",
                 "published_ms",

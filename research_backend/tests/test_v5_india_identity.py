@@ -82,6 +82,7 @@ def notice(**changes):
                 predecessor=None,
                 change="original",
                 authoritative=True,
+                document_kind="filing",
                 kind="issuer",
                 venue="NSE",
                 exchange_id="100",

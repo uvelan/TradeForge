@@ -14,6 +14,7 @@ def doc(**changes):
                 version="v1",
                 citation="ref",
                 kind="filing",
+                content_sha256="a" * 64,
                 language="mixed",
                 period="Q1",
                 basis="consolidated",
@@ -57,7 +58,7 @@ def test_signed_units_and_abstention():
 )
 def test_signed_filing_required_for_award(horizon, reason):
     original = notice()
-    articles = tuple(notice(item="news" + str(i), citation="copy" + str(i)) for i in range(3))
+    articles = tuple(notice(item="news" + str(i), citation="copy" + str(i), document_kind="news") for i in range(3))
     stories = tuple(doc(item=n.item, citation=n.citation, kind="news", signed=True, stage="signed") for n in articles)
     cut = view((original, *articles), snap=snapshot(horizon=horizon))
     first = interpret(cut, (doc(), *stories), current=lambda: cut, now_ms=101)
@@ -68,3 +69,13 @@ def test_signed_filing_required_for_award(horizon, reason):
     assert interpret(cut, (updated,), current=lambda: cut, now_ms=101).status == "unavailable"
     assert interpret(later, (updated,), current=lambda: later, now_ms=101).status == "confirmed"
     assert first.status == "unconfirmed"
+
+
+def test_declared_primary_needs_verified_type_and_exact_document():
+    for source, extraction in (
+        (notice(), doc(content_sha256="f" * 64)),
+        (notice(document_kind="news"), doc()),
+        (notice(authoritative=False), doc()),
+    ):
+        cut = view((source,))
+        assert interpret(cut, (extraction,), current=lambda cut=cut: cut, now_ms=101).status == "unavailable"

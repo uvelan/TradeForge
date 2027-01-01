@@ -4,16 +4,27 @@ from collections import defaultdict
 from collections.abc import Callable
 from typing import Literal
 
-from ..contracts_v2 import Claim, Evidence, Record, Snapshot, Stamp
+from ..contracts_v2 import ID, Claim, Evidence, Record, Snapshot, Stamp
 from ..india_workspace import Listing, Session
 from .collect import Batch, Grant
-from .identity import history, resolve
+from .identity import DocumentKind, history, resolve
 
 
 class Window(Record):
     kind: Literal["control24", "since-close", "catalyst", "thesis"]
     start_ms: Stamp
     expires_ms: Stamp
+
+
+class Proof(Record):
+    source: ID
+    origin: ID
+    item: ID
+    version: ID
+    citation: ID
+    document_kind: DocumentKind
+    content_sha256: str
+    primary: bool
 
 
 class NewsView(Record):
@@ -25,6 +36,7 @@ class NewsView(Record):
     conflicts: Stamp
     retractions: Stamp
     archived: Stamp
+    proofs: tuple[Proof, ...] = ()
 
     @property
     def display(self):
@@ -69,6 +81,8 @@ def project(
     calendar: tuple[Session, ...] = (),
 ) -> NewsView:
     """Authority returns the live snapshot, exact source grants and clock before and after projection."""
+    if purpose not in ("model", "display"):
+        raise PermissionError("Unsupported purpose")
     snap = Snapshot.model_validate(snap)
     window = Window.model_validate(window)
     batches = tuple(Batch.model_validate(b) for b in batches)
@@ -136,9 +150,11 @@ def project(
                 archived += 1
                 continue
             groups[n.origin, n.item].append(n)
-    heads, general, versions = [], [], []
+    heads, general, versions, proofs = [], [], [], []
+    grants = {b.request.grant.source: b.request.grant for b in batches}
     for key in sorted(groups):
         result = history(tuple(groups[key]), snap)
+        relevant = False
         for n in result.versions:
             link = resolve(n, listings, snap)
             if link.state == "unresolved":
@@ -149,12 +165,30 @@ def project(
             if max(link.known_ms, n.committed_by_ms) + n.precision_ms - 1 + n.uncertainty_ms > cutoff:
                 unresolved += 1
                 continue
+            relevant = True
+            right = grants[n.source]
+            if right.link_only and n.title != "Link only":
+                raise PermissionError("Unredacted link")
             claim = _claim(n, link, snap)
             versions.append(claim)
             if result.head == n and claim.published_ms >= window.start_ms:
                 (heads if link.state == "resolved" else general).append(claim)
-        conflicts += int(result.state == "conflict")
-        retractions += int(result.state == "retracted")
+                if link.state == "resolved" and n.document_kind and not right.link_only:
+                    proofs.append(
+                        Proof(
+                            source=n.source,
+                            origin=n.origin,
+                            item=n.item,
+                            version=n.version,
+                            citation=n.citation,
+                            document_kind=n.document_kind,
+                            content_sha256=n.content_sha256,
+                            primary=n.authoritative
+                            and right.channel in ("NSE", "BSE", "issuer", "RBI-press", "RBI-notices"),
+                        )
+                    )
+        conflicts += int(relevant and result.state == "conflict")
+        retractions += int(relevant and result.state == "retracted")
 
     def ordered(rows):
         return tuple(sorted(rows, key=lambda c: (-c.published_ms, c.origin, c.id, c.version)))
@@ -169,6 +203,7 @@ def project(
         conflicts=conflicts,
         retractions=retractions,
         archived=archived,
+        proofs=tuple(proofs),
     )
     authorize()
     return result
