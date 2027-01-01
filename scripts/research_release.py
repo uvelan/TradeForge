@@ -104,6 +104,7 @@ class Finding(Record):
 class Trial(Record):
     scope: Scope
     workflow: ID
+    caller: Literal[".github/workflows/windows-repeat.yml"] | None = None
     run: Stamp
     artifact: Digest
     passed: tuple[str, ...]
@@ -173,6 +174,7 @@ def disabled_release(manifest, findings, signoffs, trials, *, cases, capabilitie
     artifacts = set()
     runs = set()
     passed = {k: 0 for k in expected}
+    original_windows = False
     for raw in trials:
         t = Trial.model_validate(raw)
         if t.scope != m.scope or not t.run or (t.workflow, t.run) in runs or t.workflow not in expected:
@@ -184,9 +186,18 @@ def disabled_release(manifest, findings, signoffs, trials, *, cases, capabilitie
             raise ValueError("Reused trial evidence")
         artifacts.add(t.artifact)
         runs.add((t.workflow, t.run))
-        if not t.passed or t.skipped or t.missing or t.failed or sorted(t.passed) != sorted(set(expected[t.workflow])):
+        jobs = expected[t.workflow]
+        if t.caller is not None:
+            if t.workflow != "windows" or t.caller != ".github/workflows/windows-repeat.yml":
+                raise ValueError("Unexpected repeat caller")
+            jobs = tuple(f"repeat / {name}" for name in jobs)
+        elif t.workflow == "windows":
+            original_windows = True
+        if not t.passed or t.skipped or t.missing or t.failed or sorted(t.passed) != sorted(jobs):
             raise ValueError("Incomplete job evidence")
         passed[t.workflow] += 1
+    if not original_windows:
+        raise ValueError("Missing original Windows verification")
     if any(n < (3 if k in ("windows", "performance") else 1) for k, n in passed.items()):
         raise ValueError("Insufficient trials")
     return "DISABLED_ONLY"
