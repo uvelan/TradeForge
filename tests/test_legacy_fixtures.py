@@ -92,3 +92,28 @@ def test_reviewed_pair_rechecks_both_legs(monkeypatch):
     monkeypatch.setattr(gate, "collect", lambda: {})
     with pytest.raises(SystemExit, match="ValueError"):
         gate.main()
+
+
+def test_import_guard_binds_exact_physical_control_file(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    import pytest
+
+    from scripts.legacy_compare import verify_imports
+
+    root = tmp_path.resolve() / "control"
+    root.mkdir()
+    expected = root / "probe.py"
+    expected.write_text("marker = 1")
+    sibling = root / "other.py"
+    sibling.write_bytes(expected.read_bytes())
+    outside = tmp_path / "probe.py"
+    outside.write_bytes(expected.read_bytes())
+    alias = root / ".." / root.name / "probe.py"
+    for path in (expected, alias):
+        monkeypatch.setitem(sys.modules, "probe", SimpleNamespace(__file__=str(path)))
+        verify_imports(root, ("probe",))
+    for path in (sibling, outside, None):
+        monkeypatch.setitem(sys.modules, "probe", SimpleNamespace(__file__=path))
+        with pytest.raises(RuntimeError, match="Unexpected control import"):
+            verify_imports(root, ("probe",))

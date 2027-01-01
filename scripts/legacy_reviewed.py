@@ -12,7 +12,7 @@ from unittest.mock import patch
 import httpx
 
 from scripts import verification_sources as sources
-from scripts.legacy_compare import CONTROL, native_reference, require_match
+from scripts.legacy_compare import CONTROL, native_reference, require_match, verify_imports
 from scripts.legacy_fixtures import fingerprint
 from scripts.verify_independence import isolated_cli
 
@@ -41,7 +41,7 @@ def _files(root):
 
 
 async def _exercise(files):
-    from research_backend.app import db, main, storage
+    from research_backend.app import db, storage
     from tradeforge import api
 
     root = Path(os.environ["TRADEFORGE_STORAGE"]).resolve(strict=True)
@@ -51,8 +51,7 @@ async def _exercise(files):
         conn.row_factory = sqlite3.Row
         db.initialize_sqlite(conn)
         conn.commit()
-    if not all(Path(mod.__file__).resolve().is_relative_to(Path.cwd()) for mod in (main, api)):
-        raise ValueError("Unexpected import")
+    verify_imports(Path.cwd().resolve(strict=True), ("research_backend.app.main", "tradeforge.api"))
     receipts = {}
     transport = httpx.ASGITransport(app=api.app)
     async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1", trust_env=False) as client:

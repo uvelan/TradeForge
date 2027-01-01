@@ -6095,7 +6095,7 @@
   },
   "policy_sha256": "0303def185204c34815ad2e82164ce2712ecc3957bf123b7e542cc17beba07c7",
   "untrusted_origin": 524,
-  "harness_sha256": "c1201541ccf80b95f236c654c159da3e8bc77503efca7325b0c3e60188488d1c",
+  "harness_sha256": "3d3863125578deac66e2fb1a53b04bd9f32c2bef95947d3247073e8f6143647c",
   "portable": [
     "/research GET /research/api/ai/packages ok",
     "/research GET /research/api/ai/packages/{pkg}/download checksum",
