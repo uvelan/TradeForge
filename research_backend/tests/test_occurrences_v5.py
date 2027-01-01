@@ -224,3 +224,24 @@ def test_strict_fields_even_on_copied_models_and_no_missing_history():
         f.observe(f.lease().model_copy(update={"attempt": 2}))
     with pytest.raises(PermissionError):
         f.observe(f.lease(), "published", "1" * 64)
+
+
+@pytest.mark.parametrize("failure", ["wrong", "malformed", "unavailable"])
+def test_authority_failure_permanently_fences_callback(failure, monkeypatch):
+    f = Fixture()
+    old = f.lease()
+    f.observe(old)
+
+    def read(*_):
+        if failure == "wrong":
+            return f.view.model_copy(update={"lease": f.lease("RETENTION", "FX")})
+        if failure == "malformed":
+            return f.view.model_copy(update={"stopped": 1})
+        raise TimeoutError
+
+    with monkeypatch.context() as patch:
+        patch.setattr(f.journal, "_read", read)
+        with pytest.raises(PermissionError):
+            f.journal.observe(old)
+    with pytest.raises(PermissionError):
+        f.observe(old, "published", "2" * 64)

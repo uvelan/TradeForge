@@ -15,15 +15,19 @@ export type Reader={
 export function link(s:Subject) {
   if(!local(s,s.market)||!/^[A-Za-z0-9][A-Za-z0-9_.&-]{0,127}$/.test(s.id))throw Error('Invalid scope');
   return '/'+(s.market==='FX'?'forex':'india')+'/review?'+new URLSearchParams({id:s.id,version:String(s.version),
-    horizon:s.horizon,venue:s.venue,cutoff:String(s.cutoff)});
+    horizon:s.horizon,venue:s.venue,cutoff:String(s.cutoff)})+'#'+new URLSearchParams({
+      profile:s.profile,portfolio:s.portfolio,instrument:s.instrument});
 }
 
 export function StatusView({reader}:{reader:Reader}) {
   const [attempt,retry]=useState(0);
-  const [cut,setCut]=useState<Status>();
-  const [seen,last]=useState<number>();
+  const [record,setCut]=useState<{reader:Reader;cut:Status}>();
+  const cut=record?.reader===reader?record.cut:undefined;
+  const [observed,last]=useState<{reader:Reader;at:number}>();
+  const seen=observed?.reader===reader?observed.at:undefined;
   const [unavailable,fail]=useState(false);
   useEffect(()=>{
+    setCut(undefined);fail(false);last(previous=>previous?.reader===reader?previous:undefined);
     const ctl=new AbortController();
     let timeout=0;
     function offline(){ctl.abort();setCut(undefined);fail(true)}
@@ -40,7 +44,7 @@ export function StatusView({reader}:{reader:Reader}) {
           return offline();
         window.clearTimeout(timeout);
         timeout=window.setTimeout(offline,Math.min(30000,data.expires-now));
-        setCut(data);last(data.observed);fail(false);
+        setCut({reader,cut:data});last({reader,at:data.observed});fail(false);
       }).catch(()=>{if(!ctl.signal.aborted)offline()});
     }
     return ()=>{ctl.abort();unsubscribe();window.removeEventListener('offline',offline);window.clearTimeout(timeout)};

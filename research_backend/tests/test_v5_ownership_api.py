@@ -84,3 +84,35 @@ def test_shorter_lease_survives_journal_binding_and_render():
 
     with TestClient(build(Cached(), lambda: 103, origin="https://fixture.invalid")) as client:
         assert client.get("/v2/ownership/cases").status_code == 403
+
+
+def test_journal_sees_amendment_chain_but_rejects_old_decision_and_retraction():
+    import pytest
+    from test_v5_india_read import notice, view
+
+    from research_backend.app.evidence_reader_v2 import Grant, Publication, current_case
+    from research_backend.app.ownership_views.api import bind_review, journal_cut
+
+    old, *args = fixture()
+    snap = old.evidence.snapshot
+    newer = notice(change="amended", version="v2", predecessor="v1")
+    updated = view((notice(), newer), snap=snap)
+    p = panel(updated, *args, (), now_ms=101)
+    sources = tuple(r.source for r in updated.evidence.coverage)
+    grant = Grant(
+        snapshot=snap,
+        reconciled=True,
+        enabled=True,
+        operations=("case",),
+        historical_sources=sources,
+        current_sources=sources,
+        cases=(args[0],),
+    )
+    with pytest.raises(PermissionError):
+        bind_review(p, Publication(grant=grant, evidence=updated.evidence))
+    bound = journal_cut(p, grant, updated)
+    assert [c.version for c in p.case.claims] == ["v2"] and current_case(p.case, bound.evidence)
+    assert not current_case(panel(old, *args, (), now_ms=101).case, bound.evidence)
+    tomb = notice(change="retracted", predecessor="v2", version="v3")
+    with pytest.raises(PermissionError):
+        journal_cut(p, grant, view((notice(), newer, tomb), snap=snap))

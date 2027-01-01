@@ -30,6 +30,13 @@ for (const [market,symbol] of [['combined','EXAMPLE']]) {
     await down.getByRole('button').click();
     await down.getByRole('link').waitFor();
   }
+  await page.evaluate(()=>dispatchEvent(new Event('replace')));
+  await fx.getByText('Checking · Last seen unknown').waitFor({timeout:1600});
+  assert.equal(await fx.getByRole('link').count(),0);
+  assert.equal(await india.getByRole('link').count(),1);
+  await page.evaluate(async()=>{dispatchEvent(new Event('return-reader'));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+  assert.equal(await fx.getByRole('link').count(),0);
+  assert.match(await fx.innerText(),/Last seen unknown/);
   assert.deepEqual(errors,[]);
   await page.close();
   console.log(market,width,'offline review passed');

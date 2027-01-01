@@ -107,6 +107,7 @@ class Trial(Record):
     run: Stamp
     artifact: Digest
     passed: tuple[str, ...]
+    effective_input: Literal["all", "extended-compare", "default"]
     missing: tuple[ID, ...]
     failed: tuple[ID, ...]
     skipped: tuple[ID, ...]
@@ -176,6 +177,9 @@ def disabled_release(manifest, findings, signoffs, trials, *, cases, capabilitie
         t = Trial.model_validate(raw)
         if t.scope != m.scope or not t.run or (t.workflow, t.run) in runs or t.workflow not in expected:
             raise ValueError("Duplicate or foreign run")
+        required_input = {"load": "all", "windows": "extended-compare"}.get(t.workflow, "default")
+        if t.effective_input != required_input:
+            raise ValueError("Incomplete workflow inputs")
         if t.artifact in artifacts:
             raise ValueError("Reused trial evidence")
         artifacts.add(t.artifact)

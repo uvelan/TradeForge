@@ -95,7 +95,7 @@ def build(journal: Journal, clock: Callable[[], int], *, origin: str):
 
 def bind_review(panel: Panel, publication):
     """Narrow an existing per-case journal grant, never expand its rights or lease."""
-    from ..evidence_reader_v2 import Publication
+    from ..evidence_reader_v2 import Publication, current_case
 
     p = Panel.model_validate(panel)
     source = Publication.model_validate(publication)
@@ -108,6 +108,7 @@ def bind_review(panel: Panel, publication):
         or snap.expires_ms > grant.snapshot.expires_ms
         or snap != grant.snapshot.model_copy(update={"expires_ms": snap.expires_ms})
         or p.vector != bindings(p.case)[1]
+        or not current_case(p.case, source.evidence)
     ):
         raise PermissionError("Invalid review binding")
     return Publication(
@@ -115,3 +116,17 @@ def bind_review(panel: Panel, publication):
         evidence=source.evidence.model_copy(update={"snapshot": snap}),
         cases=(p.case,),
     )
+
+
+def journal_cut(panel, grant, view):
+    """Use the same authorised news view, including superseded inputs for lineage checks only."""
+    from ..evidence_reader_v2 import Publication
+    from ..india_news.read import NewsView
+
+    view = NewsView.model_validate(view)
+    if view.retractions or view.conflicts or panel.case.claims != view.evidence.claims:
+        raise PermissionError("Changed news basis")
+    keys = {(c.origin, c.id) for c in view.evidence.claims}
+    chain = tuple(c for c in view.history if (c.origin, c.id) in keys)
+    evidence = view.evidence.model_copy(update={"claims": chain})
+    return bind_review(panel, Publication(grant=grant, evidence=evidence))

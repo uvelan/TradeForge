@@ -42,6 +42,7 @@ def fixture():
             run=i + 1,
             artifact=f"{10 * group + i + 1:064x}",
             passed=JOBS[name],
+            effective_input={"load": "all", "windows": "extended-compare"}.get(name, "default"),
             missing=(),
             failed=(),
             skipped=(),
@@ -101,3 +102,13 @@ def test_no_case_capability_or_artifact_substitution():
         disabled_release(**(args | {"trials": runs + (another,)}))
     with pytest.raises(ValueError):
         disabled_release(**(args | {"manifest": m.model_copy(update={"expected": tuple((w, ("job",)) for w in JOBS)})}))
+
+
+@pytest.mark.parametrize("name", ["load", "windows"])
+def test_partial_workflow_with_same_job_names_is_insufficient(name):
+    args = fixture()
+    partial = tuple(
+        t.model_copy(update={"effective_input": "default"}) if t.workflow == name else t for t in args["trials"]
+    )
+    with pytest.raises(ValueError):
+        disabled_release(**(args | {"trials": partial}))

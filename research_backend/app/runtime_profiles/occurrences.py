@@ -159,15 +159,15 @@ class Journal:
         key = (*identity, slot.session, slot.phase)
         with self._lock:
             active = self._active.get(identity)
-            raw = self._read(*identity)
-            if raw is None:
+            try:
+                current = Snapshot.model_validate(self._read(*identity))
+                authority = current.lease
+                if (authority.slot.job, authority.slot.venue) != identity:
+                    raise PermissionError("Wrong schedule snapshot")
+            except Exception:
                 if active:
                     self._fenced.add(active.token)
-                raise PermissionError("Missing current evidence")
-            current = Snapshot.model_validate(raw)
-            authority = current.lease
-            if (authority.slot.job, authority.slot.venue) != identity:
-                raise PermissionError("Wrong schedule snapshot")
+                raise PermissionError("Missing current evidence") from None
             if current.stopped or current.quarantined:
                 self._halted.add(authority.slot.profile)
             revisions = (
