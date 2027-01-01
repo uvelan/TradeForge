@@ -5,6 +5,7 @@ import pytest
 
 from research_backend.app.contracts_v2 import Epochs, Scope, Snapshot
 from research_backend.app.research_tools import PREVIEW, Cell, Projection, Request, Unavailable
+from research_backend.app.research_tools.forex import Forex
 from research_backend.app.research_tools.india import India
 
 
@@ -47,7 +48,7 @@ def test_equivalent_saved_surfaces():
     assert {fn.name for fn in tree.body if isinstance(fn, ast.FunctionDef) and fn.decorator_list} == India.tools.keys()
 
 
-@pytest.mark.parametrize("kind,name", [(India, n) for n in India.tools])
+@pytest.mark.parametrize("kind,name", [(kind, n) for kind in (India, Forex) for n in kind.tools])
 def test_sealed_projection(kind, name):
     p = projected(kind, name)
     r = p.request
