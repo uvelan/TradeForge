@@ -106,3 +106,15 @@ def test_renamed_or_reordered_holdout_is_spent(tmp_path):
         other = d.model_copy(update={"vintage": str(i) * 64, "finalist": d.attempts[i]})
         with pytest.raises(FileExistsError):
             audit(other, folds[:3] + (rows,), 100, tmp_path)
+
+
+@pytest.mark.parametrize("subset", [False, True])
+def test_shifted_decision_clock_cannot_reuse_adjudicated_event(tmp_path, subset):
+    d, folds = trial("NSE")
+    audit(d, folds, 100, tmp_path)
+    shifted = tuple(tuple(row.model_copy(update={"cutoff": row.available}) for row in group) for group in folds)
+    if subset:
+        shifted = shifted[:-1] + (shifted[-1][-1:],)
+    alternate = d.model_copy(update={"vintage": "9" * 64, "finalist": d.attempts[1], "horizon_ms": 2})
+    with pytest.raises(FileExistsError, match="origin-"):
+        audit(alternate, shifted, 100, tmp_path)

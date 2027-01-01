@@ -199,7 +199,9 @@ def evaluate(grid, rows, adjudication, *, design, registered, registry, settleme
         or len({(r.view.snapshot.profile, r.exposure.portfolio, r.exposure.native_currency) for r in rows}) != 1
     ):
         raise ValueError("Unregistered or mixed trial")
-    claim_window(registry, design, (cell.cutoff_ms for cell in grid))
+    origins = {origin(c) for row in rows for c in row.view.evidence.claims}
+    origins.update(digest(["episode", cell.instrument, cell.session]) for cell in grid)
+    claim_window(registry, design, (cell.cutoff_ms for cell in grid), origins)
     outputs = tuple(o for c, r in zip(grid, rows, strict=True) for o in _replay(c, r))
     paid = {}
     for s in map(Settlement.model_validate, settlements):

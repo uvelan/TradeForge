@@ -129,7 +129,7 @@ def _score(design, rows):
     )
 
 
-def claim_window(registry: Path, design: Design, cutoffs):
+def claim_window(registry: Path, design: Design, cutoffs, origins):
     """Burn the vintage and independent market clock slots before scoring.
 
     Exclusive files deliberately survive an interrupted or rejected registration.
@@ -141,6 +141,14 @@ def claim_window(registry: Path, design: Design, cutoffs):
     slots = sorted(set(cutoffs))
     if not slots or any(type(t) != int or t < 0 for t in slots):
         raise ValueError("Missing observation window")
+    market = "FX" if design.venue == "FX" else "INDIA"
+    events = sorted(set(origins))
+    if not events or any(type(o) != str or not o for o in events):
+        raise ValueError("Missing event lineage")
+    for event in events:
+        key = hashlib.sha256(event.encode("utf8")).hexdigest()
+        with (registry / f"{market}-origin-{key}.used").open("xb") as consumed:
+            consumed.write(design.vintage.encode("ascii"))
     for cutoff in slots:
         with (registry / f"{design.venue}-{cutoff}.used").open("xb") as slot:
             slot.write(design.vintage.encode("ascii"))
@@ -153,7 +161,7 @@ def evaluate(design, folds, now, *, venues, registry: Path):
     if design.venue not in venues or type(now) != int or len(folds) != 4:
         raise ValueError("Wrong market, clock or incomplete folds")
     folds = tuple(tuple(rows) for rows in folds)
-    path = claim_window(registry, design, (row.cutoff for row in folds[-1]))
+    path = claim_window(registry, design, (row.cutoff for row in folds[-1]), (row.origin for row in folds[-1]))
     groups = set()
     past_blocks = set()
     lower = -1
