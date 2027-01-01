@@ -61,15 +61,27 @@ class Coverage(Record):
     ]
     attempted_ms: Stamp | None
     complete_through_ms: Stamp | None
+    attempted_from_ms: Stamp | None = None
+    complete_from_ms: Stamp | None = None
     lag_ms: Stamp | None
     missing: tuple[ID, ...]
     affected: tuple[ID, ...]
 
     @model_validator(mode="after")
     def check_scope(self):
+        for start, end in (
+            (self.attempted_from_ms, self.attempted_ms),
+            (self.complete_from_ms, self.complete_through_ms),
+        ):
+            if start is not None and (end is None or start > end):
+                raise ValueError("Invalid coverage interval")
         if self.state in ("complete", "verified_empty"):
-            if self.missing or self.complete_through_ms is None or self.attempted_ms is None:
+            if self.missing or self.complete_from_ms is None or self.attempted_from_ms is None:
                 raise ValueError("Missing coverage proof")
+        if self.complete_from_ms is not None and (
+            self.attempted_from_ms is None or self.complete_from_ms < self.attempted_from_ms
+        ):
+            raise ValueError("Reconciled interval precedes attempted interval")
         if self.complete_through_ms is not None and (
             self.attempted_ms is None or self.complete_through_ms > self.attempted_ms
         ):
@@ -79,6 +91,7 @@ class Coverage(Record):
 
 class Claim(Record):
     id: ID
+    source: ID
     scope: Scope
     origin: ID
     version: ID
@@ -150,8 +163,9 @@ class Evidence(Record):
                 raise ValueError("Interval not proven through cutoff")
             if row.attempted_ms is not None and row.attempted_ms > self.snapshot.scope.cutoff_ms:
                 raise ValueError("Coverage outside snapshot")
-        if self.claims and all(c.state == "verified_empty" for c in self.coverage):
-            raise ValueError("Empty coverage cannot contain a claim")
+        sources = {row.source for row in self.coverage if row.state != "verified_empty"}
+        if any(claim.source not in sources for claim in self.claims):
+            raise ValueError("Missing or contradictory source coverage")
         return self
 
 
@@ -159,11 +173,14 @@ class Page(Evidence):
     next_cursor: ID | None = None
 
 
-class Case(Evidence):
+class CaseKey(Record):
     case_id: ID
     version: Stamp
     portfolio: ID
     review_version: Stamp
+
+
+class Case(Evidence, CaseKey):
     available_ms: Stamp
     committed: Stamp
     decision: ID
@@ -198,13 +215,19 @@ class Reader(Protocol):
     """Obtain principal locally. Bind opaque cursors to the entire request and snapshot."""
 
     def authorize(
-        self, request: Request, scope: Scope, kind: str, identity: str | None, cursor: str | None, limit: int
+        self, request: Request, scope: Scope, kind: str, identity: str | CaseKey | None, cursor: str | None, limit: int
     ) -> Snapshot:
         """Check local identity, quarantine and cursor binding before retrieving data."""
         ...
 
     def read(
-        self, request: Request, snapshot: Snapshot, kind: str, identity: str | None, cursor: str | None, limit: int
+        self,
+        request: Request,
+        snapshot: Snapshot,
+        kind: str,
+        identity: str | CaseKey | None,
+        cursor: str | None,
+        limit: int,
     ) -> Page | Case: ...
 
     def valid(self, request: Request, snapshot: Snapshot) -> bool:
@@ -251,7 +274,7 @@ def create_app(market: Market, profile: str, reader: Reader, clock_ms: Callable[
         result.headers["Cache-Control"] = "no-store"
         return result
 
-    def load(request, kind, venue, subject, horizon, cutoff_ms, identity=None, cursor=None, limit=50, case_key=None):
+    def load(request, kind, venue, subject, horizon, cutoff_ms, identity=None, cursor=None, limit=50):
         allowed = {"venue", "subject", "horizon", "cutoff_ms"}
         if kind == "case":
             allowed.update({"version", "portfolio", "review_version"})
@@ -294,9 +317,13 @@ def create_app(market: Market, profile: str, reader: Reader, clock_ms: Callable[
             result = (Case if kind == "case" else Page).model_validate(raw)
             if result.snapshot != snap:
                 reject("denied")
-            if kind == "case" and (result.version, result.portfolio, result.review_version) != case_key:
+            if kind == "case" and (result.version, result.portfolio, result.review_version) != (
+                identity.version,
+                identity.portfolio,
+                identity.review_version,
+            ):
                 reject("stale")
-            if kind == "case" and result.case_id != identity:
+            if kind == "case" and result.case_id != identity.case_id:
                 reject("denied")
             if kind == "event":
                 if result.next_cursor is not None:
@@ -358,8 +385,7 @@ def create_app(market: Market, profile: str, reader: Reader, clock_ms: Callable[
             subject,
             horizon,
             cutoff_ms,
-            identity=id,
-            case_key=(version, portfolio, review_version),
+            identity=CaseKey(case_id=id, version=version, portfolio=portfolio, review_version=review_version),
         )
 
     return api

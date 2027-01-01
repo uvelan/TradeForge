@@ -110,7 +110,7 @@ def recovery_state(
             return "quarantined"
         validate_snapshot(snapshot, restored.market)
         if any(
-            r["generation"] > restored.generation or r["rights_epoch"] > restored.rights
+            not r["invalidated"] or r["generation"] >= restored.generation or r["rights_epoch"] != restored.rights
             for r in snapshot["tables"]["outbox"]
         ):
             return "quarantined"
@@ -142,6 +142,8 @@ class Receipt:
             raise ValueError("Wrong venue")
         if any(type(n) is not int or n < 0 for n in (self.interval_start, self.interval_end, self.rights_epoch)):
             raise ValueError("Invalid interval")
+        if self.rights_epoch == 0:
+            raise ValueError("Missing rights epoch")
         if type(self.observed_ms) is not int or self.observed_ms < 0:
             raise ValueError("Missing receipt clock")
         if not self.interval_start < self.interval_end <= self.observed_ms:
@@ -194,9 +196,12 @@ def install(conn, profile: Profile):
                 generation bigint NOT NULL DEFAULT 0 CHECK (generation >= 0),
                 position bigint NOT NULL DEFAULT 0 CHECK (position >= 0),
                 rights bigint NOT NULL DEFAULT 0 CHECK (rights >= 0),
+                restored boolean NOT NULL DEFAULT false,
+                CHECK (NOT restored OR (mode='quarantined' AND generation=0 AND rights=0)),
                 writer_pid integer,
                 writer_start timestamptz,
-                CHECK ((writer_pid IS NOT NULL AND writer_start IS NOT NULL AND mode='collect')
+                CHECK ((writer_pid IS NOT NULL AND writer_start IS NOT NULL AND mode='collect'
+                        AND rights>0 AND generation>0)
                     OR (writer_pid IS NULL AND writer_start IS NULL AND mode <> 'collect')),
                 mode text NOT NULL DEFAULT 'quarantined'
                     CHECK (mode IN ('quarantined','read_only','collect'))
@@ -209,7 +214,7 @@ def install(conn, profile: Profile):
                 observed_ms bigint NOT NULL CHECK (observed_ms >= 0),
                 interval_start bigint NOT NULL CHECK (interval_start >= 0),
                 interval_end bigint NOT NULL CHECK (interval_start < interval_end AND interval_end <= observed_ms),
-                rights_epoch bigint NOT NULL CHECK (rights_epoch >= 0),
+                rights_epoch bigint NOT NULL CHECK (rights_epoch > 0),
                 payload jsonb NOT NULL CHECK (jsonb_typeof(payload)='object')
             );
             CREATE TABLE tf_evidence.coverage_page (
@@ -220,11 +225,12 @@ def install(conn, profile: Profile):
             CREATE TABLE tf_evidence.outbox (
                 delivery uuid PRIMARY KEY REFERENCES tf_evidence.observation,
                 generation bigint NOT NULL CHECK (generation > 0),
-                rights_epoch bigint NOT NULL CHECK (rights_epoch >= 0),
+                rights_epoch bigint NOT NULL CHECK (rights_epoch > 0),
                 processed_ms bigint CHECK (processed_ms >= 0),
                 invalidated boolean NOT NULL DEFAULT false
             );
         """)
+        conn.execute(_CAPTURE_SQL)
         conn.execute("INSERT INTO tf_evidence.owner (profile,market) VALUES (%s,%s)", (profile.profile, profile.market))
 
 
@@ -234,72 +240,141 @@ _WRITER = (
 )
 
 
+# Only this append operation is available to the non-login intake role.
+# Return negative sentinels for errors so the caller rolls back its transaction.
+_CAPTURE_SQL = (
+    """
+    CREATE FUNCTION tf_evidence.capture_page(
+        p_profile uuid, p_market text, p_cluster text, p_data text, p_generation bigint,
+        p_delivery uuid, p_source text, p_venue text, p_observed bigint, p_payload jsonb,
+        p_start bigint, p_end bigint, p_rights bigint, p_page integer, p_expected integer
+    ) RETURNS bigint LANGUAGE plpgsql STRICT SECURITY DEFINER
+    SET search_path = pg_catalog, pg_temp AS $body$
+    DECLARE
+        head bigint;
+        prior_position bigint;
+        same_page boolean;
+    BEGIN
+        IF current_setting('server_version_num')::int / 10000 <> 16
+           OR current_setting('data_directory') <> p_data
+           OR (SELECT system_identifier::text FROM pg_control_system()) <> p_cluster THEN
+            RETURN -2;
+        END IF;
+        SELECT position INTO head FROM tf_evidence.owner
+        WHERE profile=p_profile AND market=p_market AND mode='collect'
+            AND generation=p_generation AND rights=p_rights
+            AND p_generation>0 AND p_rights>0
+            AND ((market='FX' AND p_venue='FX') OR (market='INDIA' AND p_venue IN ('NSE','BSE')))
+        """
+    + _WRITER
+    + """
+        FOR UPDATE;
+        IF NOT FOUND THEN RETURN 0; END IF;
+        IF p_source !~ '[^[:space:]]' OR p_source ~ '[[:cntrl:]]'
+            OR length(p_source)>128 OR jsonb_typeof(p_payload)<>'object'
+            OR EXISTS (
+                SELECT 1 FROM jsonb_path_query(p_payload, 'strict $.** ? (@.type() == "number")') AS n(val)
+                WHERE scale(val::numeric) <> 0
+            ) THEN
+            RETURN -3;
+        END IF;
+        SELECT o.position,
+               (o.source,o.venue,o.observed_ms,o.payload,o.interval_start,o.interval_end,o.rights_epoch,p.page,p.expected)
+               = (p_source,p_venue,p_observed,p_payload,p_start,p_end,p_rights,p_page,p_expected)
+        INTO prior_position, same_page FROM tf_evidence.observation o
+        JOIN tf_evidence.coverage_page p USING (delivery) WHERE o.delivery=p_delivery;
+        IF FOUND THEN
+            IF same_page THEN RETURN prior_position; END IF;
+            RETURN -1;
+        END IF;
+        head := head + 1;
+        INSERT INTO tf_evidence.observation
+            (delivery,position,source,venue,observed_ms,payload,interval_start,interval_end,rights_epoch)
+            VALUES (p_delivery,head,p_source,p_venue,p_observed,p_payload,p_start,p_end,p_rights);
+        INSERT INTO tf_evidence.coverage_page (delivery,page,expected) VALUES (p_delivery,p_page,p_expected);
+        INSERT INTO tf_evidence.outbox (delivery,generation,rights_epoch) VALUES (p_delivery,p_generation,p_rights);
+        UPDATE tf_evidence.owner SET position=head WHERE singleton;
+        RETURN head;
+    END;
+    $body$;
+    REVOKE ALL ON FUNCTION tf_evidence.capture_page FROM PUBLIC;
+"""
+)
+
+
+def install_writer(conn, profile: Profile):
+    """Grant only the checked intake function. Assignment and fencing remain administrative."""
+    role = sql.Identifier("tf_intake_" + profile.profile.hex)
+    with conn.transaction():
+        check_instance(conn, profile)
+        owner = conn.execute(
+            "SELECT profile,market FROM tf_evidence.owner WHERE mode='quarantined'"
+            " AND NOT restored AND generation=0 AND position=0 FOR UPDATE"
+        ).fetchone()
+        if owner != (profile.profile, profile.market):
+            raise PermissionError("Requires an empty original profile")
+        conn.execute(sql.SQL("CREATE ROLE {} NOLOGIN NOINHERIT").format(role))
+        conn.execute(sql.SQL("GRANT USAGE ON SCHEMA tf_evidence TO {}").format(role))
+        conn.execute(sql.SQL("GRANT EXECUTE ON FUNCTION tf_evidence.capture_page TO {}").format(role))
+    return role
+
+
 def capture(conn, profile: Profile, generation: int, receipt: Receipt) -> int:
     """Atomic idempotent page receipt. Never treat a page as a complete interval."""
     if type(generation) is not int or generation <= 0:
         raise ValueError("Invalid writer generation")
     if receipt.venue not in (("FX",) if profile.market == "FX" else ("NSE", "BSE")):
         raise ValueError("Wrong venue")
-    payload = payload_copy(receipt.payload)
     with conn.transaction():
-        check_instance(conn, profile)
-        head = conn.execute(
-            "SELECT position FROM tf_evidence.owner WHERE profile=%s AND market=%s"
-            " AND generation=%s AND rights=%s AND mode='collect'" + _WRITER + " FOR UPDATE",
-            (profile.profile, profile.market, generation, receipt.rights_epoch),
-        ).fetchone()
-        if head is None:
-            raise PermissionError("Unavailable or stale owner")
-        old = conn.execute(
-            "SELECT position,source,venue,observed_ms,payload,page,expected,interval_start,interval_end,rights_epoch FROM tf_evidence.observation"
-            " JOIN tf_evidence.coverage_page USING (delivery) WHERE delivery=%s",
-            (receipt.delivery,),
-        ).fetchone()
-        if old:
-            if canonical(old[1:]) != canonical(
-                (
-                    receipt.source,
-                    receipt.venue,
-                    receipt.observed_ms,
-                    payload,
-                    receipt.page,
-                    receipt.expected_pages,
-                    receipt.interval_start,
-                    receipt.interval_end,
-                    receipt.rights_epoch,
-                )
-            ):
-                raise ValueError("Conflicting delivery")
-            return old[0]
-        position = head[0] + 1
-        conn.execute(
-            "INSERT INTO tf_evidence.observation (delivery,position,source,venue,observed_ms,payload,"
-            "interval_start,interval_end,rights_epoch) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+        (position,) = conn.execute(
+            "SELECT tf_evidence.capture_page(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
             (
+                profile.profile,
+                profile.market,
+                profile.cluster,
+                str(profile.data),
+                generation,
                 receipt.delivery,
-                position,
                 receipt.source,
                 receipt.venue,
                 receipt.observed_ms,
-                Jsonb(payload),
+                Jsonb(payload_copy(receipt.payload)),
                 receipt.interval_start,
                 receipt.interval_end,
                 receipt.rights_epoch,
+                receipt.page,
+                receipt.expected_pages,
             ),
-        )
-        conn.execute(
-            "INSERT INTO tf_evidence.coverage_page VALUES (%s,%s,%s)",
-            (receipt.delivery, receipt.page, receipt.expected_pages),
-        )
-        conn.execute(
-            "INSERT INTO tf_evidence.outbox (delivery,generation,rights_epoch) VALUES (%s,%s,%s)",
-            (receipt.delivery, generation, receipt.rights_epoch),
-        )
-        conn.execute("UPDATE tf_evidence.owner SET position=%s WHERE singleton", (position,))
+        ).fetchone()
+        if position == -2:
+            raise ValueError("Wrong PostgreSQL instance")
+        if position == -1:
+            raise ValueError("Conflicting delivery")
+        if position == -3:
+            raise ValueError("Invalid observation")
+        if position is None or position <= 0:
+            raise PermissionError("Unavailable or stale owner")
         return position
 
 
-TABLES = ("observation", "coverage_page", "outbox")
+COLUMNS = {
+    "observation": frozenset(
+        (
+            "delivery",
+            "position",
+            "source",
+            "venue",
+            "observed_ms",
+            "payload",
+            "interval_start",
+            "interval_end",
+            "rights_epoch",
+        )
+    ),
+    "coverage_page": frozenset(("delivery", "page", "expected")),
+    "outbox": frozenset(("delivery", "generation", "rights_epoch", "processed_ms", "invalidated")),
+}
+TABLES = tuple(COLUMNS)
 
 
 def export_rows(conn, profile: Profile):
@@ -331,6 +406,9 @@ def validate_snapshot(snapshot, market):
         raise ValueError("Invalid evidence snapshot")
     if any(type(rows[name]) is not list or len(rows[name]) != count for name in TABLES):
         raise ValueError("Incomplete snapshot")
+    for table, expected in COLUMNS.items():
+        if any(type(row) is not dict or row.keys() != expected for row in rows[table]):
+            raise ValueError("Unexpected recovery columns")
     ids = [row["delivery"] for row in rows["observation"]]
     if len(set(ids)) != count or any([r["delivery"] for r in rows[name]] != sorted(ids) for name in TABLES):
         raise ValueError("Unreconciled delivery identities")
@@ -342,7 +420,9 @@ def validate_snapshot(snapshot, market):
     for row in snapshot["tables"]["observation"]:
         key = row["delivery"]
         if (
-            key not in pages
+            not isinstance(key, str)
+            or str(UUID(key)) != key
+            or key not in pages
             or key not in pending
             or row["venue"] not in (("FX",) if market == "FX" else ("NSE", "BSE"))
         ):
@@ -380,7 +460,7 @@ def restore_rows(conn, profile: Profile, snapshot):
         check_instance(conn, profile)
         dest = conn.execute(
             "SELECT profile,market FROM tf_evidence.owner WHERE mode='quarantined'"
-            " AND generation=0 AND position=0 FOR UPDATE"
+            " AND NOT restored AND generation=0 AND position=0 FOR UPDATE"
         ).fetchone()
         if dest != (profile.profile, profile.market) or (str(dest[0]), dest[1]) != (
             snapshot["profile"],
@@ -396,7 +476,7 @@ def restore_rows(conn, profile: Profile, snapshot):
                 "INSERT INTO tf_evidence.{0} SELECT * FROM jsonb_populate_recordset(NULL::tf_evidence.{0},%s)"
             ).format(table)
             conn.execute(query, (Jsonb(rows[name]),))
-        conn.execute("UPDATE tf_evidence.owner SET position=%s WHERE singleton", (count,))
+        conn.execute("UPDATE tf_evidence.owner SET position=%s,restored=true WHERE singleton", (count,))
         if canonical(export_rows(conn, profile)) != canonical(snapshot):
             raise ValueError("Receipt mismatch")
 
@@ -438,3 +518,74 @@ def fence(conn, profile: Profile, expected: int) -> int:
             raise PermissionError("No matching active generation")
         conn.execute("UPDATE tf_evidence.outbox SET invalidated=true WHERE NOT invalidated")
         return result[0]
+
+
+@dataclass(frozen=True)
+class RecoveryOrder:
+    """Independent current authority for a fenced evidence store, never supplied by a backup."""
+
+    checkpoint: Checkpoint
+    removed: frozenset[UUID]
+    retention_revision: int
+
+    def __post_init__(self):
+        mark = self.checkpoint
+        if not isinstance(mark, Checkpoint) or min(mark.rights, mark.generation, mark.stop_revision) < 1:
+            raise ValueError("Missing fenced boundary")
+        if type(self.removed) is not frozenset or not all(isinstance(v, UUID) for v in self.removed):
+            raise ValueError("Missing deletion register")
+        if type(self.retention_revision) is not int or self.retention_revision < 1:
+            raise ValueError("Missing retention revision")
+
+
+def reconcile_copy(base, tail, order: RecoveryOrder):
+    """Verify a gapless committed prefix and its suffix, then tombstone before inserting any rows.
+
+    Only covers tf_evidence. An external authority must supply the current order.
+    No restored copy gains an owner, processing rights or visibility here.
+    """
+    mark = order.checkpoint
+    validate_snapshot(base, mark.market)
+    if base["profile"] != str(mark.profile) or base["position"] > mark.position:
+        raise ValueError("Different evidence scope or newer image")
+    missing = mark.position - base["position"]
+    if type(tail) is not dict or set(tail) != set(TABLES):
+        raise ValueError("Missing tail")
+    tables = {}
+    for name in TABLES:
+        if type(tail[name]) is not list or len(tail[name]) != missing:
+            raise ValueError("Incomplete tail")
+        tables[name] = sorted(base["tables"][name] + tail[name], key=lambda row: row["delivery"])
+    whole = dict(base, tables=tables, position=mark.position)
+    validate_snapshot(whole, mark.market)
+    encoded = canonical(whole).encode()
+    if hashlib.sha256(encoded).hexdigest() != mark.receipt_digest:
+        raise ValueError("Independent receipt does not match")
+    # Construct a fresh copy. Old images and the independent register stay immutable.
+    result = json.loads(encoded)
+    validate_snapshot(result, mark.market)
+    if any(not r["invalidated"] or r["generation"] >= mark.generation for r in result["tables"]["outbox"]):
+        raise ValueError("Unfenced outbox")
+    removed = {str(v) for v in order.removed}
+    for row in result["tables"]["observation"]:
+        if row["delivery"] in removed or row["rights_epoch"] < mark.rights:
+            row["payload"] = {"removed": True}
+        if row["rights_epoch"] > mark.rights:
+            raise ValueError("Stale rights register")
+    return result
+
+
+def restore_fenced(conn, profile: Profile, base, tail, authority):
+    """Require matching independent state before and after a quarantined restore."""
+    order = authority(profile.market, profile.profile)
+    if not isinstance(order, RecoveryOrder) or (order.checkpoint.profile, order.checkpoint.market) != (
+        profile.profile,
+        profile.market,
+    ):
+        raise PermissionError("No current recovery authority")
+    with conn.transaction():
+        restored = reconcile_copy(base, tail, order)
+        restore_rows(conn, profile, restored)
+        if authority(profile.market, profile.profile) != order:
+            raise PermissionError("Rights, stop or receipt changed during restore")
+        return receipt_digest(restored)

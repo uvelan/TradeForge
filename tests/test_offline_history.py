@@ -99,3 +99,29 @@ def test_all_snapshot_checks_attempted(monkeypatch):
         offline.recheck_sources(jobs, jobs)
     assert inspect.call_count == inventory.call_count == len(jobs)
     assert "private" not in str(error.value)
+
+
+def test_original_simulator_requires_reviewed_source(monkeypatch):
+    runner = Mock(return_value=Mock(stdout=b"raise AssertionError('unverified code')"))
+    monkeypatch.setattr(offline.subprocess, "run", runner)
+    with pytest.raises(offline.IntegrityError, match="identity"):
+        offline.archive_simulator()
+    assert runner.call_args.kwargs["env"]["GIT_NO_LAZY_FETCH"] == "1"
+    monkeypatch.setattr(offline, "ARCHIVE_COMMIT", "0" * 40)
+    with pytest.raises(offline.IntegrityError, match="different simulator"):
+        offline.archive_simulator()
+    assert runner.call_count == 1
+
+
+@pytest.mark.parametrize("archive", [True, False])
+def test_source_labels_do_not_override_archive_drift(monkeypatch, capsys, archive):
+    runner = Mock(return_value={"midnight": {}})
+    monkeypatch.setattr(offline.sys, "argv", ["offline"] + (["--archive-engine"] if archive else []))
+    monkeypatch.setattr(offline, "evaluate", runner)
+    with pytest.raises(SystemExit) as error:
+        offline.main()
+    assert error.value.code == 1
+    payload = offline.json.loads(capsys.readouterr().out)
+    assert payload["archive_exact"] is False
+    assert payload["simulator"] == (offline.ARCHIVE_COMMIT if archive else "current")
+    assert runner.call_args.kwargs == ({"archive": True} if archive else {})

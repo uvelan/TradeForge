@@ -5,10 +5,12 @@ import asyncio
 import json
 import os
 import sqlite3
+import subprocess
 import sys
 from contextlib import closing
 from datetime import date
 from fractions import Fraction
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -177,7 +179,7 @@ def exact(results):
     return True
 
 
-def evaluate():
+def evaluate(*, archive=False):
     if not __debug__:
         raise RuntimeError("Verification requires Python assertions")
     roots = {job: sources.source_root(job) for job in sources.SOURCES}
@@ -194,23 +196,66 @@ def evaluate():
         os.environ.update(TRADEFORGE_STORAGE=str(root), TRADEFORGE_DATA_DIR=str(root / "research"))
         sys.modules["MetaTrader5"] = sys.modules["yfinance"] = None
         try:
-            receipt = run(root, roots)
+            if archive:
+                from scripts import midnight_backtest
+
+                with patch.object(midnight_backtest, "simulate", archive_simulator()):
+                    receipt = run(root, roots)
+            else:
+                receipt = run(root, roots)
         finally:
             recheck_sources(before, baseline)
     return receipt
 
 
+# The original receipt predates causal pending expiry. Only load the reviewed
+# simulator blob in this standalone process. Never edit a response or expectation.
+ARCHIVE_COMMIT = "c68ebf0b49e0edce97ee504a6fe1c556bab716d7"
+ARCHIVE_SHA256 = "739d9219f457bd88359afb45f54790ee02481629d7a11efbb3250d904aa92fef"
+
+
+def archive_simulator():
+    path = "research_backend/app/midnight_execution.py"
+    for mode in ("approved", "control"):
+        receipt = Path(__file__).resolve().parents[1] / "docs/midnight-fvg/v2" / mode / "receipt.json"
+        if json.loads(receipt.read_bytes())["code_sha"] != ARCHIVE_COMMIT:
+            raise IntegrityError("Receipt names a different simulator revision")
+    source = subprocess.run(
+        ["git", "--no-replace-objects", "cat-file", "blob", f"{ARCHIVE_COMMIT}:{path}"],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        check=True,
+        timeout=15,
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+    ).stdout
+    if sha256(source).hexdigest() != ARCHIVE_SHA256:
+        raise IntegrityError("Original simulator identity mismatch")
+    namespace = {"__name__": "research_backend.app._archive_execution", "__package__": "research_backend.app"}
+    exec(compile(source, f"{ARCHIVE_COMMIT}:{path}", "exec"), namespace)
+    return namespace["simulate"]
+
+
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive-engine", action="store_true", help="Replay with the exact original simulator blob")
+    args = parser.parse_args()
     try:
-        receipt = evaluate()
+        if args.archive_engine:
+            receipt = evaluate(archive=True)
+        else:
+            receipt = evaluate()
     except IntegrityError as exc:
         prior = type(exc.__context__).__name__ if exc.__context__ else "none"
         raise SystemExit(f"{exc}. Prior error {prior}") from None
     except Exception as exc:
         raise SystemExit("Private verification failed (" + type(exc).__name__ + ")") from None
     matches = exact(receipt["midnight"])
-    print(json.dumps({**receipt, "archive_exact": matches}, sort_keys=True))
+    print(
+        json.dumps(
+            {**receipt, "simulator": ARCHIVE_COMMIT if args.archive_engine else "current", "archive_exact": matches},
+            sort_keys=True,
+        )
+    )
     if not matches:
         raise SystemExit(1)
 

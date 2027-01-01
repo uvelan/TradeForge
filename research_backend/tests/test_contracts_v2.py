@@ -56,6 +56,7 @@ class Reader:
             "precision_ms": 1,
             "uncertainty_ms": 0,
             "id": "award",
+            "source": "fixture",
             "scope": scope,
             "origin": "issuer",
             "version": "v1",
@@ -243,7 +244,9 @@ def test_no_complete_label_on_partial_interval():
     reader = Reader()
     coverage = {
         "committed": 4,
-        "source": "r",
+        "source": "fixture",
+        "attempted_from_ms": 0,
+        "complete_from_ms": 0,
         "state": "complete",
         "attempted_ms": 18,
         "complete_through_ms": 12,
@@ -279,7 +282,7 @@ def test_missing_attempt_is_explicit(state):
     reader.response["coverage"] = (
         dict(
             committed=3,
-            source="local",
+            source="fixture",
             state=state,
             attempted_ms=None,
             complete_through_ms=None,

@@ -4,18 +4,141 @@
     "/research GET /research/api/ai/packages/{pkg}/download",
     "/research GET /research/api/ai/reviews",
     "/research GET /research/api/analytics",
+    "/research GET /research/api/automation/policy",
+    "/research GET /research/api/automation/runs",
+    "/research GET /research/api/automation/template",
+    "/research GET /research/api/backtest",
     "/research GET /research/api/backtest/runs",
+    "/research GET /research/api/backtest/runs/{run_id}",
     "/research GET /research/api/datasets",
+    "/research GET /research/api/drawings",
+    "/research GET /research/api/forex-lab/health",
+    "/research GET /research/api/forex-lab/library",
+    "/research GET /research/api/forex-lab/notices",
+    "/research GET /research/api/forex-lab/studies",
+    "/research GET /research/api/forex-lab/watch",
+    "/research GET /research/api/forex-lab/windows",
+    "/research GET /research/api/forex/coverage",
     "/research GET /research/api/health",
+    "/research GET /research/api/historical-strategy-runs/v1",
+    "/research GET /research/api/historical-strategy-runs/v1/selections",
+    "/research GET /research/api/indicators",
+    "/research GET /research/api/indicators/signals",
+    "/research GET /research/api/indicators/smt/alerts",
+    "/research GET /research/api/indicators/smt/history",
     "/research GET /research/api/journal",
+    "/research GET /research/api/journal/choices",
     "/research GET /research/api/journal/download",
+    "/research GET /research/api/journal/entries/{entry_id}",
+    "/research GET /research/api/journal/page",
     "/research GET /research/api/journal/trade-decisions",
+    "/research GET /research/api/learning/broker-exercises",
+    "/research GET /research/api/learning/coach",
+    "/research GET /research/api/learning/reviews",
+    "/research GET /research/api/market/arrival/manifests",
     "/research GET /research/api/market/candles",
+    "/research GET /research/api/market/engine/schedule",
+    "/research GET /research/api/market/engine/sessions",
+    "/research GET /research/api/market/engine/watch/inbox",
+    "/research GET /research/api/market/engine/watch/settings",
+    "/research GET /research/api/market/imported-deals",
+    "/research GET /research/api/market/mt5/depth",
+    "/research GET /research/api/market/mt5/heartbeat/history",
+    "/research GET /research/api/market/mt5/symbols",
+    "/research GET /research/api/market/quote",
+    "/research GET /research/api/market/recordings",
+    "/research GET /research/api/market/status",
+    "/research GET /research/api/markets/candidates",
+    "/research GET /research/api/markets/candidates/example",
+    "/research GET /research/api/markets/candidates/health",
+    "/research GET /research/api/markets/captures",
+    "/research GET /research/api/markets/cash-rules",
+    "/research GET /research/api/markets/charts/series",
+    "/research GET /research/api/markets/daily",
+    "/research GET /research/api/markets/daily/catalog",
+    "/research GET /research/api/markets/daily/journal",
+    "/research GET /research/api/markets/daily/overview",
+    "/research GET /research/api/markets/drift",
+    "/research GET /research/api/markets/events",
+    "/research GET /research/api/markets/events/preferences",
+    "/research GET /research/api/markets/facts",
+    "/research GET /research/api/markets/forward",
+    "/research GET /research/api/markets/fundamentals/company",
+    "/research GET /research/api/markets/fundamentals/ratios",
+    "/research GET /research/api/markets/fundamentals/statements",
+    "/research GET /research/api/markets/history",
+    "/research GET /research/api/markets/holdings",
+    "/research GET /research/api/markets/holdings/example",
+    "/research GET /research/api/markets/indicators/capabilities",
+    "/research GET /research/api/markets/investment/example",
+    "/research GET /research/api/markets/investment/journal",
+    "/research GET /research/api/markets/methods",
+    "/research GET /research/api/markets/methods/coverage",
+    "/research GET /research/api/markets/methods/notes",
+    "/research GET /research/api/markets/methods/practice",
+    "/research GET /research/api/markets/methods/practice/history",
+    "/research GET /research/api/markets/paper-charts",
+    "/research GET /research/api/markets/paper/lock",
+    "/research GET /research/api/markets/premarket",
+    "/research GET /research/api/markets/progress",
+    "/research GET /research/api/markets/research-lab",
+    "/research GET /research/api/markets/schedule",
+    "/research GET /research/api/markets/selection",
+    "/research GET /research/api/markets/selection/example",
+    "/research GET /research/api/markets/selection/health",
+    "/research GET /research/api/markets/sessions",
+    "/research GET /research/api/markets/shadow",
+    "/research GET /research/api/markets/shadow/example",
+    "/research GET /research/api/markets/shadow/health",
+    "/research GET /research/api/markets/strategies/compatibility",
+    "/research GET /research/api/markets/strategies/parity",
+    "/research GET /research/api/markets/surveillance",
+    "/research GET /research/api/markets/tickets",
+    "/research GET /research/api/markets/trends",
+    "/research GET /research/api/markets/walk",
+    "/research GET /research/api/markets/walk/example",
+    "/research GET /research/api/markets/watchlists",
+    "/research GET /research/api/midnight/runs",
     "/research GET /research/api/operations/jobs",
+    "/research GET /research/api/operations/settings",
+    "/research GET /research/api/overview",
+    "/research GET /research/api/paper/execution-studies",
+    "/research GET /research/api/paper/forward",
+    "/research GET /research/api/paper/forward/review/accounts",
+    "/research GET /research/api/paper/forward/sources",
+    "/research GET /research/api/paper/forward/template",
+    "/research GET /research/api/paper/portfolios",
+    "/research GET /research/api/paper/portfolios/sources",
+    "/research GET /research/api/paper/portfolios/template",
     "/research GET /research/api/replay/last-checkpoint",
     "/research GET /research/api/replay/sessions",
+    "/research GET /research/api/statements",
+    "/research GET /research/api/strategies/v1",
+    "/research GET /research/api/strategies/v1/capabilities",
+    "/research GET /research/api/strategies/v1/templates",
+    "/research GET /research/api/strategies/v1/{strategy_id}",
+    "/research GET /research/api/strategies/v1/{strategy_id}/compare",
+    "/research GET /research/api/strategies/v1/{strategy_id}/history",
+    "/research GET /research/api/strategy-evaluations/v1/runs",
+    "/research GET /research/api/strategy-evaluations/v1/selections",
+    "/research GET /research/api/three-candle-crt/examples",
     "/research GET /research/api/trades",
+    "/research GET /research/api/trades/{uid}",
+    "/research GET /research/api/workspace/search",
+    "/research POST /research/api/backtest/runs",
+    "/research POST /research/api/drawings",
     "/research POST /research/api/indicators/evaluate",
+    "/research POST /research/api/journal",
+    "/research POST /research/api/risk/evaluate",
+    "/research POST /research/api/strategies/v1",
+    "/research POST /research/api/strategies/v1/validate",
+    "/research POST /research/api/strategies/v1/{strategy_id}/archive",
+    "/research POST /research/api/strategies/v1/{strategy_id}/duplicate",
+    "/research POST /research/api/strategies/v1/{strategy_id}/revisions",
+    "/research POST /research/api/trades",
+    "/research POST /research/api/trades/{uid}/close",
+    "/research POST /research/api/trades/{uid}/decline",
+    "/research POST /research/api/trades/{uid}/revisions",
     "root GET /api/datasets",
     "root GET /api/datasets/{dataset_id}",
     "root GET /api/health",
@@ -74,11 +197,51 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/automation/policy ok": {
+      "attachment": null,
+      "bytes": 30,
+      "cache": null,
+      "sha256": "a7f608db6d1204ae7fbda8d0b3496a82c435baedc72d830262f36232dd38df09",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/automation/runs ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/automation/template ok": {
+      "attachment": null,
+      "bytes": 2757,
+      "cache": null,
+      "sha256": "cf4e28ae633ebd45a7b797976b6b015c36a5d40328c99c56d5191a50b7e1cc19",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/backtest ok": {
+      "attachment": null,
+      "bytes": 10380,
+      "cache": null,
+      "sha256": "86ba2cf946d8f9699c814c00867f5cc46a739dca64bfc6833c550a52425db2f1",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/backtest/runs ok": {
       "attachment": null,
       "bytes": 2,
       "cache": null,
       "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/backtest/runs/{run_id} ok": {
+      "attachment": null,
+      "bytes": 75188,
+      "cache": null,
+      "sha256": "9525d207015d0e06ab87dcd2d5f895d3d07975e683f3112d3dcf8443a5439f77",
       "status": 200,
       "type": "application/json"
     },
@@ -90,11 +253,123 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/drawings ok": {
+      "attachment": null,
+      "bytes": 44,
+      "cache": null,
+      "sha256": "50d387618e2506218df9d0c0000700846de7be1c8187a2ca66260bf17e9b1628",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/forex-lab/health ok": {
+      "attachment": null,
+      "bytes": 115,
+      "cache": null,
+      "sha256": "c69ffcab8c8a57fa288a988a0221f903008da2a14eae7313d2c65c36beedf412",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/forex-lab/library ok": {
+      "attachment": null,
+      "bytes": 35799,
+      "cache": null,
+      "sha256": "b456133c104b171471ca33a53c17be69af0fe137d26114144b49916e84aa8dc9",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/forex-lab/notices ok": {
+      "attachment": null,
+      "bytes": 23,
+      "cache": null,
+      "sha256": "3b740eccba6acaee83118fb2e113f80d516881cb16852dd64ccd2ce82361e83f",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/forex-lab/studies ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/forex-lab/watch ok": {
+      "attachment": null,
+      "bytes": 28,
+      "cache": null,
+      "sha256": "5e879717965e90b550bb928913962b1191c9c6976042f7ea892858975af21cdb",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/forex-lab/windows ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/forex/coverage ok": {
+      "attachment": null,
+      "bytes": 22353,
+      "cache": null,
+      "sha256": "30424d8854f3e66f401129aa068e5b100e40af0f9c7dfd59e054cd8bc81718b4",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/health ok": {
       "attachment": null,
       "bytes": 106,
       "cache": null,
       "sha256": "c25a692f7d1586e1965ae9040e72cab438945acc22e92b84b310b84658a161e2",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/historical-strategy-runs/v1 ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/historical-strategy-runs/v1/selections ok": {
+      "attachment": null,
+      "bytes": 1624,
+      "cache": null,
+      "sha256": "9056e1823a7a3859d4893d0dd57f943e437ff87991f10681a56ef4b998aec9e2",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/indicators ok": {
+      "attachment": null,
+      "bytes": 10739,
+      "cache": null,
+      "sha256": "95d1e34b9a54dd44b6301d853b2c0d0de4a11293ed01426c707ab365c96ad92f",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/indicators/signals ok": {
+      "attachment": null,
+      "bytes": 41,
+      "cache": null,
+      "sha256": "326dfbf0c544acd7a8603119cab5cdbcf43fc6b1dde0a3942eaf998cc9947713",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/indicators/smt/alerts ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/indicators/smt/history ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "status": 200,
       "type": "application/json"
     },
@@ -106,6 +381,14 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/journal/choices ok": {
+      "attachment": null,
+      "bytes": 24,
+      "cache": null,
+      "sha256": "9172f6f02ae5ecbbc5a9e487c33e751478b6207a8db8c534a21c7b404004c0db",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/journal/download ok": {
       "attachment": "attachment; filename*=utf-8''Forex%20Intraday%20Trading%20-%20Master%20Learning%20Journal.md",
       "bytes": 10,
@@ -114,11 +397,59 @@
       "status": 200,
       "type": "text/markdown; charset=utf-8"
     },
+    "/research GET /research/api/journal/entries/{entry_id} ok": {
+      "attachment": null,
+      "bytes": 124,
+      "cache": null,
+      "sha256": "73d2e20b5647cb59a1294a034dcb63b76e252ac795f2e22a2fb78d9144c8e228",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/journal/page ok": {
+      "attachment": null,
+      "bytes": 221,
+      "cache": null,
+      "sha256": "cce09209b4f981ba89072e72c0233db74d015cac300a782dd513d446b40168cf",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/journal/trade-decisions ok": {
       "attachment": null,
       "bytes": 31,
       "cache": null,
       "sha256": "ae8ea6a4df2e849709e194e6a6d81f6d381b7b33cee972a4aa892b6837b56082",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/learning/broker-exercises ok": {
+      "attachment": null,
+      "bytes": 189,
+      "cache": null,
+      "sha256": "003aa125fbe566949c914b5bc61c42f865a0553ac876665bfa8245725d535d56",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/learning/coach ok": {
+      "attachment": null,
+      "bytes": 6033,
+      "cache": null,
+      "sha256": "b2b09de53cd2b16ef0ae4386e71eef714b4b13ecd342723a8f756e6fde41a176",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/learning/reviews ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/arrival/manifests ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "status": 200,
       "type": "application/json"
     },
@@ -130,11 +461,587 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/market/engine/schedule ok": {
+      "attachment": null,
+      "bytes": 193,
+      "cache": null,
+      "sha256": "7bfcd630c6cc0cbf2e193b2b73943d76ab92a1549d3413597f893abcca8abd6f",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/engine/sessions ok": {
+      "attachment": null,
+      "bytes": 31,
+      "cache": null,
+      "sha256": "ae8ea6a4df2e849709e194e6a6d81f6d381b7b33cee972a4aa892b6837b56082",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/engine/watch/inbox ok": {
+      "attachment": null,
+      "bytes": 41,
+      "cache": null,
+      "sha256": "4024303317b05439d23bc6d7179b3e090da9f9ec7c4248b136d36e70d1fcdc6e",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/engine/watch/settings ok": {
+      "attachment": null,
+      "bytes": 41,
+      "cache": null,
+      "sha256": "d8da00f2b37220f0d0b3df1f0e7e945f66cb2aa677631dd04dd4acc7df81b45c",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/imported-deals ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/mt5/depth ok": {
+      "attachment": null,
+      "bytes": 31,
+      "cache": null,
+      "sha256": "b6021ccbebefd6f330fe7a190acfbe6de5a43b9d2ebf873dc1fc441e297c218f",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/mt5/heartbeat/history ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/mt5/symbols ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/quote ok": {
+      "attachment": null,
+      "bytes": 129,
+      "cache": null,
+      "sha256": "00d8497f2928a59d619b5fd2cf534dcdb6794dddd15a69f38632e5996571b6c0",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/recordings ok": {
+      "attachment": null,
+      "bytes": 31,
+      "cache": null,
+      "sha256": "ae8ea6a4df2e849709e194e6a6d81f6d381b7b33cee972a4aa892b6837b56082",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/market/status ok": {
+      "attachment": null,
+      "bytes": 143,
+      "cache": null,
+      "sha256": "2456edd16afeed1603fd1ff08735926f216a4f2d645c79e801881fad02c5c3d4",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/candidates ok": {
+      "attachment": null,
+      "bytes": 85,
+      "cache": "no-store",
+      "sha256": "64de0f91de4bc66c24631ff50029f83d6218b02ffc2ee2a6099ac6e283abdb0b",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/candidates/example ok": {
+      "attachment": null,
+      "bytes": 10785,
+      "cache": "no-store",
+      "sha256": "e8f2516a7e5a0f952e83b150a1028854c89d2a80d8e0a4db977050a3ca8369e6",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/candidates/health ok": {
+      "attachment": null,
+      "bytes": 37,
+      "cache": "no-store",
+      "sha256": "f7ab738dd96fce8b7e682fd69a40d30af391c00f62951260f4fc6269b2d46071",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/captures ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": "no-store",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/cash-rules ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": "no-store",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/charts/series ok": {
+      "attachment": null,
+      "bytes": 4,
+      "cache": "no-store",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/daily ok": {
+      "attachment": null,
+      "bytes": 46,
+      "cache": "no-store",
+      "sha256": "1cc491dab38c044502ed0034f1d0666dafeba30e3608f9d7dd69acb6cd07183e",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/daily/catalog ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": "no-store",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/daily/journal ok": {
+      "attachment": null,
+      "bytes": 31,
+      "cache": "no-store",
+      "sha256": "ae8ea6a4df2e849709e194e6a6d81f6d381b7b33cee972a4aa892b6837b56082",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/daily/overview ok": {
+      "attachment": null,
+      "bytes": 86,
+      "cache": "no-store",
+      "sha256": "78eb47f55327d9f6ae30d0d6f89027716601ba35e0f0e55d70e251f32009c217",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/drift ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": "no-store",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/events ok": {
+      "attachment": null,
+      "bytes": 35,
+      "cache": "no-store",
+      "sha256": "191f0a5880f4ef56af0b57144e03c325bb9130d60cf4fa101b6d019468a3fe50",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/events/preferences ok": {
+      "attachment": null,
+      "bytes": 101,
+      "cache": "no-store",
+      "sha256": "51e4343016a2416a886862b78690007fb2a9e5434a7aa90647a833abc45401fb",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/facts ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": "no-store",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/forward ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": "no-store",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/fundamentals/company ok": {
+      "attachment": null,
+      "bytes": 286,
+      "cache": "no-store",
+      "sha256": "4063cc6ed771c95c79af447af6ec94b427a0352f410fb0c247fdea8fc7c0d46b",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/fundamentals/ratios ok": {
+      "attachment": null,
+      "bytes": 286,
+      "cache": "no-store",
+      "sha256": "4063cc6ed771c95c79af447af6ec94b427a0352f410fb0c247fdea8fc7c0d46b",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/fundamentals/statements ok": {
+      "attachment": null,
+      "bytes": 286,
+      "cache": "no-store",
+      "sha256": "4063cc6ed771c95c79af447af6ec94b427a0352f410fb0c247fdea8fc7c0d46b",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/history ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": "no-store",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/holdings ok": {
+      "attachment": null,
+      "bytes": 252,
+      "cache": "no-store",
+      "sha256": "8f0f892d04a485310bbee21863745cd7f061ba1ffca2a2e40bbb380fc8d73dd5",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/holdings/example ok": {
+      "attachment": null,
+      "bytes": 13680,
+      "cache": "no-store",
+      "sha256": "5b5c4444e09246366296959846b422cfd46b04afbfec413cb28c702ee8fdb5d6",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/indicators/capabilities ok": {
+      "attachment": null,
+      "bytes": 2468,
+      "cache": "no-store",
+      "sha256": "d6cb281782c6e0ad11ce5cf6b9282ea40a4d478466a9488095ef73dde7154c14",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/investment/example ok": {
+      "attachment": null,
+      "bytes": 7677,
+      "cache": "no-store",
+      "sha256": "0d2af6b97ba8773085cc4e018587fd40afc79e0ad0a7b27286dc8871dcb17c73",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/investment/journal ok": {
+      "attachment": null,
+      "bytes": 36,
+      "cache": "no-store",
+      "sha256": "a1fe2945af915a71a28eb2c018086d3333bf06c08b421100cabb945ef082127d",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/methods ok": {
+      "attachment": null,
+      "bytes": 8229,
+      "cache": "no-store",
+      "sha256": "93c11717659779d86dbd274e292783e97941cd01c4df91987ebacb60052e8b28",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/methods/coverage ok": {
+      "attachment": null,
+      "bytes": 5710,
+      "cache": "no-store",
+      "sha256": "f19f768a099213de6af6f61d82492afcbc31fc36a44e2af3371a2ced9bf7df10",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/methods/notes ok": {
+      "attachment": null,
+      "bytes": 24,
+      "cache": "no-store",
+      "sha256": "9172f6f02ae5ecbbc5a9e487c33e751478b6207a8db8c534a21c7b404004c0db",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/methods/practice ok": {
+      "attachment": null,
+      "bytes": 504,
+      "cache": "no-store",
+      "sha256": "4f5c06081e1ac886ef380f18b7552e4210239ef5735b6b9c7da1662c5c6150ff",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/methods/practice/history ok": {
+      "attachment": null,
+      "bytes": 24,
+      "cache": "no-store",
+      "sha256": "9172f6f02ae5ecbbc5a9e487c33e751478b6207a8db8c534a21c7b404004c0db",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/paper-charts ok": {
+      "attachment": null,
+      "bytes": 34817,
+      "cache": "no-store",
+      "sha256": "d0c4d9b8967a1bd62e888f5de1aa2a1d05deb5914cb5e37c963f3120269407f3",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/paper/lock ok": {
+      "attachment": null,
+      "bytes": 30,
+      "cache": "no-store",
+      "sha256": "61ad0f94c36e0d13511e8b7df2e83e9dd4f29eef2622af956d0b7b2ba3a20c72",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/premarket ok": {
+      "attachment": null,
+      "bytes": 356,
+      "cache": "no-store",
+      "sha256": "31d1c8ad3ebc796cec21a0f638c7484d9f81e95822f79291fbaa9e673820f4b9",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/progress ok": {
+      "attachment": null,
+      "bytes": 398,
+      "cache": "no-store",
+      "sha256": "67cd4c5a490122d7d7671d4073683df6d7ea8360bd18cda3ca1cdd0f8021a77b",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/research-lab ok": {
+      "attachment": null,
+      "bytes": 114,
+      "cache": "no-store",
+      "sha256": "f153310349db6a3c2d55fd04ccb59a81ee3f1d0bc48ac68405423ff64086bb73",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/schedule ok": {
+      "attachment": null,
+      "bytes": 224,
+      "cache": "no-store",
+      "sha256": "db1ecf93bfc19f7d7546baeef30344e71073efa61707fb8e992adb8d076788d7",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/selection ok": {
+      "attachment": null,
+      "bytes": 48,
+      "cache": "no-store",
+      "sha256": "b3e7e826935cd3053b8d4f599d15dec7c0d396dc7f788918cc2afc916bf45d03",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/selection/example ok": {
+      "attachment": null,
+      "bytes": 13642,
+      "cache": "no-store",
+      "sha256": "68ccdd10eb0ffdf4cf4865731a7ffd3cfeb3e41a752baf66022001e21335afe5",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/selection/health ok": {
+      "attachment": null,
+      "bytes": 39,
+      "cache": "no-store",
+      "sha256": "27e8b9d34824a79906ea53fbb907fa66a8a86c91f47a9a76e88a3c2ce06f10fc",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/sessions ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": "no-store",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/shadow ok": {
+      "attachment": null,
+      "bytes": 64,
+      "cache": "no-store",
+      "sha256": "9804e149f171ba275d9d944de73e888da1debd4f84c557acc18572654f0b1c3b",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/shadow/example ok": {
+      "attachment": null,
+      "bytes": 3161,
+      "cache": "no-store",
+      "sha256": "a27e59c08c7525a4f04e7117af9dbce2d84c3ac7216277ab29be495a3d798cd0",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/shadow/health ok": {
+      "attachment": null,
+      "bytes": 39,
+      "cache": "no-store",
+      "sha256": "1f53245f9678b879bb1d3715ba331c440dbe6a9acf415abef16a6c5421f18b5e",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/strategies/compatibility ok": {
+      "attachment": null,
+      "bytes": 75068,
+      "cache": "no-store",
+      "sha256": "ee083ae383aeb7a12df2894d75f2c835efd0fed1a5340d5a8f49299b29f89ca4",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/strategies/parity ok": {
+      "attachment": null,
+      "bytes": 78601,
+      "cache": "no-store",
+      "sha256": "90c4f33dfa5f6c84d4af84e9690d9b049e0cfb0624d89ad61b409051f91e8859",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/surveillance ok": {
+      "attachment": null,
+      "bytes": 15,
+      "cache": "no-store",
+      "sha256": "08c53699ba511d38a02941d501bb561adeb42173fa7b4c3865f2b95e04955485",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/tickets ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": "no-store",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/trends ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": "no-store",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/walk ok": {
+      "attachment": null,
+      "bytes": 62,
+      "cache": "no-store",
+      "sha256": "b16b39c23925977549a791979b269f220bd09a65dbe955660d2c858bfeaa7619",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/walk/example ok": {
+      "attachment": null,
+      "bytes": 4207,
+      "cache": "no-store",
+      "sha256": "3321ae4592011cd055040677ac10539b9ea5651e15ce3ca08cf0f4536c787810",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/markets/watchlists ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": "no-store",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/midnight/runs ok": {
+      "attachment": null,
+      "bytes": 3860,
+      "cache": null,
+      "sha256": "227975736872d592b299abd1771524d90e52d995052fafdde73d3749730355ed",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/operations/jobs ok": {
       "attachment": null,
       "bytes": 2288,
       "cache": null,
       "sha256": "5c521e819e5b3d74fb0b76c6e2fe0564f70bb44dd912e228983810fb64729359",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/operations/settings ok": {
+      "attachment": null,
+      "bytes": 99,
+      "cache": null,
+      "sha256": "6ed884b127efb1354a55d81c854ec432b7248b596319cec22fac632a78a940d7",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/overview ok": {
+      "attachment": null,
+      "bytes": 306,
+      "cache": null,
+      "sha256": "f189564993cea8f301034a097481b062acaec015fd815de6b849175532eb58bc",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/paper/execution-studies ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/paper/forward ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/paper/forward/review/accounts ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/paper/forward/sources ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/paper/forward/template ok": {
+      "attachment": null,
+      "bytes": 2757,
+      "cache": null,
+      "sha256": "cf4e28ae633ebd45a7b797976b6b015c36a5d40328c99c56d5191a50b7e1cc19",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/paper/portfolios ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/paper/portfolios/sources ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/paper/portfolios/template ok": {
+      "attachment": null,
+      "bytes": 2760,
+      "cache": null,
+      "sha256": "223d5eee9c75c99252cb202059c77d815ffa12bde3a4cb74f27fa4c90b469e07",
       "status": 200,
       "type": "application/json"
     },
@@ -154,6 +1061,86 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/statements ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/strategies/v1 ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/strategies/v1/capabilities ok": {
+      "attachment": null,
+      "bytes": 15777,
+      "cache": null,
+      "sha256": "bb32c9cfbfb9cc1f19ca3836ac9ba4f0d601f6c9bf061e2f774b4561048306b3",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/strategies/v1/templates ok": {
+      "attachment": null,
+      "bytes": 15417,
+      "cache": null,
+      "sha256": "04354a326f3a244b430874b2450a94a641eead14b16417c3a62030e9c38ebc03",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/strategies/v1/{strategy_id} ok": {
+      "attachment": null,
+      "bytes": 3465,
+      "cache": null,
+      "sha256": "b380d97c9d5d3c33322d01d83a0d0cafc759f3db9cdc80b9e6eda3bfdd4cc50b",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/strategies/v1/{strategy_id}/compare ok": {
+      "attachment": null,
+      "bytes": 226,
+      "cache": null,
+      "sha256": "aa0463c99bf1d627ab6167ea474de368d888aff11f0741d6fd979115fa0a9e49",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/strategies/v1/{strategy_id}/history ok": {
+      "attachment": null,
+      "bytes": 493,
+      "cache": null,
+      "sha256": "af31561d1360059f20ca2748e5100b974a4b54d6caa2ab1aa6707543651107cd",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/strategy-evaluations/v1/runs ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/strategy-evaluations/v1/selections ok": {
+      "attachment": null,
+      "bytes": 1648,
+      "cache": null,
+      "sha256": "8fbb8af1a1a96baa999891bfc2ce38fdbb102cba42179e56600ede68e1821246",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/three-candle-crt/examples ok": {
+      "attachment": null,
+      "bytes": 40285,
+      "cache": null,
+      "sha256": "2c2f7044dff92101b95d01d02874bab3a4330d9e67563a378aad6de4365b45ac",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/trades ok": {
       "attachment": null,
       "bytes": 2,
@@ -162,11 +1149,147 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/trades/{uid} ok": {
+      "attachment": null,
+      "bytes": 1485,
+      "cache": null,
+      "sha256": "27d50d5b05a46d6ebdb31803919a11536c9c053e9d8a2bc4790b22844eb24324",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/workspace/search ok": {
+      "attachment": null,
+      "bytes": 31,
+      "cache": null,
+      "sha256": "6373793ab6f20ef8434e5a485418a3e9213e6ea32a44b5a5469fee2000531c86",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/backtest/runs ok": {
+      "attachment": null,
+      "bytes": 75188,
+      "cache": null,
+      "sha256": "9525d207015d0e06ab87dcd2d5f895d3d07975e683f3112d3dcf8443a5439f77",
+      "status": 201,
+      "type": "application/json"
+    },
+    "/research POST /research/api/drawings obsolete": {
+      "attachment": null,
+      "bytes": 76,
+      "cache": null,
+      "sha256": "3fb7d7fc8a57f729f81c5a94c224537a647bdbc73425fa708638283742d5dad1",
+      "status": 409,
+      "type": "application/json"
+    },
+    "/research POST /research/api/drawings ok": {
+      "attachment": null,
+      "bytes": 44,
+      "cache": null,
+      "sha256": "597bcea7f589c3ffcdf9b06a1a35f8cf54d8f81a7cf5baba61fdf44fe385c040",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research POST /research/api/indicators/evaluate ok": {
       "attachment": null,
       "bytes": 4238,
       "cache": null,
       "sha256": "6f6a061de65601060c73a7d6a9bbc74fb83d2c1e2e9ff799494b5d42f6ac1489",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/journal ok": {
+      "attachment": null,
+      "bytes": 145,
+      "cache": null,
+      "sha256": "a3363635f333500acda239992b79551bb1f2e3142bd0e7f6c5178dae3585f8c1",
+      "status": 201,
+      "type": "application/json"
+    },
+    "/research POST /research/api/risk/evaluate ok": {
+      "attachment": null,
+      "bytes": 476,
+      "cache": null,
+      "sha256": "8b760fc552e959650a3019f6fd20d356154456d817fba2c406349da282b29719",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/strategies/v1 ok": {
+      "attachment": null,
+      "bytes": 3465,
+      "cache": null,
+      "sha256": "b380d97c9d5d3c33322d01d83a0d0cafc759f3db9cdc80b9e6eda3bfdd4cc50b",
+      "status": 201,
+      "type": "application/json"
+    },
+    "/research POST /research/api/strategies/v1/validate ok": {
+      "attachment": null,
+      "bytes": 3988,
+      "cache": null,
+      "sha256": "f442794b847c574abe815c45103794379d1f841516e6fe11b0fb0ab9df78983d",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/strategies/v1/{strategy_id}/archive ok": {
+      "attachment": null,
+      "bytes": 3472,
+      "cache": null,
+      "sha256": "41e546e6c47aff5283a8c166d12201a7c262aca20f3a728cc1f48755884ff57e",
+      "status": 201,
+      "type": "application/json"
+    },
+    "/research POST /research/api/strategies/v1/{strategy_id}/duplicate ok": {
+      "attachment": null,
+      "bytes": 3476,
+      "cache": null,
+      "sha256": "290463c7d2e4c7af2d8dba66cc4c3f67605a17c1f9d0b87c1f28bbf34b82685b",
+      "status": 201,
+      "type": "application/json"
+    },
+    "/research POST /research/api/strategies/v1/{strategy_id}/revisions ok": {
+      "attachment": null,
+      "bytes": 3469,
+      "cache": null,
+      "sha256": "8d28988e9f210340f174e76ef9d8941aefce386458b9430293378327033baf85",
+      "status": 201,
+      "type": "application/json"
+    },
+    "/research POST /research/api/trades close": {
+      "attachment": null,
+      "bytes": 1485,
+      "cache": null,
+      "sha256": "27d50d5b05a46d6ebdb31803919a11536c9c053e9d8a2bc4790b22844eb24324",
+      "status": 201,
+      "type": "application/json"
+    },
+    "/research POST /research/api/trades decline": {
+      "attachment": null,
+      "bytes": 1485,
+      "cache": null,
+      "sha256": "b4bed4b147c1a0f393edd743f652522b6e0d787b28f1f9f4324983d2b8d8f3e5",
+      "status": 201,
+      "type": "application/json"
+    },
+    "/research POST /research/api/trades/{uid}/close ok": {
+      "attachment": null,
+      "bytes": 2556,
+      "cache": null,
+      "sha256": "88509f2dec5f999a3cd33e99fb3dc24f45d4336f03e5f3d58f0db92a2c87fcb1",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/trades/{uid}/decline ok": {
+      "attachment": null,
+      "bytes": 1654,
+      "cache": null,
+      "sha256": "e80a9e7e37b7790d9a636f9ebe7083eb6b3daec893add4cfdafd56b8f9ba71b9",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/trades/{uid}/revisions ok": {
+      "attachment": null,
+      "bytes": 2274,
+      "cache": null,
+      "sha256": "20c2a1d5867b169c5d285f3afd03f8aed0542cfef34ccd2926dbb7ed68125aee",
       "status": 200,
       "type": "application/json"
     },
@@ -243,5 +1366,6 @@
       "type": "application/json"
     }
   },
+  "policy_sha256": "0303def185204c34815ad2e82164ce2712ecc3957bf123b7e542cc17beba07c7",
   "untrusted_origin": 524
 }

@@ -1,13 +1,34 @@
-"""Additional offline proof inside the existing two PostgreSQL 16 CI fixtures only."""
+"""Isolated PG16 rehearsal, called only by the GitHub-hosted backend job."""
 
+import os
+import re
+import sys
 from dataclasses import replace
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import psycopg
 from psycopg import sql
 
 from tradeforge import storage_profiles as store
+
+
+def validate_ci_scope(socket: Path):
+    if (
+        not __debug__
+        or sys.platform != "linux"
+        or os.environ.get("GITHUB_ACTIONS") != "true"
+        or os.environ.get("TF_DISPOSABLE_PG16") != "1"
+        or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"
+        or os.environ.get("RUNNER_OS") != "Linux"
+        or not os.environ.get("RUNNER_TEMP")
+        or not socket.is_absolute()
+        or socket != Path(os.environ["RUNNER_TEMP"]) / "pg-test"
+        or socket.resolve(strict=True) != socket
+        or socket.stat().st_uid != os.getuid()
+        or not (socket / ".s.PGSQL.5432").is_socket()
+    ):
+        raise RuntimeError("Requires the isolated hosted PostgreSQL fixture")
 
 
 def denied(function, *args, error=PermissionError):
@@ -24,94 +45,234 @@ BIND_SESSION = (
 )
 
 
+def bind_writer(conn, generation):
+    # Fixture-only grants. The storage library has no operation that activates a writer.
+    result = conn.execute(
+        "UPDATE tf_evidence.owner SET rights=1,generation=%s,"
+        + BIND_SESSION
+        + " WHERE mode='quarantined' AND NOT restored AND generation=%s",
+        (generation, 0 if generation == 1 else generation),
+    )
+    if result.rowcount != 1:
+        raise PermissionError("Fixture generation was already consumed")
+
+
+def as_writer(conn, profile, generation, item):
+    with conn.transaction():
+        role = sql.Identifier("tf_intake_" + profile.profile.hex)
+        conn.execute(sql.SQL("SET LOCAL ROLE {}").format(role))
+        return store.capture(conn, profile, generation, item)
+
+
+def denied_sql(conn, role, query):
+    with conn.transaction(force_rollback=True):
+        conn.execute(sql.SQL("SET LOCAL ROLE {}").format(role))
+        denied(conn.execute, query, error=psycopg.errors.InsufficientPrivilege)
+
+
+def rehearse_restore(profile, reconnect, frozen, target_name, item):
+    # Obtain the witness independently on the original database, outside the recovery copy.
+    with reconnect() as original, original.transaction():
+        generation, position, rights = original.execute(
+            "SELECT generation,position,rights FROM tf_evidence.owner"
+            " WHERE mode='quarantined' AND NOT restored FOR SHARE"
+        ).fetchone()
+        verified = store.export_rows(original, profile)
+        witness = store.Checkpoint(
+            profile.market, profile.profile, generation, position, rights, 1, store.receipt_digest(verified)
+        )
+
+    with reconnect(dbname=target_name) as target:
+        store.install(target, profile)
+        denied(store.restore_rows, target, profile, {**frozen, "position": 2}, error=ValueError)
+        denied(store.restore_rows, target, profile, {**frozen, "profile": str(uuid4())}, error=ValueError)
+        store.restore_rows(target, profile, frozen)
+        restored = store.export_rows(target, profile)
+        checkpoint = store.Checkpoint(
+            profile.market, profile.profile, 2, restored["position"], 1, 1, store.receipt_digest(restored)
+        )
+        proof = dict(snapshot=restored, purge_verified=True, tail_reconciled=True, fenced=True)
+        assert store.recovery_state(checkpoint, witness, **proof) == "review_required"
+        for missing in (
+            None,
+            replace(witness, position=2),
+            replace(witness, rights=2),
+            replace(witness, stop_revision=2),
+        ):
+            assert store.recovery_state(checkpoint, missing, **proof) == "quarantined"
+        denied(store.capture, target, profile, 1, item)
+        denied(store.install_writer, target, profile)
+        denied(bind_writer, target, 1)
+        denied(store.restore_rows, target, profile, frozen, error=ValueError)
+        denied(
+            target.execute,
+            "UPDATE tf_evidence.owner SET mode='read_only'",
+            error=psycopg.errors.CheckViolation,
+        )
+        denied_sql(
+            target, sql.Identifier("tf_coverage_" + profile.profile.hex), "SELECT * FROM tf_evidence.observation"
+        )
+        denied_sql(target, sql.Identifier("tf_intake_" + profile.profile.hex), "SELECT * FROM tf_evidence.outbox")
+        assert target.execute("SELECT mode,generation FROM tf_evidence.owner").fetchone() == ("quarantined", 0)
+
+
 def exercise(conn, profile, reconnect):
     store.install(conn, profile)
     wrong = replace(profile, cluster="1" if profile.cluster != "1" else "2")
     denied(store.install_reader, conn, wrong, error=ValueError)
     reader = store.install_reader(conn, profile)
+    writer = store.install_writer(conn, profile)
     venue = "NSE" if profile.market == "INDIA" else "FX"
     item = store.Receipt(uuid4(), "fixture", venue, 20, {"value": True}, 5, 18, 1, 2, 1)
-    denied(store.capture, conn, profile, 1, item)
-
-    # Only these two empty CI schemas are ever placed into synthetic collection mode.
-    conn.execute("UPDATE tf_evidence.owner SET generation=1, rights=1, " + BIND_SESSION)
-    denied(store.capture, conn, wrong, 1, item, error=ValueError)
+    denied(as_writer, conn, profile, 1, item)
+    bind_writer(conn, 1)
+    for query in (
+        "SELECT * FROM tf_evidence.observation",
+        "UPDATE tf_evidence.owner SET generation=9",
+        "DELETE FROM tf_evidence.coverage_page",
+        "UPDATE tf_evidence.outbox SET invalidated=false",
+        "INSERT INTO tf_evidence.observation DEFAULT VALUES",
+    ):
+        denied_sql(conn, writer, query)
+    denied_sql(conn, reader, "SELECT * FROM tf_evidence.observation")
+    denied(as_writer, conn, wrong, 1, item, error=ValueError)
     denied(store.fence, conn, wrong, 1, error=ValueError)
-    assert store.capture(conn, profile, 1, item) == 1
-    assert store.capture(conn, profile, 1, item) == 1
-    denied(store.capture, conn, profile, 1, replace(item, payload={"value": 1}), error=ValueError)
-    denied(store.capture, conn, profile, 1, replace(item, rights_epoch=0))
+    assert as_writer(conn, profile, 1, item) == 1
+    assert as_writer(conn, profile, 1, item) == 1
+    denied(as_writer, conn, profile, 1, replace(item, payload={"value": 1}), error=ValueError)
+    denied(as_writer, conn, profile, 1, replace(item, rights_epoch=2))
     with conn.transaction():
         conn.execute(sql.SQL("SET LOCAL ROLE {}").format(reader))
         assert conn.execute("SELECT page,expected FROM tf_evidence.current_pages").fetchall() == [(1, 2)]
-        with conn.transaction(force_rollback=True):
-            denied(conn.execute, "SELECT * FROM tf_evidence.observation", error=psycopg.errors.InsufficientPrivilege)
-    with conn.transaction(force_rollback=True):
-        assert store.capture(conn, profile, 1, replace(item, delivery=uuid4(), page=2)) == 2
+    with reconnect() as observer, conn.transaction(force_rollback=True):
+        assert as_writer(conn, profile, 1, replace(item, delivery=uuid4(), page=2)) == 2
+        # Plain MVCC reads cannot observe the allocated but uncommitted watermark or its page.
+        assert observer.execute("SELECT position FROM tf_evidence.owner").fetchone() == (1,)
+        assert observer.execute("SELECT page FROM tf_evidence.current_pages").fetchall() == [(1,)]
     assert store.export_rows(conn, profile)["position"] == 1
     assert store.fence(conn, profile, 1) == 2
-    denied(store.capture, conn, profile, 1, item)
+    denied(as_writer, conn, profile, 1, item)
     denied(store.fence, conn, profile, 1)
     assert not conn.execute("SELECT * FROM tf_evidence.current_pages").fetchall()
     frozen = store.export_rows(conn, profile)
-    # Restore a logical backup into a separate empty database owned only by this CI instance.
     name = "restore_" + uuid4().hex
     conn.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(name)))
-    with reconnect(dbname=name) as target:
-        store.install(target, profile)
-        denied(store.restore_rows, target, profile, {**frozen, "position": 2}, error=ValueError)
-        store.restore_rows(target, profile, frozen)
-        assert store.receipt_digest(frozen) == store.receipt_digest(store.export_rows(target, profile))
-        denied(store.capture, target, profile, 1, item)
-        assert target.execute("SELECT mode,generation FROM tf_evidence.owner").fetchone() == ("quarantined", 0)
-    # Simulate a reviewed successor in the original database, never in the recovered copy.
+    rehearse_restore(profile, reconnect, frozen, name, item)
     with reconnect() as successor:
-        assert (
-            successor.execute(
-                "UPDATE tf_evidence.owner SET " + BIND_SESSION + " WHERE mode='quarantined' AND generation=2"
-            ).rowcount
-            == 1
-        )
-        denied(store.capture, conn, profile, 1, item)
+        bind_writer(successor, 2)
+        denied(bind_writer, conn, 2)
+        denied(as_writer, conn, profile, 1, item)
         denied(store.fence, conn, profile, 2)
-        denied(store.capture, conn, profile, 2, replace(item, delivery=uuid4(), page=2))
-        assert store.capture(successor, profile, 2, replace(item, delivery=uuid4(), page=2)) == 2
+        denied(as_writer, conn, profile, 2, replace(item, delivery=uuid4(), page=2))
+        assert as_writer(successor, profile, 2, replace(item, delivery=uuid4(), page=2)) == 2
         assert store.fence(successor, profile, 2) == 3
     return store.export_rows(conn, profile)
 
 
+def after_shutdown(peer, profile, reconnect, previous):
+    if peer.data.exists():
+        raise AssertionError("Peer fixture still present")
+    with reconnect() as check:
+        assert store.receipt_digest(store.export_rows(check, profile)) == store.receipt_digest(previous)
+        bind_writer(check, 3)
+        venue = "BSE" if profile.market == "INDIA" else "FX"
+        item = store.Receipt(uuid4(), "fixture", venue, 30, {}, 20, 28, 1, 1, 1)
+        assert as_writer(check, profile, 3, item) == 3
+        assert store.fence(check, profile, 3) == 4
+        saved = store.export_rows(check, profile)
+        assert saved["position"] == 3
+        return saved
+
+
 def check_pair(socket: Path, connect):
-    # Connections are owned by the existing checks.yml backend job. Never start a server here.
+    validate_ci_scope(socket)
+    from scripts.research_store_check import temporary_cluster
+
     def primary(dbname="postgres"):
         return psycopg.connect(host=str(socket), dbname=dbname, autocommit=True, connect_timeout=5)
 
-    def bind(conn, market):
+    def bind(conn, market, *, primary_fixture=False):
         cluster, data = conn.execute(
             "SELECT system_identifier::text,current_setting('data_directory') FROM pg_control_system()"
         ).fetchone()
         path = Path(data).resolve(strict=True)
-        if market == "INDIA" and path != socket.resolve(strict=True):
-            raise RuntimeError("Expected CI socket fixture")
-        if market == "FX" and not str(path).startswith("/tmp/tfg1."):
+        if primary_fixture:
+            if path != socket:
+                raise RuntimeError("Expected CI socket fixture")
+        elif not re.fullmatch(r"/tmp/tfg1\.[A-Za-z0-9]{8}/data", str(path)) or path.stat().st_uid != os.getuid():
             raise RuntimeError("Expected generated research fixture")
         return store.Profile(market, uuid4(), cluster, path, path.parent / ("backup-" + market))
 
-    with primary() as india, connect() as fx:
-        first, other = bind(india, "INDIA"), bind(fx, "FX")
+    def capture_boundary(profile, reconnect):
+        with reconnect() as observer, observer.transaction():
+            generation, position, rights = observer.execute(
+                "SELECT generation,position,rights FROM tf_evidence.owner"
+                " WHERE mode='quarantined' AND NOT restored AND writer_pid IS NULL FOR SHARE"
+            ).fetchone()
+            image = store.export_rows(observer, profile)
+            mark = store.Checkpoint(
+                profile.market, profile.profile, generation, position, rights, 1, store.receipt_digest(image)
+            )
+            deleted = next(r for r in image["tables"]["observation"] if r["position"] == 1)
+            return store.RecoveryOrder(mark, frozenset({UUID(deleted["delivery"])}), 1)
+
+    def recover_lost(profile, image, order):
+        assert not profile.data.exists()
+        deliveries = {r["delivery"] for r in image["tables"]["observation"] if r["position"] > 1}
+        assert deliveries
+        base, tail = {}, {}
+        for name, rows in image["tables"].items():
+            base[name] = [row for row in rows if row["delivery"] not in deliveries]
+            tail[name] = [row for row in rows if row["delivery"] in deliveries]
+        older = dict(image, tables=base, position=1)
+
+        def authority(market, key):
+            assert (market, key) == (profile.market, profile.profile)
+            return order
+
+        with temporary_cluster() as replacement, replacement() as db:
+            target = replace(bind(db, profile.market), profile=profile.profile)
+            assert target.cluster != profile.cluster
+            store.disjoint(profile.data, profile.backup, target.data, target.backup)
+            store.install(db, target)
+            denied(store.restore_fenced, db, target, older, {}, authority, error=ValueError)
+            changed = iter([order, replace(order, retention_revision=2)])
+            denied(store.restore_fenced, db, target, older, tail, lambda *_: next(changed))
+            assert store.export_rows(db, target)["position"] == 0
+            digest = store.restore_fenced(db, target, older, tail, authority)
+            restored = store.export_rows(db, target)
+            assert digest == store.receipt_digest(restored) and restored["position"] == image["position"]
+            for row in restored["tables"]["observation"]:
+                if row["position"] == 1:
+                    assert row["payload"] == {"removed": True}
+                else:
+                    assert row in image["tables"]["observation"]
+            denied(store.install_writer, db, target)
+            denied(bind_writer, db, 1)
+            assert db.execute("SELECT mode,restored FROM tf_evidence.owner").fetchone() == ("quarantined", True)
+        print(profile.market, "replacement cluster verified after peer loss, restore stays quarantined")
+
+    # Use another disposable India fixture for the reverse direction. Never stop
+    # the shared socket cluster, which is needed by the later integration suite.
+    with temporary_cluster() as india_peer:
+        with india_peer() as peer, connect() as fx:
+            temporary = bind(peer, "INDIA")
+            other = bind(fx, "FX")
+            store.validate_pair(temporary, other)
+            old_india = exercise(peer, temporary, india_peer)
+            india_order = capture_boundary(temporary, india_peer)
+            right = exercise(fx, other, connect)
+    final_fx = after_shutdown(temporary, other, connect, right)
+    fx_order = capture_boundary(other, connect)
+    recover_lost(temporary, old_india, india_order)
+    with primary() as india:
+        first = bind(india, "INDIA", primary_fixture=True)
         store.validate_pair(first, other)
         left = exercise(india, first, primary)
-        right = exercise(fx, other, connect)
-        assert left["market"] != right["market"]
 
     def after_peer_shutdown():
-        if other.data.exists():
-            raise AssertionError("Peer fixture still present")
-        with primary() as check:
-            assert store.export_rows(check, first) == left
-            check.execute("UPDATE tf_evidence.owner SET " + BIND_SESSION + " WHERE generation=3")
-            item = store.Receipt(uuid4(), "fixture", "BSE", 30, {}, 20, 28, 1, 1, 1)
-            assert store.capture(check, first, 3, item) == 3
-            assert store.fence(check, first, 3) == 4
-        print("PG16 instance IDs, page receipts, role checks, fencing, handoff and isolated restores passed")
+        after_shutdown(other, first, primary, left)
+        recover_lost(other, final_fx, fx_order)
+        print("PG16 restricted writer, fencing, quarantined restores and both peer-stop directions passed")
 
     return after_peer_shutdown
