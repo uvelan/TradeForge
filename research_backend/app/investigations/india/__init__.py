@@ -105,7 +105,8 @@ def investigate(
         view.evidence.snapshot != snap
         or type(now_ms) is not int
         or not scope.cutoff_ms <= now_ms < task.deadline
-        or not any(r.tool == "analyze_news" and r.reference == snap.id for r in task.references)
+        or tools != ("analyze_news",)
+        or task.references[0].reference != snap.id
         or (scope.horizon == "ownership") != (ownership is not None)
     ):
         raise PermissionError("Unbound India investigation")
@@ -157,6 +158,8 @@ def investigate(
     def read(rows):
         return interpret(view, rows, current=current, now_ms=now_ms)
 
+    documents = tuple(Document.model_validate(d) for d in documents)
+    previous = Document.model_validate(previous) if previous else None
     finding = read(documents)
     guidance = read((previous,)) if previous else None
     comparison = _comparison(guidance, finding)
@@ -174,6 +177,8 @@ def investigate(
     if (
         not primary
         or finding.status in ("unavailable", "disputed")
+        or previous is not None
+        and (previous.kind not in ("filing", "issuer", "regulator") or comparison == "missing")
         or result.cause != "verified"
         or snap.id not in result.citations
         or result.decision in ("insufficient", "expired")

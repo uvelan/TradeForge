@@ -27,19 +27,19 @@ def model(_, raw):
 
 
 def prepared(horizon, *, version=1, rows=None, copies=0, shares=0, target=500, offline_model=model):
-    snap = snapshot(horizon=horizon)
+    snap = snapshot(horizon=horizon, cutoff=99 + version)
     rows = (notice(),) if rows is None else rows
     batches = []
     for i in range(copies + 1):
         source = f"copy{i}" if i else "nse"
         grant = request(source).grant.model_copy(update=dict(model=True))
-        req = request(source, grant=grant)
+        req = request(source, grant=grant, end_ms=snap.scope.cutoff_ms)
         events = (
             tuple(n.model_copy(update=dict(source=source, receipt_position=3, committed=4)) for n in rows)
             if i
             else rows
         )
-        batches.append(collect(req, (page(req, events, total=len(events)),), snap, now_ms=101))
+        batches.append(collect(req, (page(req, events, total=len(events), position=snap.position),), snap, now_ms=101))
 
     def authority():
         return snap, tuple(b.request.grant for b in batches), 101
@@ -68,6 +68,7 @@ def prepared(horizon, *, version=1, rows=None, copies=0, shares=0, target=500, o
     if horizon == "ownership":
         _, key, factor, thesis, inventory = fixture(shares, target=target)
         key = key.model_copy(update=dict(case_id=task.case, version=version))
+        factor = factor.model_copy(update={"cutoff_ms": snap.scope.cutoff_ms})
         result = panel(cut, key, factor, thesis, inventory, (), now_ms=101)
         options["ownership"] = lambda: result
     return agent, cut, options
@@ -139,3 +140,25 @@ def test_tcs_signed_basis_points_and_cost_denominator():
     ):
         with pytest.raises(ValueError):
             lead.verify(text.replace(word, wrong))
+
+
+def test_correction_keeps_the_original_period_and_receipt():
+    first = run("ownership")
+    revised = notice(
+        version="v2",
+        change="amended",
+        predecessor="v1",
+        citation="new",
+        published_ms=101,
+        received_ms=101,
+        parsed_ms=101,
+        committed_by_ms=101,
+        receipt_position=60,
+        committed=61,
+    )
+    released = doc(version="v2", citation="new", verified_ms=101, committed=61, stage="signed", signed=True)
+    later = run("ownership", (released,), version=2, rows=(notice(), revised), prior=first)
+    assert first.filing.citations == ("ref",) and first.filing.status == "unconfirmed"
+    assert later.filing.status == "confirmed" and later.disposition == "review"
+    assert later.prior_sha256 == first.fingerprint and later.filing.citations == ("new",)
+    assert run("swing", previous=doc(item="absent")).disposition == "abstain"
