@@ -1,0 +1,78 @@
+{
+  "artifacts": {
+    "checks.yml": [
+      "linux-{suite}"
+    ],
+    "connected-build.yml": [
+      "connected-build-{sha}"
+    ],
+    "market-load.yml": [
+      "market-load-{run}-{attempt}"
+    ],
+    "research-lab.yml": [
+      "public-replay"
+    ],
+    "windows-public.yml": [
+      "tf-trial-{run}-{attempt}-{sha}-control",
+      "windows-public-{sha}-{run}-{attempt}",
+      "tf-trial-{run}-{attempt}-{sha}-{suite}",
+      "windows-{suite}-{run}-{attempt}-{sha}",
+      "windows-timing-{run}-{attempt}-{sha}"
+    ]
+  },
+  "linux": [
+    "backend",
+    "backend-1",
+    "backend-2",
+    "backend-3",
+    "backend-4",
+    "backend-5",
+    "build-and-restart",
+    "browser-1",
+    "browser-2",
+    "browser-3",
+    "browser-4",
+    "browser-5",
+    "browser-6",
+    "browser-7",
+    "browser-8",
+    "recording",
+    "replay"
+  ],
+  "load": [
+    "dense-recording",
+    "forward-soak",
+    "market-integrity",
+    "process-restart"
+  ],
+  "packaging": [
+    "package"
+  ],
+  "private": {
+    "backend": 2,
+    "midnight": 7,
+    "paired": 2
+  },
+  "research": [
+    "cross-check"
+  ],
+  "windows": [
+    "backend-0",
+    "backend-1",
+    "backend-2",
+    "backend-3",
+    "backend-4",
+    "backend-5",
+    "recording",
+    "browser-1",
+    "browser-2",
+    "browser-3",
+    "replay",
+    "smoke"
+  ],
+  "windows_other_jobs": [
+    "verify",
+    "parity"
+  ],
+  "windows_trials": 3
+}

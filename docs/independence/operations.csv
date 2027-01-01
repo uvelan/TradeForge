@@ -1,0 +1,525 @@
+Operation,ID,Handler,Steward,Disposition,Reviewer
+/research GET /research/api/ai/packages,list_packages_api_ai_packages_get,research_backend/app/main.py::list_packages,Intelligence lead,preserve,API reviewer
+/research GET /research/api/ai/packages/{package_id}/recorded,contents_api_ai_packages__package_id__recorded_get,research_backend/app/historical_packages.py::contents,Intelligence lead,preserve,API reviewer
+/research GET /research/api/ai/packages/{pkg}/download,download_ai_api_ai_packages__pkg__download_get,research_backend/app/main.py::download_ai,Intelligence lead,preserve,API reviewer
+/research GET /research/api/ai/reviews,reviews_api_ai_reviews_get,research_backend/app/main.py::reviews,Intelligence lead,preserve,API reviewer
+/research GET /research/api/ai/reviews/{review_id}/decisions,decision_history_api_ai_reviews__review_id__decisions_get,research_backend/app/ai_review_decisions.py::decision_history,Intelligence lead,preserve,API reviewer
+/research GET /research/api/ai/reviews/{review_id}/original,download_review_original_api_ai_reviews__review_id__original_get,research_backend/app/main.py::download_review_original,Intelligence lead,preserve,API reviewer
+/research GET /research/api/ai/reviews/{review_id}/submissions,review_submissions_api_ai_reviews__review_id__submissions_get,research_backend/app/main.py::review_submissions,Intelligence lead,preserve,API reviewer
+/research GET /research/api/ai/reviews/{review_id}/submissions/{submission_id}/original,download_review_submission_api_ai_reviews__review_id__submissions__submission_id__original_get,research_backend/app/main.py::download_review_submission,Intelligence lead,preserve,API reviewer
+/research GET /research/api/analytics,stats_api_analytics_get,research_backend/app/main.py::stats,API lead,preserve,API reviewer
+/research GET /research/api/automation/decisions/{key},decision_api_automation_decisions__key__get,research_backend/app/automation_plans.py::decision,Research lead,preserve,API reviewer
+/research GET /research/api/automation/policy,policy_api_automation_policy_get,research_backend/app/automation_routes.py::policy,Research lead,preserve,API reviewer
+/research GET /research/api/automation/runs,runs_api_automation_runs_get,research_backend/app/automation_routes.py::runs,Research lead,preserve,API reviewer
+/research GET /research/api/automation/runs/{key},detail_api_automation_runs__key__get,research_backend/app/automation_routes.py::detail,Research lead,preserve,API reviewer
+/research GET /research/api/automation/template,starter_api_automation_template_get,research_backend/app/automation_template.py::starter,Research lead,preserve,API reviewer
+/research GET /research/api/backtest,backtest_api_backtest_get,research_backend/app/main.py::backtest,Research lead,preserve,API reviewer
+/research GET /research/api/backtest/runs,backtest_runs_api_backtest_runs_get,research_backend/app/main.py::backtest_runs,Research lead,preserve,API reviewer
+/research GET /research/api/backtest/runs/{run_id},load_backtest_api_backtest_runs__run_id__get,research_backend/app/main.py::load_backtest,Research lead,preserve,API reviewer
+/research GET /research/api/backtest/runs/{run_id}/trades/{trade_index}/quotes,run_quotes_api_backtest_runs__run_id__trades__trade_index__quotes_get,research_backend/app/main.py::run_quotes,Risk lead,preserve,API reviewer
+/research GET /research/api/chart-snapshots,list_snapshots_api_chart_snapshots_get,research_backend/app/workspace_routes.py::list_snapshots,Frontend lead,preserve,API reviewer
+/research GET /research/api/chart-snapshots/{snapshot_id},snapshot_metadata_api_chart_snapshots__snapshot_id__get,research_backend/app/workspace_routes.py::snapshot_metadata,Frontend lead,preserve,API reviewer
+/research GET /research/api/chart-snapshots/{snapshot_id}/image,snapshot_image_api_chart_snapshots__snapshot_id__image_get,research_backend/app/workspace_routes.py::snapshot_image,Frontend lead,preserve,API reviewer
+/research GET /research/api/datasets,datasets_api_datasets_get,research_backend/app/main.py::datasets,Market data lead,preserve,API reviewer
+/research GET /research/api/datasets/{dataset_id},dataset_detail_api_datasets__dataset_id__get,research_backend/app/workspace_routes.py::dataset_detail,Market data lead,preserve,API reviewer
+/research GET /research/api/datasets/{dataset_id}/coverage,dataset_coverage_api_datasets__dataset_id__coverage_get,research_backend/app/main.py::dataset_coverage,Market data lead,preserve,API reviewer
+/research GET /research/api/drawings,get_drawings_api_drawings_get,research_backend/app/drawings.py::get_drawings,Frontend lead,preserve,API reviewer
+/research GET /research/api/forex-lab/health,health_api_forex_lab_health_get,research_backend/app/lab_routes.py::health,Reliability lead,preserve,API reviewer
+/research GET /research/api/forex-lab/library,templates_api_forex_lab_library_get,research_backend/app/lab_routes.py::templates,Forex lead,preserve,API reviewer
+/research GET /research/api/forex-lab/notices,inbox_api_forex_lab_notices_get,research_backend/app/lab_routes.py::inbox,Forex lead,preserve,API reviewer
+/research GET /research/api/forex-lab/studies,studies_api_forex_lab_studies_get,research_backend/app/lab_routes.py::studies,Forex lead,preserve,API reviewer
+/research GET /research/api/forex-lab/studies/{key},detail_api_forex_lab_studies__key__get,research_backend/app/lab_routes.py::detail,Forex lead,preserve,API reviewer
+/research GET /research/api/forex-lab/studies/{key}/trials/{index}/{candidate},trial_api_forex_lab_studies__key__trials__index___candidate__get,research_backend/app/lab_routes.py::trial,Forex lead,preserve,API reviewer
+/research GET /research/api/forex-lab/watch,settings_api_forex_lab_watch_get,research_backend/app/lab_routes.py::settings,Forex lead,preserve,API reviewer
+/research GET /research/api/forex-lab/windows,windows_api_forex_lab_windows_get,research_backend/app/lab_routes.py::windows,Forex lead,preserve,API reviewer
+/research GET /research/api/forex/chart,preview_api_forex_chart_get,research_backend/app/forex_coverage.py::preview,Forex lead,preserve,API reviewer
+/research GET /research/api/forex/coverage,coverage_api_forex_coverage_get,research_backend/app/forex_coverage.py::coverage,Forex lead,preserve,API reviewer
+/research GET /research/api/health,health_api_health_get,research_backend/app/main.py::health,Reliability lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1,list_runs_api_historical_strategy_runs_v1_get,research_backend/app/historical_strategy_routes.py::list_runs,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/partitions,partitions_api_historical_strategy_runs_v1_partitions_get,research_backend/app/historical_strategy_routes.py::partitions,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/selections,selections_api_historical_strategy_runs_v1_selections_get,research_backend/app/historical_strategy_routes.py::selections,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/{run_id},get_run_api_historical_strategy_runs_v1__run_id__get,research_backend/app/historical_strategy_routes.py::get_run,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/{run_id}/attempts,attempts_api_historical_strategy_runs_v1__run_id__attempts_get,research_backend/app/historical_strategy_routes.py::attempts,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/{run_id}/checkpoint,checkpoint_api_historical_strategy_runs_v1__run_id__checkpoint_get,research_backend/app/historical_strategy_routes.py::checkpoint,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/{run_id}/decisions,decisions_api_historical_strategy_runs_v1__run_id__decisions_get,research_backend/app/historical_strategy_routes.py::decisions,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/{run_id}/decisions/{cutoff},decision_api_historical_strategy_runs_v1__run_id__decisions__cutoff__get,research_backend/app/historical_strategy_routes.py::decision,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id},evidence_api_historical_strategy_runs_v1__run_id__decisions__cutoff__evidence__snapshot___event_id__get,research_backend/app/historical_strategy_routes.py::evidence,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id}/chart,chart_api_historical_strategy_runs_v1__run_id__decisions__cutoff__evidence__snapshot___event_id__chart_get,research_backend/app/historical_strategy_routes.py::chart,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/{run_id}/intents,intents_api_historical_strategy_runs_v1__run_id__intents_get,research_backend/app/historical_strategy_routes.py::intents,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/{run_id}/opportunities,opportunities_api_historical_strategy_runs_v1__run_id__opportunities_get,research_backend/app/historical_strategy_routes.py::opportunities,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/{run_id}/recorded-replay,latest_recorded_replay_api_historical_strategy_runs_v1__run_id__recorded_replay_get,research_backend/app/historical_strategy_routes.py::latest_recorded_replay,Research lead,preserve,API reviewer
+/research GET /research/api/historical-strategy-runs/v1/{run_id}/recorded-sessions,recorded_sessions_api_historical_strategy_runs_v1__run_id__recorded_sessions_get,research_backend/app/historical_strategy_routes.py::recorded_sessions,Research lead,preserve,API reviewer
+/research GET /research/api/indicators,definitions_api_indicators_get,research_backend/app/indicator_routes.py::definitions,Research lead,preserve,API reviewer
+/research GET /research/api/indicators/signals,signals_api_indicators_signals_get,research_backend/app/indicator_routes.py::signals,Research lead,preserve,API reviewer
+/research GET /research/api/indicators/signals/{event_key},signal_revision_api_indicators_signals__event_key__get,research_backend/app/indicator_routes.py::signal_revision,Research lead,preserve,API reviewer
+/research GET /research/api/indicators/signals/{event_key}/candles,signal_candles_api_indicators_signals__event_key__candles_get,research_backend/app/indicator_routes.py::signal_candles,Research lead,preserve,API reviewer
+/research GET /research/api/indicators/signals/{event_key}/plans,signal_plans_api_indicators_signals__event_key__plans_get,research_backend/app/indicator_routes.py::signal_plans,Research lead,preserve,API reviewer
+/research GET /research/api/indicators/smt/alerts,smt_alerts_api_indicators_smt_alerts_get,research_backend/app/indicator_routes.py::smt_alerts,Research lead,preserve,API reviewer
+/research GET /research/api/indicators/smt/history,smt_history_api_indicators_smt_history_get,research_backend/app/indicator_routes.py::smt_history,Research lead,preserve,API reviewer
+/research GET /research/api/indicators/smt/monitor,monitor_status_api_indicators_smt_monitor_get,research_backend/app/indicator_routes.py::monitor_status,Research lead,preserve,API reviewer
+/research GET /research/api/journal,journal_api_journal_get,research_backend/app/main.py::journal,Learning lead,preserve,API reviewer
+/research GET /research/api/journal/choices,journal_choices_api_journal_choices_get,research_backend/app/journal_pages.py::journal_choices,Learning lead,preserve,API reviewer
+/research GET /research/api/journal/download,journal_download_api_journal_download_get,research_backend/app/main.py::journal_download,Learning lead,preserve,API reviewer
+/research GET /research/api/journal/entries/{entry_id},find_journal_entry_api_journal_entries__entry_id__get,research_backend/app/workspace_routes.py::find_journal_entry,Learning lead,preserve,API reviewer
+/research GET /research/api/journal/page,journal_page_api_journal_page_get,research_backend/app/journal_pages.py::journal_page,Learning lead,preserve,API reviewer
+/research GET /research/api/journal/trade-decisions,journal_trade_decisions_api_journal_trade_decisions_get,research_backend/app/main.py::journal_trade_decisions,Learning lead,preserve,API reviewer
+/research GET /research/api/learning/broker-exercises,history_api_learning_broker_exercises_get,research_backend/app/broker_exercises.py::history,Learning lead,preserve,API reviewer
+/research GET /research/api/learning/broker-exercises/{key},replay_api_learning_broker_exercises__key__get,research_backend/app/broker_exercises.py::replay,Learning lead,preserve,API reviewer
+/research GET /research/api/learning/coach,overview_api_learning_coach_get,research_backend/app/coach.py::overview,Learning lead,preserve,API reviewer
+/research GET /research/api/learning/coach/{key}/history,history_api_learning_coach__key__history_get,research_backend/app/coach.py::history,Learning lead,preserve,API reviewer
+/research GET /research/api/learning/lessons/{lesson_id},lesson_api_learning_lessons__lesson_id__get,research_backend/app/learning.py::lesson,Learning lead,preserve,API reviewer
+/research GET /research/api/learning/reviews,choices_api_learning_reviews_get,research_backend/app/decision_reviews.py::choices,Learning lead,preserve,API reviewer
+/research GET /research/api/learning/reviews/{trade}/{version},inspect_api_learning_reviews__trade___version__get,research_backend/app/decision_reviews.py::inspect,Learning lead,preserve,API reviewer
+/research GET /research/api/market/arrival/capture,capture_status_api_market_arrival_capture_get,research_backend/app/arrival_routes.py::capture_status,Market data lead,preserve,API reviewer
+/research GET /research/api/market/arrival/manifests,manifests_api_market_arrival_manifests_get,research_backend/app/arrival_routes.py::manifests,Market data lead,preserve,API reviewer
+/research GET /research/api/market/arrival/manifests/{manifest_id},manifest_detail_api_market_arrival_manifests__manifest_id__get,research_backend/app/arrival_routes.py::manifest_detail,Market data lead,preserve,API reviewer
+/research GET /research/api/market/candles,market_candles_api_market_candles_get,research_backend/app/main.py::market_candles,API lead,preserve,API reviewer
+/research GET /research/api/market/engine/schedule,schedule_api_market_engine_schedule_get,research_backend/app/recording_hub.py::schedule,Forex lead,preserve,API reviewer
+/research GET /research/api/market/engine/sessions,sessions_api_market_engine_sessions_get,research_backend/app/recording_hub.py::sessions,Forex lead,preserve,API reviewer
+/research GET /research/api/market/engine/sessions/{key}/archive,download_archive_api_market_engine_sessions__key__archive_get,research_backend/app/recording_hub.py::download_archive,Forex lead,preserve,API reviewer
+/research GET /research/api/market/engine/sessions/{key}/drill,drill_api_market_engine_sessions__key__drill_get,research_backend/app/recording_review.py::drill,Market data lead,preserve,API reviewer
+/research GET /research/api/market/engine/sessions/{key}/frame,frame_api_market_engine_sessions__key__frame_get,research_backend/app/recording_hub.py::frame,Forex lead,preserve,API reviewer
+/research GET /research/api/market/engine/sessions/{key}/quality,quality_api_market_engine_sessions__key__quality_get,research_backend/app/recording_review.py::quality,Market data lead,preserve,API reviewer
+/research GET /research/api/market/engine/watch/alerts/{alert_id},detail_api_market_engine_watch_alerts__alert_id__get,research_backend/app/recording_alerts.py::detail,Reliability lead,preserve,API reviewer
+/research GET /research/api/market/engine/watch/inbox,inbox_api_market_engine_watch_inbox_get,research_backend/app/recording_alerts.py::inbox,Reliability lead,preserve,API reviewer
+/research GET /research/api/market/engine/watch/settings,settings_api_market_engine_watch_settings_get,research_backend/app/recording_alerts.py::settings,Reliability lead,preserve,API reviewer
+/research GET /research/api/market/imported-deals,imported_deals_api_market_imported_deals_get,research_backend/app/main.py::imported_deals,API lead,preserve,API reviewer
+/research GET /research/api/market/mt5/depth,broker_depth_api_market_mt5_depth_get,research_backend/app/main.py::broker_depth,Forex lead,preserve,API reviewer
+/research GET /research/api/market/mt5/heartbeat,heartbeat_api_market_mt5_heartbeat_get,research_backend/app/broker_heartbeat.py::heartbeat,Forex lead,preserve,API reviewer
+/research GET /research/api/market/mt5/heartbeat/history,history_api_market_mt5_heartbeat_history_get,research_backend/app/broker_heartbeat.py::history,Forex lead,preserve,API reviewer
+/research GET /research/api/market/mt5/stream,stream_mt5_market_api_market_mt5_stream_get,research_backend/app/main.py::stream_mt5_market,Forex lead,preserve,API reviewer
+/research GET /research/api/market/mt5/symbols,broker_symbols_api_market_mt5_symbols_get,research_backend/app/main.py::broker_symbols,Forex lead,preserve,API reviewer
+/research GET /research/api/market/quote,quote_api_market_quote_get,research_backend/app/main.py::quote,API lead,preserve,API reviewer
+/research GET /research/api/market/recordings,recordings_api_market_recordings_get,research_backend/app/quote_recording.py::recordings,Market data lead,preserve,API reviewer
+/research GET /research/api/market/recordings/{key},inspect_recording_api_market_recordings__key__get,research_backend/app/quote_recording.py::inspect_recording,Market data lead,preserve,API reviewer
+/research GET /research/api/market/recordings/{key}/candles,recorded_candles_api_market_recordings__key__candles_get,research_backend/app/quote_recording.py::recorded_candles,Market data lead,preserve,API reviewer
+/research GET /research/api/market/recordings/{key}/download,download_api_market_recordings__key__download_get,research_backend/app/quote_recording.py::download,Market data lead,preserve,API reviewer
+/research GET /research/api/market/recordings/{key}/samples,samples_api_market_recordings__key__samples_get,research_backend/app/quote_recording.py::samples,Market data lead,preserve,API reviewer
+/research GET /research/api/market/recordings/{key}/ticks,tick_history_api_market_recordings__key__ticks_get,research_backend/app/quote_recording.py::tick_history,Market data lead,preserve,API reviewer
+/research GET /research/api/market/recordings/{key}/windows,tick_history_api_market_recordings__key__windows_get,research_backend/app/quote_recording.py::tick_history,Market data lead,preserve,API reviewer
+/research GET /research/api/market/status,market_status_api_market_status_get,research_backend/app/main.py::market_status,API lead,preserve,API reviewer
+/research GET /research/api/markets/activation,status_api_markets_activation_get,research_backend/app/activation_routes.py::status,Risk lead,preserve,API reviewer
+/research GET /research/api/markets/adjust/{key},adjusted_api_markets_adjust__key__get,research_backend/app/markets/desk.py::adjusted,API lead,preserve,API reviewer
+/research GET /research/api/markets/agents,snapshot_api_markets_agents_get,research_backend/app/agents.py::snapshot,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/agents/chart/{key},chart_api_markets_agents_chart__key__get,research_backend/app/agents.py::chart,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/agents/india-paper/{venue},snapshot_api_markets_agents_india_paper__venue__get,research_backend/app/india_paper.py::snapshot,India lead,preserve,API reviewer
+/research GET /research/api/markets/agents/live-ai,live_ai_api_markets_agents_live_ai_get,research_backend/app/agents.py::live_ai,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/agents/models,models_api_markets_agents_models_get,research_backend/app/agents.py::models,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/agents/replay,replay_api_markets_agents_replay_get,research_backend/app/agents.py::replay,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/alerts,alerts_api_markets_alerts_get,research_backend/app/markets/price_alerts.py::alerts,API lead,preserve,API reviewer
+/research GET /research/api/markets/archive/queue/{job},progress_api_markets_archive_queue__job__get,research_backend/app/markets/acquisition.py::progress,Market data lead,preserve,API reviewer
+/research GET /research/api/markets/candidates,history_api_markets_candidates_get,research_backend/app/candidate_trials.py::history,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/candidates/example,example_api_markets_candidates_example_get,research_backend/app/candidate_trials.py::example,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/candidates/health,health_api_markets_candidates_health_get,research_backend/app/candidate_trials.py::health,Reliability lead,preserve,API reviewer
+/research GET /research/api/markets/candidates/{key},replay_api_markets_candidates__key__get,research_backend/app/candidate_trials.py::replay,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/capabilities,capabilities_api_markets_capabilities_get,research_backend/app/markets/routes.py::capabilities,API lead,preserve,API reviewer
+/research GET /research/api/markets/captures,captures_api_markets_captures_get,research_backend/app/markets/routes.py::captures,API lead,preserve,API reviewer
+/research GET /research/api/markets/captures/{key},recording_api_markets_captures__key__get,research_backend/app/markets/routes.py::recording,API lead,preserve,API reviewer
+/research GET /research/api/markets/captures/{key}/quotes.jsonl,download_api_markets_captures__key__quotes_jsonl_get,research_backend/app/markets/routes.py::download,API lead,preserve,API reviewer
+/research GET /research/api/markets/cash-rules,library_api_markets_cash_rules_get,research_backend/app/markets/validation.py::library,Research lead,preserve,API reviewer
+/research GET /research/api/markets/charts/series,series_api_markets_charts_series_get,research_backend/app/markets/chart_research.py::series,Frontend lead,preserve,API reviewer
+/research GET /research/api/markets/company-history,history_api_markets_company_history_get,research_backend/app/markets/company_history.py::history,India lead,preserve,API reviewer
+/research GET /research/api/markets/company-history/revisions,revisions_api_markets_company_history_revisions_get,research_backend/app/markets/company_history.py::revisions,India lead,preserve,API reviewer
+/research GET /research/api/markets/daily,daily_api_markets_daily_get,research_backend/app/markets/desk.py::daily,API lead,preserve,API reviewer
+/research GET /research/api/markets/daily/catalog,catalog_api_markets_daily_catalog_get,research_backend/app/markets/daily_workspace.py::catalog,India lead,preserve,API reviewer
+/research GET /research/api/markets/daily/chart,chart_api_markets_daily_chart_get,research_backend/app/markets/daily_workspace.py::chart,India lead,preserve,API reviewer
+/research GET /research/api/markets/daily/forex/latest,latest_forex_api_markets_daily_forex_latest_get,research_backend/app/markets/daily_workspace.py::latest_forex,India lead,preserve,API reviewer
+/research GET /research/api/markets/daily/item/{key},item_api_markets_daily_item__key__get,research_backend/app/markets/daily_workspace.py::item,India lead,preserve,API reviewer
+/research GET /research/api/markets/daily/journal,journal_api_markets_daily_journal_get,research_backend/app/markets/daily_workspace.py::journal,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/daily/overview,overview_api_markets_daily_overview_get,research_backend/app/markets/daily_workspace.py::overview,India lead,preserve,API reviewer
+/research GET /research/api/markets/daily/status,status_api_markets_daily_status_get,research_backend/app/markets/daily_workspace.py::status,India lead,preserve,API reviewer
+/research GET /research/api/markets/data-center,inventory_api_markets_data_center_get,research_backend/app/markets/data_center.py::inventory,Market data lead,preserve,API reviewer
+/research GET /research/api/markets/drift,drift_api_markets_drift_get,research_backend/app/markets/validation.py::drift,Research lead,preserve,API reviewer
+/research GET /research/api/markets/events,timeline_api_markets_events_get,research_backend/app/event_routes.py::timeline,Reliability lead,preserve,API reviewer
+/research GET /research/api/markets/events/mobile,status_api_markets_events_mobile_get,research_backend/app/event_mobile.py::status,Reliability lead,preserve,API reviewer
+/research GET /research/api/markets/events/preferences,preferences_api_markets_events_preferences_get,research_backend/app/event_routes.py::preferences,Reliability lead,preserve,API reviewer
+/research GET /research/api/markets/events/{key},events_api_markets_events__key__get,research_backend/app/markets/desk.py::events,API lead,preserve,API reviewer
+/research GET /research/api/markets/explanations,explain_api_markets_explanations_get,research_backend/app/explanation_routes.py::explain,API lead,preserve,API reviewer
+/research GET /research/api/markets/facts,list_facts_api_markets_facts_get,research_backend/app/markets/desk.py::list_facts,API lead,preserve,API reviewer
+/research GET /research/api/markets/features/{key},replay_api_markets_features__key__get,research_backend/app/markets/feature_checks.py::replay,Market data lead,preserve,API reviewer
+/research GET /research/api/markets/forward,forward_accounts_api_markets_forward_get,research_backend/app/markets/desk.py::forward_accounts,API lead,preserve,API reviewer
+/research GET /research/api/markets/forward/{key}/replay,replay_account_api_markets_forward__key__replay_get,research_backend/app/markets/desk.py::replay_account,Research lead,preserve,API reviewer
+/research GET /research/api/markets/fundamentals/company,company_api_markets_fundamentals_company_get,research_backend/app/markets/fundamentals.py::company,India lead,preserve,API reviewer
+/research GET /research/api/markets/fundamentals/ratios,company_api_markets_fundamentals_ratios_get,research_backend/app/markets/fundamentals.py::company,India lead,preserve,API reviewer
+/research GET /research/api/markets/fundamentals/statements,company_api_markets_fundamentals_statements_get,research_backend/app/markets/fundamentals.py::company,India lead,preserve,API reviewer
+/research GET /research/api/markets/history,catalog_api_markets_history_get,research_backend/app/markets/routes.py::catalog,API lead,preserve,API reviewer
+/research GET /research/api/markets/history/{key},read_api_markets_history__key__get,research_backend/app/markets/routes.py::read,API lead,preserve,API reviewer
+/research GET /research/api/markets/history/{key}/candles.csv,candles_api_markets_history__key__candles_csv_get,research_backend/app/markets/routes.py::candles,API lead,preserve,API reviewer
+/research GET /research/api/markets/holdings,current_api_markets_holdings_get,research_backend/app/holdings.py::current,Risk lead,preserve,API reviewer
+/research GET /research/api/markets/holdings/example,example_api_markets_holdings_example_get,research_backend/app/holdings.py::example,Risk lead,preserve,API reviewer
+/research GET /research/api/markets/indicators/capabilities,capabilities_api_markets_indicators_capabilities_get,research_backend/app/markets/chart_research.py::capabilities,Research lead,preserve,API reviewer
+/research GET /research/api/markets/instruments,latest_api_markets_instruments_get,research_backend/app/markets/instrument_registry.py::latest,Market data lead,preserve,API reviewer
+/research GET /research/api/markets/instruments/{key},pinned_api_markets_instruments__key__get,research_backend/app/markets/instrument_registry.py::pinned,Market data lead,preserve,API reviewer
+/research GET /research/api/markets/investment/example,example_api_markets_investment_example_get,research_backend/app/investment.py::example,Portfolio lead,preserve,API reviewer
+/research GET /research/api/markets/investment/journal,journal_api_markets_investment_journal_get,research_backend/app/investment.py::journal,Portfolio lead,preserve,API reviewer
+/research GET /research/api/markets/kite/status,current_api_markets_kite_status_get,research_backend/app/markets/kite.py::current,India lead,preserve,API reviewer
+/research GET /research/api/markets/live/{key},live_api_markets_live__key__get,research_backend/app/markets/desk.py::live,API lead,preserve,API reviewer
+/research GET /research/api/markets/membership,members_api_markets_membership_get,research_backend/app/markets/imports.py::members,Market data lead,preserve,API reviewer
+/research GET /research/api/markets/methods,search_api_markets_methods_get,research_backend/app/method_catalog.py::search,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/methods/coverage,coverage_api_markets_methods_coverage_get,research_backend/app/curriculum_routes.py::coverage,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/methods/indicator-demo,indicator_demo_api_markets_methods_indicator_demo_get,research_backend/app/curriculum_routes.py::indicator_demo,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/methods/lesson,detail_api_markets_methods_lesson_get,research_backend/app/method_catalog.py::detail,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/methods/notes,history_api_markets_methods_notes_get,research_backend/app/method_notes.py::history,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/methods/notes/{key},reopen_api_markets_methods_notes__key__get,research_backend/app/method_notes.py::reopen,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/methods/practice,catalog_api_markets_methods_practice_get,research_backend/app/practice.py::catalog,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/methods/practice/frame,sample_api_markets_methods_practice_frame_get,research_backend/app/practice.py::sample,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/methods/practice/history,history_api_markets_methods_practice_history_get,research_backend/app/practice.py::history,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/methods/practice/history/{key},rewind_api_markets_methods_practice_history__key__get,research_backend/app/practice.py::rewind,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/methods/practice/observe,observe_api_markets_methods_practice_observe_get,research_backend/app/practice.py::observe,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/methods/quiz,question_api_markets_methods_quiz_get,research_backend/app/curriculum_routes.py::question,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/paper-charts,charts_api_markets_paper_charts_get,research_backend/app/paper_charts.py::charts,Frontend lead,preserve,API reviewer
+/research GET /research/api/markets/paper-controls,status_api_markets_paper_controls_get,research_backend/app/paper_runtime.py::status,Risk lead,preserve,API reviewer
+/research GET /research/api/markets/paper/lock,lock_status_api_markets_paper_lock_get,research_backend/app/markets/safety.py::lock_status,Risk lead,preserve,API reviewer
+/research GET /research/api/markets/preferences,preferences_api_markets_preferences_get,research_backend/app/markets/desk.py::preferences,API lead,preserve,API reviewer
+/research GET /research/api/markets/premarket,premarket_api_markets_premarket_get,research_backend/app/markets/learning.py::premarket,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/progress,report_api_markets_progress_get,research_backend/app/markets/learning.py::report,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/reports,reports_api_markets_reports_get,research_backend/app/markets/desk.py::reports,API lead,preserve,API reviewer
+/research GET /research/api/markets/reports/{key},report_api_markets_reports__key__get,research_backend/app/markets/desk.py::report,API lead,preserve,API reviewer
+/research GET /research/api/markets/research-lab,catalog_api_markets_research_lab_get,research_backend/app/markets/research_routes.py::catalog,India lead,preserve,API reviewer
+/research GET /research/api/markets/research-lab/coverage/{venue}/{key},saved_coverage_api_markets_research_lab_coverage__venue___key__get,research_backend/app/markets/research_routes.py::saved_coverage,India lead,preserve,API reviewer
+/research GET /research/api/markets/research-lab/coverage/{venue}/{key}/signals,signal_windows_api_markets_research_lab_coverage__venue___key__signals_get,research_backend/app/markets/research_routes.py::signal_windows,India lead,preserve,API reviewer
+/research GET /research/api/markets/research-lab/experiments/{key},journal_api_markets_research_lab_experiments__key__get,research_backend/app/markets/research_experiments.py::journal,India lead,preserve,API reviewer
+/research GET /research/api/markets/research-lab/practice-v2/{key},resume_api_markets_research_lab_practice_v2__key__get,research_backend/app/research_lessons.py::resume,Learning lead,preserve,API reviewer
+/research GET /research/api/markets/research-lab/snapshot/{venue}/{key},saved_review_api_markets_research_lab_snapshot__venue___key__get,research_backend/app/markets/research_routes.py::saved_review,India lead,preserve,API reviewer
+/research GET /research/api/markets/research-lab/{venue}/{key},report_api_markets_research_lab__venue___key__get,research_backend/app/markets/research_routes.py::report,India lead,preserve,API reviewer
+/research GET /research/api/markets/research-lab/{venue}/{key}/window,window_api_markets_research_lab__venue___key__window_get,research_backend/app/markets/research_routes.py::window,India lead,preserve,API reviewer
+/research GET /research/api/markets/rolling,status_api_markets_rolling_get,research_backend/app/markets/rolling.py::status,Market data lead,preserve,API reviewer
+/research GET /research/api/markets/rolling/{stream_id},replay_api_markets_rolling__stream_id__get,research_backend/app/markets/rolling.py::replay,Market data lead,preserve,API reviewer
+/research GET /research/api/markets/schedule,status_api_markets_schedule_get,research_backend/app/markets/automation.py::status,India lead,preserve,API reviewer
+/research GET /research/api/markets/selection,history_api_markets_selection_get,research_backend/app/agent_rank.py::history,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/selection/example,example_api_markets_selection_example_get,research_backend/app/agent_rank.py::example,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/selection/health,health_api_markets_selection_health_get,research_backend/app/agent_rank.py::health,Reliability lead,preserve,API reviewer
+/research GET /research/api/markets/selection/{key},detail_api_markets_selection__key__get,research_backend/app/agent_rank.py::detail,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/sessions,sessions_api_markets_sessions_get,research_backend/app/markets/desk.py::sessions,API lead,preserve,API reviewer
+/research GET /research/api/markets/shadow,history_api_markets_shadow_get,research_backend/app/shadow_review.py::history,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/shadow/example,example_api_markets_shadow_example_get,research_backend/app/shadow_review.py::example,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/shadow/health,health_api_markets_shadow_health_get,research_backend/app/shadow_review.py::health,Reliability lead,preserve,API reviewer
+/research GET /research/api/markets/shadow/{key},detail_api_markets_shadow__key__get,research_backend/app/shadow_review.py::detail,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/strategies/compatibility,compatibility_api_markets_strategies_compatibility_get,research_backend/app/strategy_compat.py::compatibility,Research lead,preserve,API reviewer
+/research GET /research/api/markets/strategies/parity,report_api_markets_strategies_parity_get,research_backend/app/strategy_parity.py::report,Research lead,preserve,API reviewer
+/research GET /research/api/markets/studies/{key},reviews_api_markets_studies__key__get,research_backend/app/markets/routes.py::reviews,API lead,preserve,API reviewer
+/research GET /research/api/markets/surveillance,status_api_markets_surveillance_get,research_backend/app/markets/safety.py::status,Risk lead,preserve,API reviewer
+/research GET /research/api/markets/tickets,list_tickets_api_markets_tickets_get,research_backend/app/markets/routes.py::list_tickets,API lead,preserve,API reviewer
+/research GET /research/api/markets/trends,trends_api_markets_trends_get,research_backend/app/markets/desk.py::trends,API lead,preserve,API reviewer
+/research GET /research/api/markets/upstox/status,current_api_markets_upstox_status_get,research_backend/app/markets/upstox.py::current,India lead,preserve,API reviewer
+/research GET /research/api/markets/walk,history_api_markets_walk_get,research_backend/app/walk_routes.py::history,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/walk/example,example_api_markets_walk_example_get,research_backend/app/walk_routes.py::example,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/walk/{key},detail_api_markets_walk__key__get,research_backend/app/walk_routes.py::detail,Intelligence lead,preserve,API reviewer
+/research GET /research/api/markets/watchlists,saved_api_markets_watchlists_get,research_backend/app/markets/fundamentals.py::saved,India lead,preserve,API reviewer
+/research GET /research/api/midnight-continuation/{symbol}/{day}/adaptive,continuation_api_midnight_continuation__symbol___day__adaptive_get,research_backend/app/midnight_continuation_api.py::continuation,Forex lead,preserve,API reviewer
+/research GET /research/api/midnight-monitor/performance,performance_api_midnight_monitor_performance_get,research_backend/app/midnight_monitor_api.py::performance,Forex lead,preserve,API reviewer
+/research GET /research/api/midnight-regime/performance,performance_api_midnight_regime_performance_get,research_backend/app/midnight_regime_api.py::performance,Forex lead,preserve,API reviewer
+/research GET /research/api/midnight-regime/{symbol}/{day}/adaptive,regime_replay_api_midnight_regime__symbol___day__adaptive_get,research_backend/app/midnight_regime_api.py::regime_replay,Forex lead,preserve,API reviewer
+/research GET /research/api/midnight-strategy-plan/draft,midnight_plan_draft_api_midnight_strategy_plan_draft_get,research_backend/app/main.py::midnight_plan_draft,Forex lead,preserve,API reviewer
+/research GET /research/api/midnight/learning,learning_api_midnight_learning_get,research_backend/app/midnight_learning.py::learning,Learning lead,preserve,API reviewer
+/research GET /research/api/midnight/runs,available_runs_api_midnight_runs_get,research_backend/app/midnight_routes.py::available_runs,Forex lead,preserve,API reviewer
+/research GET /research/api/midnight/{symbol}/{day}/{variant},replay_api_midnight__symbol___day___variant__get,research_backend/app/midnight_routes.py::replay,Forex lead,preserve,API reviewer
+/research GET /research/api/month-replay/{month},inspect_api_month_replay__month__get,research_backend/app/month_replay.py::inspect,Research lead,preserve,API reviewer
+/research GET /research/api/month-replay/{month}/{session}/packages,package_history_api_month_replay__month___session__packages_get,research_backend/app/historical_packages.py::package_history,Research lead,preserve,API reviewer
+/research GET /research/api/month-replay/{month}/{session}/quote,source_quote_api_month_replay__month___session__quote_get,research_backend/app/month_replay.py::source_quote,Research lead,preserve,API reviewer
+/research GET /research/api/month-replay/{month}/{session}/steps,receipts_api_month_replay__month___session__steps_get,research_backend/app/month_replay.py::receipts,Research lead,preserve,API reviewer
+/research GET /research/api/operations/health,health_api_operations_health_get,research_backend/app/operations.py::health,Reliability lead,preserve,API reviewer
+/research GET /research/api/operations/jobs,jobs_api_operations_jobs_get,research_backend/app/operations.py::jobs,Reliability lead,preserve,API reviewer
+/research GET /research/api/operations/settings,settings_api_operations_settings_get,research_backend/app/operations.py::settings,Reliability lead,preserve,API reviewer
+/research GET /research/api/overview,overview_api_overview_get,research_backend/app/main.py::overview,API lead,preserve,API reviewer
+/research GET /research/api/paper/execution-studies,history_api_paper_execution_studies_get,research_backend/app/execution_studies.py::history,Research lead,preserve,API reviewer
+/research GET /research/api/paper/execution-studies/{digest},reproduce_api_paper_execution_studies__digest__get,research_backend/app/execution_studies.py::reproduce,Research lead,preserve,API reviewer
+/research GET /research/api/paper/forward,accounts_api_paper_forward_get,research_backend/app/forward_routes.py::accounts,Forex lead,preserve,API reviewer
+/research GET /research/api/paper/forward/review/accounts,accounts_api_paper_forward_review_accounts_get,research_backend/app/forward_review.py::accounts,API lead,preserve,API reviewer
+/research GET /research/api/paper/forward/sources,sources_api_paper_forward_sources_get,research_backend/app/forward_routes.py::sources,Forex lead,preserve,API reviewer
+/research GET /research/api/paper/forward/template,template_api_paper_forward_template_get,research_backend/app/forward_routes.py::template,Forex lead,preserve,API reviewer
+/research GET /research/api/paper/forward/{key},detail_api_paper_forward__key__get,research_backend/app/forward_routes.py::detail,Forex lead,preserve,API reviewer
+/research GET /research/api/paper/forward/{key}/events,events_api_paper_forward__key__events_get,research_backend/app/forward_routes.py::events,Forex lead,preserve,API reviewer
+/research GET /research/api/paper/plans/{trade},review_api_paper_plans__trade__get,research_backend/app/plan_paper.py::review,API lead,preserve,API reviewer
+/research GET /research/api/paper/plans/{trade}/fills/{fill_id},fill_receipt_api_paper_plans__trade__fills__fill_id__get,research_backend/app/plan_paper.py::fill_receipt,API lead,preserve,API reviewer
+/research GET /research/api/paper/portfolios,index_api_paper_portfolios_get,research_backend/app/portfolio_routes.py::index,Portfolio lead,preserve,API reviewer
+/research GET /research/api/paper/portfolios/sources,sources_api_paper_portfolios_sources_get,research_backend/app/portfolio_routes.py::sources,Portfolio lead,preserve,API reviewer
+/research GET /research/api/paper/portfolios/template,template_api_paper_portfolios_template_get,research_backend/app/portfolio_routes.py::template,Portfolio lead,preserve,API reviewer
+/research GET /research/api/paper/portfolios/{key},detail_api_paper_portfolios__key__get,research_backend/app/portfolio_routes.py::detail,Portfolio lead,preserve,API reviewer
+/research GET /research/api/paper/portfolios/{key}/events,history_api_paper_portfolios__key__events_get,research_backend/app/portfolio_routes.py::history,Portfolio lead,preserve,API reviewer
+/research GET /research/api/paper/portfolios/{key}/events/{seq},evidence_api_paper_portfolios__key__events__seq__get,research_backend/app/portfolio_routes.py::evidence,Portfolio lead,preserve,API reviewer
+/research GET /research/api/replay/last-checkpoint,last_forex_checkpoint_api_replay_last_checkpoint_get,research_backend/app/main.py::last_forex_checkpoint,Research lead,preserve,API reviewer
+/research GET /research/api/replay/sessions,list_replays_api_replay_sessions_get,research_backend/app/main.py::list_replays,Research lead,preserve,API reviewer
+/research GET /research/api/replay/sessions/{session_id},replay_session_api_replay_sessions__session_id__get,research_backend/app/main.py::replay_session,Research lead,preserve,API reviewer
+/research GET /research/api/replay/sessions/{session_id}/confluence,replay_confluence_api_replay_sessions__session_id__confluence_get,research_backend/app/main.py::replay_confluence,Research lead,preserve,API reviewer
+/research GET /research/api/replay/sessions/{session_id}/confluence/receipts,saved_replay_confluence_api_replay_sessions__session_id__confluence_receipts_get,research_backend/app/main.py::saved_replay_confluence,Research lead,preserve,API reviewer
+/research GET /research/api/replay/sessions/{session_id}/crt,replay_crt_api_replay_sessions__session_id__crt_get,research_backend/app/main.py::replay_crt,Forex lead,preserve,API reviewer
+/research GET /research/api/replay/sessions/{session_id}/higher-timeframe,replay_higher_timeframe_api_replay_sessions__session_id__higher_timeframe_get,research_backend/app/main.py::replay_higher_timeframe,Research lead,preserve,API reviewer
+/research GET /research/api/replay/sessions/{session_id}/london-range,london_range_api_replay_sessions__session_id__london_range_get,research_backend/app/main.py::london_range,Forex lead,preserve,API reviewer
+/research GET /research/api/replay/sessions/{session_id}/london-setup,replay_london_setup_api_replay_sessions__session_id__london_setup_get,research_backend/app/main.py::replay_london_setup,Forex lead,preserve,API reviewer
+/research GET /research/api/replay/sessions/{session_id}/structure-liquidity,replay_structure_liquidity_api_replay_sessions__session_id__structure_liquidity_get,research_backend/app/main.py::replay_structure_liquidity,Research lead,preserve,API reviewer
+/research GET /research/api/replay/sessions/{session_id}/zones,replay_zones_api_replay_sessions__session_id__zones_get,research_backend/app/main.py::replay_zones,Research lead,preserve,API reviewer
+/research GET /research/api/statements,versions_api_statements_get,research_backend/app/statement_routes.py::versions,Risk lead,preserve,API reviewer
+/research GET /research/api/statements/{identity},detail_api_statements__identity__get,research_backend/app/statement_routes.py::detail,Risk lead,preserve,API reviewer
+/research GET /research/api/statements/{identity}/evidence,evidence_api_statements__identity__evidence_get,research_backend/app/statement_routes.py::evidence,Risk lead,preserve,API reviewer
+/research GET /research/api/statements/{identity}/rows,traces_api_statements__identity__rows_get,research_backend/app/statement_routes.py::traces,Risk lead,preserve,API reviewer
+/research GET /research/api/strategies/v1,strategy_list_api_strategies_v1_get,research_backend/app/strategy_routes.py::strategy_list,Research lead,preserve,API reviewer
+/research GET /research/api/strategies/v1/capabilities,capabilities_api_strategies_v1_capabilities_get,research_backend/app/strategy_routes.py::capabilities,Research lead,preserve,API reviewer
+/research GET /research/api/strategies/v1/templates,templates_api_strategies_v1_templates_get,research_backend/app/strategy_routes.py::templates,Research lead,preserve,API reviewer
+/research GET /research/api/strategies/v1/{strategy_id},read_strategy_api_strategies_v1__strategy_id__get,research_backend/app/strategy_routes.py::read_strategy,Research lead,preserve,API reviewer
+/research GET /research/api/strategies/v1/{strategy_id}/compare,compare_api_strategies_v1__strategy_id__compare_get,research_backend/app/strategy_routes.py::compare,Research lead,preserve,API reviewer
+/research GET /research/api/strategies/v1/{strategy_id}/history,history_api_strategies_v1__strategy_id__history_get,research_backend/app/strategy_routes.py::history,Research lead,preserve,API reviewer
+/research GET /research/api/strategies/v1/{strategy_id}/midnight-live,live_run_api_strategies_v1__strategy_id__midnight_live_get,research_backend/app/strategy_midnight_runs.py::live_run,Forex lead,preserve,API reviewer
+/research GET /research/api/strategies/v1/{strategy_id}/midnight-runs,runs_api_strategies_v1__strategy_id__midnight_runs_get,research_backend/app/strategy_midnight_runs.py::runs,Forex lead,preserve,API reviewer
+/research GET /research/api/strategies/v1/{strategy_id}/midnight-runs/{run_id},get_run_api_strategies_v1__strategy_id__midnight_runs__run_id__get,research_backend/app/strategy_midnight_runs.py::get_run,Forex lead,preserve,API reviewer
+/research GET /research/api/strategies/v1/{strategy_id}/midnight-runs/{run_id}/replay,replay_api_strategies_v1__strategy_id__midnight_runs__run_id__replay_get,research_backend/app/strategy_midnight_runs.py::replay,Forex lead,preserve,API reviewer
+/research GET /research/api/strategy-evaluations/v1/runs,evaluation_runs_api_strategy_evaluations_v1_runs_get,research_backend/app/strategy_evaluation_routes.py::evaluation_runs,Research lead,preserve,API reviewer
+/research GET /research/api/strategy-evaluations/v1/selections,selections_api_strategy_evaluations_v1_selections_get,research_backend/app/strategy_evaluation_routes.py::selections,Research lead,preserve,API reviewer
+/research GET /research/api/strategy-evaluations/v1/{run_id},get_evaluation_api_strategy_evaluations_v1__run_id__get,research_backend/app/strategy_evaluation_routes.py::get_evaluation,Research lead,preserve,API reviewer
+/research GET /research/api/strategy-evaluations/v1/{run_id}/attempts/{attempt_id},get_attempt_api_strategy_evaluations_v1__run_id__attempts__attempt_id__get,research_backend/app/strategy_evaluation_routes.py::get_attempt,Research lead,preserve,API reviewer
+/research GET /research/api/strategy-evaluations/v1/{run_id}/decisions,decisions_api_strategy_evaluations_v1__run_id__decisions_get,research_backend/app/strategy_evaluation_routes.py::decisions,Research lead,preserve,API reviewer
+/research GET /research/api/strategy-evaluations/v1/{run_id}/decisions/{cutoff},get_decision_api_strategy_evaluations_v1__run_id__decisions__cutoff__get,research_backend/app/strategy_evaluation_routes.py::get_decision,Research lead,preserve,API reviewer
+/research GET /research/api/strategy-evaluations/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id},get_evidence_api_strategy_evaluations_v1__run_id__decisions__cutoff__evidence__snapshot___event_id__get,research_backend/app/strategy_evaluation_routes.py::get_evidence,Research lead,preserve,API reviewer
+/research GET /research/api/strategy-evaluations/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id}/chart,evidence_chart_api_strategy_evaluations_v1__run_id__decisions__cutoff__evidence__snapshot___event_id__chart_get,research_backend/app/strategy_evaluation_routes.py::evidence_chart,Research lead,preserve,API reviewer
+/research GET /research/api/three-candle-crt/examples,examples_api_three_candle_crt_examples_get,research_backend/app/three_candle_backtest.py::examples,Forex lead,preserve,API reviewer
+/research GET /research/api/three-candle-crt/forward,status_api_three_candle_crt_forward_get,research_backend/app/crt_forward.py::status,Forex lead,preserve,API reviewer
+/research GET /research/api/trades,trades_api_trades_get,research_backend/app/main.py::trades,Risk lead,preserve,API reviewer
+/research GET /research/api/trades/{uid},detail_api_trades__uid__get,research_backend/app/main.py::detail,Risk lead,preserve,API reviewer
+/research GET /research/api/workspace/search,search_workspace_api_workspace_search_get,research_backend/app/workspace_routes.py::search_workspace,Frontend lead,preserve,API reviewer
+/research POST /research/api/ai/exports/{uid},create_export_api_ai_exports__uid__post,research_backend/app/main.py::create_export,Intelligence lead,preserve,API reviewer
+/research POST /research/api/ai/reviews,import_review_api_ai_reviews_post,research_backend/app/main.py::import_review,Intelligence lead,preserve,API reviewer
+/research POST /research/api/ai/reviews/{review_id}/decisions,append_decision_api_ai_reviews__review_id__decisions_post,research_backend/app/ai_review_decisions.py::append_decision,Intelligence lead,preserve,API reviewer
+/research POST /research/api/automation/compatibility,compatibility_api_automation_compatibility_post,research_backend/app/automation_routes.py::compatibility,Research lead,preserve,API reviewer
+/research POST /research/api/automation/decisions/{key}/draft,preview_api_automation_decisions__key__draft_post,research_backend/app/automation_plans.py::preview,Research lead,preserve,API reviewer
+/research POST /research/api/automation/decisions/{key}/resolve,resolve_api_automation_decisions__key__resolve_post,research_backend/app/automation_plans.py::resolve,Research lead,preserve,API reviewer
+/research POST /research/api/automation/policy,configure_api_automation_policy_post,research_backend/app/automation_routes.py::configure,Research lead,preserve,API reviewer
+/research POST /research/api/automation/runs,start_api_automation_runs_post,research_backend/app/automation_routes.py::start,Research lead,preserve,API reviewer
+/research POST /research/api/automation/runs/{key}/compare,scan_matching_api_automation_runs__key__compare_post,research_backend/app/automation_routes.py::scan_matching,Research lead,preserve,API reviewer
+/research POST /research/api/automation/runs/{key}/control,control_api_automation_runs__key__control_post,research_backend/app/automation_routes.py::control,Research lead,preserve,API reviewer
+/research POST /research/api/backtest/runs,save_backtest_api_backtest_runs_post,research_backend/app/main.py::save_backtest,Research lead,preserve,API reviewer
+/research POST /research/api/chart-snapshots,create_snapshot_api_chart_snapshots_post,research_backend/app/workspace_routes.py::create_snapshot,Frontend lead,preserve,API reviewer
+/research POST /research/api/drawings,save_drawings_api_drawings_post,research_backend/app/drawings.py::save_drawings,Frontend lead,preserve,API reviewer
+/research POST /research/api/forex-lab/notices/{number}/ack,acknowledge_api_forex_lab_notices__number__ack_post,research_backend/app/lab_routes.py::acknowledge,Forex lead,preserve,API reviewer
+/research POST /research/api/forex-lab/studies,submit_api_forex_lab_studies_post,research_backend/app/lab_routes.py::submit,Forex lead,preserve,API reviewer
+/research POST /research/api/forex-lab/studies/{key}/control,control_api_forex_lab_studies__key__control_post,research_backend/app/lab_routes.py::control,Forex lead,preserve,API reviewer
+/research POST /research/api/forex-lab/studies/{key}/lessons,lesson_api_forex_lab_studies__key__lessons_post,research_backend/app/lab_routes.py::lesson,Learning lead,preserve,API reviewer
+/research POST /research/api/forex-lab/studies/{key}/similar,similar_api_forex_lab_studies__key__similar_post,research_backend/app/lab_routes.py::similar,Forex lead,preserve,API reviewer
+/research POST /research/api/forex-lab/studies/{key}/verify,reproduce_api_forex_lab_studies__key__verify_post,research_backend/app/lab_routes.py::reproduce,Forex lead,preserve,API reviewer
+/research POST /research/api/forex-lab/watch,save_watch_api_forex_lab_watch_post,research_backend/app/lab_routes.py::save_watch,Forex lead,preserve,API reviewer
+/research POST /research/api/forex/bi5,local_hour_api_forex_bi5_post,research_backend/app/forex_coverage.py::local_hour,Forex lead,preserve,API reviewer
+/research POST /research/api/forex/candles,csv_import_api_forex_candles_post,research_backend/app/forex_coverage.py::csv_import,Forex lead,preserve,API reviewer
+/research POST /research/api/forex/retry,retry_api_forex_retry_post,research_backend/app/forex_coverage.py::retry,Forex lead,preserve,API reviewer
+/research POST /research/api/historical-strategy-runs/v1,create_run_api_historical_strategy_runs_v1_post,research_backend/app/historical_strategy_routes.py::create_run,Research lead,preserve,API reviewer
+/research POST /research/api/historical-strategy-runs/v1/validate,validate_run_api_historical_strategy_runs_v1_validate_post,research_backend/app/historical_strategy_routes.py::validate_run,Research lead,preserve,API reviewer
+/research POST /research/api/historical-strategy-runs/v1/{run_id}/cancel,cancel_run_api_historical_strategy_runs_v1__run_id__cancel_post,research_backend/app/historical_strategy_routes.py::cancel_run,Research lead,preserve,API reviewer
+/research POST /research/api/historical-strategy-runs/v1/{run_id}/recorded-replay,recorded_replay_api_historical_strategy_runs_v1__run_id__recorded_replay_post,research_backend/app/historical_strategy_routes.py::recorded_replay,Research lead,preserve,API reviewer
+/research POST /research/api/historical-strategy-runs/v1/{run_id}/resume,resume_run_api_historical_strategy_runs_v1__run_id__resume_post,research_backend/app/historical_strategy_routes.py::resume_run,Research lead,preserve,API reviewer
+/research POST /research/api/indicators/calculate,indicator_api_indicators_calculate_post,research_backend/app/indicator_routes.py::indicator,Research lead,preserve,API reviewer
+/research POST /research/api/indicators/evaluate,evaluate_indicators_api_indicators_evaluate_post,research_backend/app/indicator_routes.py::evaluate_indicators,Research lead,preserve,API reviewer
+/research POST /research/api/indicators/smt,smt_api_indicators_smt_post,research_backend/app/indicator_routes.py::smt,Research lead,preserve,API reviewer
+/research POST /research/api/indicators/smt/live,live_smt_api_indicators_smt_live_post,research_backend/app/indicator_routes.py::live_smt,Research lead,preserve,API reviewer
+/research POST /research/api/indicators/smt/monitor,configure_monitor_api_indicators_smt_monitor_post,research_backend/app/indicator_routes.py::configure_monitor,Research lead,preserve,API reviewer
+/research POST /research/api/indicators/smt/monitor/archive,configure_archive_watch_api_indicators_smt_monitor_archive_post,research_backend/app/indicator_routes.py::configure_archive_watch,Research lead,preserve,API reviewer
+/research POST /research/api/indicators/smt/strict,strict_smt_api_indicators_smt_strict_post,research_backend/app/indicator_routes.py::strict_smt,Research lead,preserve,API reviewer
+/research POST /research/api/journal,new_journal_api_journal_post,research_backend/app/main.py::new_journal,Learning lead,preserve,API reviewer
+/research POST /research/api/learning/broker-exercises,run_api_learning_broker_exercises_post,research_backend/app/broker_exercises.py::run,Learning lead,preserve,API reviewer
+/research POST /research/api/learning/coach/{key}/attempts,submit_api_learning_coach__key__attempts_post,research_backend/app/coach.py::submit,Learning lead,preserve,API reviewer
+/research POST /research/api/learning/lessons/{lesson_id}/hypothesis,submit_api_learning_lessons__lesson_id__hypothesis_post,research_backend/app/learning.py::submit,Learning lead,preserve,API reviewer
+/research POST /research/api/learning/reviews/{trade}/{version}/assess,assess_api_learning_reviews__trade___version__assess_post,research_backend/app/decision_reviews.py::assess,Learning lead,preserve,API reviewer
+/research POST /research/api/learning/reviews/{trade}/{version}/complete,complete_api_learning_reviews__trade___version__complete_post,research_backend/app/decision_reviews.py::complete,Learning lead,preserve,API reviewer
+/research POST /research/api/learning/reviews/{trade}/{version}/practice,schedule_api_learning_reviews__trade___version__practice_post,research_backend/app/decision_reviews.py::schedule,Learning lead,preserve,API reviewer
+/research POST /research/api/learning/reviews/{trade}/{version}/reveal,reveal_api_learning_reviews__trade___version__reveal_post,research_backend/app/decision_reviews.py::reveal,Learning lead,preserve,API reviewer
+/research POST /research/api/market/arrival/capture/start,capture_start_api_market_arrival_capture_start_post,research_backend/app/arrival_routes.py::capture_start,Market data lead,preserve,API reviewer
+/research POST /research/api/market/arrival/capture/stop,capture_stop_api_market_arrival_capture_stop_post,research_backend/app/arrival_routes.py::capture_stop,Market data lead,preserve,API reviewer
+/research POST /research/api/market/arrival/exact-pair,exact_pair_api_market_arrival_exact_pair_post,research_backend/app/research_batches.py::exact_pair,Market data lead,preserve,API reviewer
+/research POST /research/api/market/arrival/manifests,freeze_capture_api_market_arrival_manifests_post,research_backend/app/arrival_routes.py::freeze_capture,Market data lead,preserve,API reviewer
+/research POST /research/api/market/arrival/manifests/{manifest_id}/aggregate-m5,aggregate_manifest_api_market_arrival_manifests__manifest_id__aggregate_m5_post,research_backend/app/arrival_routes.py::aggregate_manifest,Market data lead,preserve,API reviewer
+/research POST /research/api/market/arrival/readiness,readiness_api_market_arrival_readiness_post,research_backend/app/arrival_routes.py::readiness,Market data lead,preserve,API reviewer
+/research POST /research/api/market/engine/schedule,save_schedule_api_market_engine_schedule_post,research_backend/app/recording_hub.py::save_schedule,Forex lead,preserve,API reviewer
+/research POST /research/api/market/engine/sessions/{key}/archive,archive_api_market_engine_sessions__key__archive_post,research_backend/app/recording_hub.py::archive,Forex lead,preserve,API reviewer
+/research POST /research/api/market/engine/sessions/{key}/drill,submit_api_market_engine_sessions__key__drill_post,research_backend/app/recording_review.py::submit,Market data lead,preserve,API reviewer
+/research POST /research/api/market/engine/watch/alerts/{alert_id}/review,review_api_market_engine_watch_alerts__alert_id__review_post,research_backend/app/recording_alerts.py::review,Reliability lead,preserve,API reviewer
+/research POST /research/api/market/engine/watch/runs/{run_id}/retry,retry_api_market_engine_watch_runs__run_id__retry_post,research_backend/app/recording_alerts.py::retry,Reliability lead,preserve,API reviewer
+/research POST /research/api/market/engine/watch/scan/{key},scan_api_market_engine_watch_scan__key__post,research_backend/app/recording_alerts.py::scan,Reliability lead,preserve,API reviewer
+/research POST /research/api/market/engine/watch/settings,save_api_market_engine_watch_settings_post,research_backend/app/recording_alerts.py::save,Reliability lead,preserve,API reviewer
+/research POST /research/api/market/import/bi5,import_dukascopy_bi5_api_market_import_bi5_post,research_backend/app/main.py::import_dukascopy_bi5,API lead,preserve,API reviewer
+/research POST /research/api/market/import/dukascopy-hour,fetch_hour_api_market_import_dukascopy_hour_post,research_backend/app/dukascopy_source.py::fetch_hour,Forex lead,preserve,API reviewer
+/research POST /research/api/market/import/mt5,import_mt5_api_market_import_mt5_post,research_backend/app/main.py::import_mt5,Forex lead,preserve,API reviewer
+/research POST /research/api/market/import/mt5-deals,import_deals_api_market_import_mt5_deals_post,research_backend/app/main.py::import_deals,Forex lead,preserve,API reviewer
+/research POST /research/api/market/import/reviewed,import_reviewed_archive_api_market_import_reviewed_post,research_backend/app/main.py::import_reviewed_archive,API lead,preserve,API reviewer
+/research POST /research/api/market/recordings,start_recording_api_market_recordings_post,research_backend/app/quote_recording.py::start_recording,Market data lead,preserve,API reviewer
+/research POST /research/api/market/recordings/{key}/recover,recover_api_market_recordings__key__recover_post,research_backend/app/quote_recording.py::recover,Market data lead,preserve,API reviewer
+/research POST /research/api/market/recordings/{key}/stop,stop_recording_api_market_recordings__key__stop_post,research_backend/app/quote_recording.py::stop_recording,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/activation,update_api_markets_activation_post,research_backend/app/activation_routes.py::update,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/agents/model-replay,model_replay_api_markets_agents_model_replay_post,research_backend/app/agents.py::model_replay,Intelligence lead,preserve,API reviewer
+/research POST /research/api/markets/alerts,add_alert_api_markets_alerts_post,research_backend/app/markets/price_alerts.py::add_alert,API lead,preserve,API reviewer
+/research POST /research/api/markets/alerts/{key}/edit,edit_api_markets_alerts__key__edit_post,research_backend/app/markets/price_alerts.py::edit,API lead,preserve,API reviewer
+/research POST /research/api/markets/alerts/{key}/{action},transition_api_markets_alerts__key___action__post,research_backend/app/markets/price_alerts.py::transition,API lead,preserve,API reviewer
+/research POST /research/api/markets/annual,update_api_markets_annual_post,research_backend/app/markets/financials.py::update,API lead,preserve,API reviewer
+/research POST /research/api/markets/archive/bse-day,bse_day_api_markets_archive_bse_day_post,research_backend/app/markets/imports.py::bse_day,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/archive/cohort,cohort_api_markets_archive_cohort_post,research_backend/app/markets/acquisition.py::cohort,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/archive/compare,compare_api_markets_archive_compare_post,research_backend/app/markets/sources.py::compare,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/archive/coverage,coverage_api_markets_archive_coverage_post,research_backend/app/markets/acquisition.py::coverage,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/archive/coverage/queue,enqueue_gaps_api_markets_archive_coverage_queue_post,research_backend/app/markets/acquisition.py::enqueue_gaps,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/archive/fx,download_hours_api_markets_archive_fx_post,research_backend/app/markets/imports.py::download_hours,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/archive/india,india_api_markets_archive_india_post,research_backend/app/markets/sources.py::india,India lead,preserve,API reviewer
+/research POST /research/api/markets/archive/queue,enqueue_api_markets_archive_queue_post,research_backend/app/markets/acquisition.py::enqueue,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/archive/queue/{job}/{action},control_api_markets_archive_queue__job___action__post,research_backend/app/markets/acquisition.py::control,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/archive/register,register_api_markets_archive_register_post,research_backend/app/markets/acquisition.py::register,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/breakout,run_api_markets_breakout_post,research_backend/app/markets/auto_breakout.py::run,API lead,preserve,API reviewer
+/research POST /research/api/markets/bridge,bridge_api_markets_bridge_post,research_backend/app/markets/desk.py::bridge,API lead,preserve,API reviewer
+/research POST /research/api/markets/broker/lock,lock_api_markets_broker_lock_post,research_backend/app/markets/desk.py::lock,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/broker/preview,order_preview_api_markets_broker_preview_post,research_backend/app/markets/desk.py::order_preview,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/broker/read,account_api_markets_broker_read_post,research_backend/app/markets/desk.py::account,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/broker/send,submit_api_markets_broker_send_post,research_backend/app/markets/desk.py::submit,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/broker/unlock,unlock_api_markets_broker_unlock_post,research_backend/app/markets/desk.py::unlock,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/calendar,change_day_api_markets_calendar_post,research_backend/app/markets/desk.py::change_day,API lead,preserve,API reviewer
+/research POST /research/api/markets/calendar/import,import_calendar_api_markets_calendar_import_post,research_backend/app/markets/sources.py::import_calendar,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/calendar/sync,sync_calendar_api_markets_calendar_sync_post,research_backend/app/markets/sources.py::sync_calendar,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/captures,start_api_markets_captures_post,research_backend/app/markets/routes.py::start,API lead,preserve,API reviewer
+/research POST /research/api/markets/captures/{key}/stop,stop_api_markets_captures__key__stop_post,research_backend/app/markets/routes.py::stop,API lead,preserve,API reviewer
+/research POST /research/api/markets/cash-rules,save_api_markets_cash_rules_post,research_backend/app/markets/validation.py::save,Research lead,preserve,API reviewer
+/research POST /research/api/markets/cash-rules/draft,draft_api_markets_cash_rules_draft_post,research_backend/app/markets/validation.py::draft,Research lead,preserve,API reviewer
+/research POST /research/api/markets/cash-rules/replay,replay_signal_api_markets_cash_rules_replay_post,research_backend/app/markets/desk.py::replay_signal,Research lead,preserve,API reviewer
+/research POST /research/api/markets/company,company_api_markets_company_post,research_backend/app/markets/imports.py::company,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/company-history/import,import_records_api_markets_company_history_import_post,research_backend/app/markets/company_history.py::import_records,India lead,preserve,API reviewer
+/research POST /research/api/markets/daily-review,daily_review_api_markets_daily_review_post,research_backend/app/markets/desk.py::daily_review,API lead,preserve,API reviewer
+/research POST /research/api/markets/daily/history,history_api_markets_daily_history_post,research_backend/app/markets/daily_workspace.py::history,India lead,preserve,API reviewer
+/research POST /research/api/markets/daily/layout,layout_api_markets_daily_layout_post,research_backend/app/markets/daily_workspace.py::layout,India lead,preserve,API reviewer
+/research POST /research/api/markets/daily/notes,note_api_markets_daily_notes_post,research_backend/app/markets/daily_workspace.py::note,India lead,preserve,API reviewer
+/research POST /research/api/markets/daily/outcomes,outcome_api_markets_daily_outcomes_post,research_backend/app/markets/daily_workspace.py::outcome,India lead,preserve,API reviewer
+/research POST /research/api/markets/daily/plans,decision_api_markets_daily_plans_post,research_backend/app/markets/daily_workspace.py::decision,India lead,preserve,API reviewer
+/research POST /research/api/markets/daily/review,review_plan_api_markets_daily_review_post,research_backend/app/markets/daily_workspace.py::review_plan,India lead,preserve,API reviewer
+/research POST /research/api/markets/daily/rules,save_rules_api_markets_daily_rules_post,research_backend/app/markets/daily_workspace.py::save_rules,India lead,preserve,API reviewer
+/research POST /research/api/markets/daily/run,run_api_markets_daily_run_post,research_backend/app/markets/daily_workspace.py::run,India lead,preserve,API reviewer
+/research POST /research/api/markets/daily/signals,save_signal_api_markets_daily_signals_post,research_backend/app/markets/daily_workspace.py::save_signal,India lead,preserve,API reviewer
+/research POST /research/api/markets/data-center/india,india_api_markets_data_center_india_post,research_backend/app/markets/data_center.py::india,India lead,preserve,API reviewer
+/research POST /research/api/markets/data-center/schedule,schedule_api_markets_data_center_schedule_post,research_backend/app/markets/data_center.py::schedule,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/data-center/search-schedule,search_schedule_api_markets_data_center_search_schedule_post,research_backend/app/markets/data_center.py::search_schedule,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/data-center/sync,sync_api_markets_data_center_sync_post,research_backend/app/markets/data_center.py::sync,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/data-center/train,start_training_api_markets_data_center_train_post,research_backend/app/markets/data_center.py::start_training,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/discover,discover_api_markets_discover_post,research_backend/app/markets/desk.py::discover,API lead,preserve,API reviewer
+/research POST /research/api/markets/drift/{key}/ack,acknowledge_api_markets_drift__key__ack_post,research_backend/app/markets/validation.py::acknowledge,Research lead,preserve,API reviewer
+/research POST /research/api/markets/events/desktop/complete,complete_api_markets_events_desktop_complete_post,research_backend/app/event_routes.py::complete,Reliability lead,preserve,API reviewer
+/research POST /research/api/markets/events/desktop/next,claim_api_markets_events_desktop_next_post,research_backend/app/event_routes.py::claim,Reliability lead,preserve,API reviewer
+/research POST /research/api/markets/events/desktop/verify,verify_api_markets_events_desktop_verify_post,research_backend/app/event_routes.py::verify,Reliability lead,preserve,API reviewer
+/research POST /research/api/markets/events/mobile/forget,forget_api_markets_events_mobile_forget_post,research_backend/app/event_mobile.py::forget,Reliability lead,preserve,API reviewer
+/research POST /research/api/markets/events/mobile/save,save_api_markets_events_mobile_save_post,research_backend/app/event_mobile.py::save,Reliability lead,preserve,API reviewer
+/research POST /research/api/markets/events/preferences,save_api_markets_events_preferences_post,research_backend/app/event_routes.py::save,Reliability lead,preserve,API reviewer
+/research POST /research/api/markets/exposure,estimate_api_markets_exposure_post,research_backend/app/markets/safety.py::estimate,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/facts,facts_api_markets_facts_post,research_backend/app/markets/desk.py::facts,API lead,preserve,API reviewer
+/research POST /research/api/markets/features/check,review_api_markets_features_check_post,research_backend/app/markets/feature_checks.py::review,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/feeds/check,feeds_api_markets_feeds_check_post,research_backend/app/markets/diagnostics.py::feeds,Reliability lead,preserve,API reviewer
+/research POST /research/api/markets/fill,fill_api_markets_fill_post,research_backend/app/markets/desk.py::fill,API lead,preserve,API reviewer
+/research POST /research/api/markets/fill/automatic,fill_api_markets_fill_automatic_post,research_backend/app/markets/minute_routing.py::fill,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/forward,start_api_markets_forward_post,research_backend/app/markets/desk.py::start,API lead,preserve,API reviewer
+/research POST /research/api/markets/forward/{key}/audit,audit_api_markets_forward__key__audit_post,research_backend/app/markets/diagnostics.py::audit,Reliability lead,preserve,API reviewer
+/research POST /research/api/markets/forward/{key}/halt,stop_api_markets_forward__key__halt_post,research_backend/app/markets/desk.py::stop,API lead,preserve,API reviewer
+/research POST /research/api/markets/forward/{key}/instruction,stage_paper_api_markets_forward__key__instruction_post,research_backend/app/markets/desk.py::stage_paper,API lead,preserve,API reviewer
+/research POST /research/api/markets/forward/{key}/journal,journal_forward_api_markets_forward__key__journal_post,research_backend/app/markets/learning.py::journal_forward,Learning lead,preserve,API reviewer
+/research POST /research/api/markets/fundamentals/import,upload_api_markets_fundamentals_import_post,research_backend/app/markets/fundamentals.py::upload,India lead,preserve,API reviewer
+/research POST /research/api/markets/fundamentals/peers,screen_api_markets_fundamentals_peers_post,research_backend/app/markets/fundamentals.py::screen,India lead,preserve,API reviewer
+/research POST /research/api/markets/fundamentals/scores,save_api_markets_fundamentals_scores_post,research_backend/app/markets/fundamentals.py::save,India lead,preserve,API reviewer
+/research POST /research/api/markets/fundamentals/screen,screen_api_markets_fundamentals_screen_post,research_backend/app/markets/fundamentals.py::screen,India lead,preserve,API reviewer
+/research POST /research/api/markets/history/automatic,automatic_api_markets_history_automatic_post,research_backend/app/markets/minute_routing.py::automatic,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/history/csv,import_day_api_markets_history_csv_post,research_backend/app/markets/routes.py::import_day,API lead,preserve,API reviewer
+/research POST /research/api/markets/history/provider,provider_day_api_markets_history_provider_post,research_backend/app/markets/routes.py::provider_day,API lead,preserve,API reviewer
+/research POST /research/api/markets/history/recording,recorded_day_api_markets_history_recording_post,research_backend/app/markets/routes.py::recorded_day,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/holdings,apply_api_markets_holdings_post,research_backend/app/holdings.py::apply,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/holdings/example,save_example_api_markets_holdings_example_post,research_backend/app/holdings.py::save_example,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/indicators/evaluate,evaluate_api_markets_indicators_evaluate_post,research_backend/app/markets/chart_research.py::evaluate,Research lead,preserve,API reviewer
+/research POST /research/api/markets/instruments/eligibility,preview_api_markets_instruments_eligibility_post,research_backend/app/markets/eligibility.py::preview,API lead,preserve,API reviewer
+/research POST /research/api/markets/instruments/register,register_api_markets_instruments_register_post,research_backend/app/markets/instrument_registry.py::register,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/investment/preview,preview_api_markets_investment_preview_post,research_backend/app/investment.py::preview,Portfolio lead,preserve,API reviewer
+/research POST /research/api/markets/investment/save,save_api_markets_investment_save_post,research_backend/app/investment.py::save,Portfolio lead,preserve,API reviewer
+/research POST /research/api/markets/kite/check,verify_api_markets_kite_check_post,research_backend/app/markets/kite.py::verify,India lead,preserve,API reviewer
+/research POST /research/api/markets/kite/credentials,configure_api_markets_kite_credentials_post,research_backend/app/markets/kite.py::configure,India lead,preserve,API reviewer
+/research POST /research/api/markets/kite/disconnect,disconnect_api_markets_kite_disconnect_post,research_backend/app/markets/kite.py::disconnect,India lead,preserve,API reviewer
+/research POST /research/api/markets/kite/forget,forget_api_markets_kite_forget_post,research_backend/app/markets/kite.py::forget,India lead,preserve,API reviewer
+/research POST /research/api/markets/kite/login,begin_api_markets_kite_login_post,research_backend/app/markets/kite.py::begin,India lead,preserve,API reviewer
+/research POST /research/api/markets/kite/session,finish_api_markets_kite_session_post,research_backend/app/markets/kite.py::finish,India lead,preserve,API reviewer
+/research POST /research/api/markets/membership/sync,membership_api_markets_membership_sync_post,research_backend/app/markets/imports.py::membership,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/methods/notes,save_api_markets_methods_notes_post,research_backend/app/method_notes.py::save,Learning lead,preserve,API reviewer
+/research POST /research/api/markets/methods/practice/submit,submit_api_markets_methods_practice_submit_post,research_backend/app/practice.py::submit,Learning lead,preserve,API reviewer
+/research POST /research/api/markets/methods/quiz,answer_api_markets_methods_quiz_post,research_backend/app/curriculum_routes.py::answer,Learning lead,preserve,API reviewer
+/research POST /research/api/markets/monitor,monitor_api_markets_monitor_post,research_backend/app/markets/quote_routing.py::monitor,API lead,preserve,API reviewer
+/research POST /research/api/markets/notices,notices_api_markets_notices_post,research_backend/app/markets/desk.py::notices,API lead,preserve,API reviewer
+/research POST /research/api/markets/nse/activity,activity_api_markets_nse_activity_post,research_backend/app/markets/imports.py::activity,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/nse/announcements,exchange_announcements_api_markets_nse_announcements_post,research_backend/app/markets/imports.py::exchange_announcements,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/nse/flows,flows_api_markets_nse_flows_post,research_backend/app/markets/imports.py::flows,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/paper-controls,update_api_markets_paper_controls_post,research_backend/app/paper_runtime.py::update,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/paper/emergency,emergency_api_markets_paper_emergency_post,research_backend/app/markets/safety.py::emergency,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/paper/reset,reset_api_markets_paper_reset_post,research_backend/app/markets/safety.py::reset,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/paper/resolve,resolve_api_markets_paper_resolve_post,research_backend/app/markets/safety.py::resolve,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/portfolio,portfolio_run_api_markets_portfolio_post,research_backend/app/markets/desk.py::portfolio_run,API lead,preserve,API reviewer
+/research POST /research/api/markets/positions,positions_api_markets_positions_post,research_backend/app/markets/routes.py::positions,API lead,preserve,API reviewer
+/research POST /research/api/markets/practice/{key},grade_api_markets_practice__key__post,research_backend/app/markets/learning.py::grade,Learning lead,preserve,API reviewer
+/research POST /research/api/markets/quotes,quotes_api_markets_quotes_post,research_backend/app/markets/routes.py::quotes,API lead,preserve,API reviewer
+/research POST /research/api/markets/research-lab,run_api_markets_research_lab_post,research_backend/app/markets/research_routes.py::run,India lead,preserve,API reviewer
+/research POST /research/api/markets/research-lab/coverage,coverage_api_markets_research_lab_coverage_post,research_backend/app/markets/research_routes.py::coverage,India lead,preserve,API reviewer
+/research POST /research/api/markets/research-lab/coverage/{venue}/{key}/snapshot,pin_review_api_markets_research_lab_coverage__venue___key__snapshot_post,research_backend/app/markets/research_routes.py::pin_review,India lead,preserve,API reviewer
+/research POST /research/api/markets/research-lab/experiments/register,preregister_api_markets_research_lab_experiments_register_post,research_backend/app/markets/research_experiments.py::preregister,India lead,preserve,API reviewer
+/research POST /research/api/markets/research-lab/experiments/{key}/replay,replay_book_api_markets_research_lab_experiments__key__replay_post,research_backend/app/markets/research_experiments.py::replay_book,India lead,preserve,API reviewer
+/research POST /research/api/markets/research-lab/practice-v2,start_api_markets_research_lab_practice_v2_post,research_backend/app/research_lessons.py::start,Learning lead,preserve,API reviewer
+/research POST /research/api/markets/research-lab/practice-v2/{key},submit_api_markets_research_lab_practice_v2__key__post,research_backend/app/research_lessons.py::submit,Learning lead,preserve,API reviewer
+/research POST /research/api/markets/research-lab/preview,preview_api_markets_research_lab_preview_post,research_backend/app/markets/research_routes.py::preview,India lead,preserve,API reviewer
+/research POST /research/api/markets/review,analyze_api_markets_review_post,research_backend/app/markets/desk.py::analyze,API lead,preserve,API reviewer
+/research POST /research/api/markets/rolling,change_api_markets_rolling_post,research_backend/app/markets/rolling.py::change,Market data lead,preserve,API reviewer
+/research POST /research/api/markets/schedule,configure_api_markets_schedule_post,research_backend/app/markets/automation.py::configure,India lead,preserve,API reviewer
+/research POST /research/api/markets/screen,screen_api_markets_screen_post,research_backend/app/markets/desk.py::screen,API lead,preserve,API reviewer
+/research POST /research/api/markets/sessions/resolve,resolve_revision_api_markets_sessions_resolve_post,research_backend/app/markets/desk.py::resolve_revision,API lead,preserve,API reviewer
+/research POST /research/api/markets/studies,paper_api_markets_studies_post,research_backend/app/markets/routes.py::paper,API lead,preserve,API reviewer
+/research POST /research/api/markets/surveillance,surveillance_api_markets_surveillance_post,research_backend/app/markets/safety.py::surveillance,Risk lead,preserve,API reviewer
+/research POST /research/api/markets/tickets/confirm,confirm_api_markets_tickets_confirm_post,research_backend/app/markets/routes.py::confirm,API lead,preserve,API reviewer
+/research POST /research/api/markets/tickets/preview,preview_api_markets_tickets_preview_post,research_backend/app/markets/routes.py::preview,API lead,preserve,API reviewer
+/research POST /research/api/markets/tickets/{key}/reconcile,reconcile_api_markets_tickets__key__reconcile_post,research_backend/app/markets/routes.py::reconcile,API lead,preserve,API reviewer
+/research POST /research/api/markets/upstox/check,verify_api_markets_upstox_check_post,research_backend/app/markets/upstox.py::verify,India lead,preserve,API reviewer
+/research POST /research/api/markets/upstox/credentials,configure_api_markets_upstox_credentials_post,research_backend/app/markets/upstox.py::configure,India lead,preserve,API reviewer
+/research POST /research/api/markets/upstox/forget,forget_api_markets_upstox_forget_post,research_backend/app/markets/upstox.py::forget,India lead,preserve,API reviewer
+/research POST /research/api/markets/walk-forward,walk_api_markets_walk_forward_post,research_backend/app/markets/validation.py::walk,Research lead,preserve,API reviewer
+/research POST /research/api/markets/watchlists,save_api_markets_watchlists_post,research_backend/app/markets/fundamentals.py::save,India lead,preserve,API reviewer
+/research POST /research/api/markets/watchlists/alerts,save_api_markets_watchlists_alerts_post,research_backend/app/markets/fundamentals.py::save,India lead,preserve,API reviewer
+/research POST /research/api/midnight/{symbol}/{day}/{variant},decide_api_midnight__symbol___day___variant__post,research_backend/app/midnight_routes.py::decide,Forex lead,preserve,API reviewer
+/research POST /research/api/month-replay/{month}/{session}/advance,advance_api_month_replay__month___session__advance_post,research_backend/app/month_replay.py::advance,Research lead,preserve,API reviewer
+/research POST /research/api/month-replay/{month}/{session}/packages,export_api_month_replay__month___session__packages_post,research_backend/app/historical_packages.py::export,Research lead,preserve,API reviewer
+/research POST /research/api/operations/integrity,integrity_api_operations_integrity_post,research_backend/app/operations.py::integrity,Reliability lead,preserve,API reviewer
+/research POST /research/api/operations/jobs,migrate_job_api_operations_jobs_post,research_backend/app/operations.py::migrate_job,Reliability lead,preserve,API reviewer
+/research POST /research/api/operations/settings,save_api_operations_settings_post,research_backend/app/operations.py::save,Reliability lead,preserve,API reviewer
+/research POST /research/api/paper/execution-studies,create_api_paper_execution_studies_post,research_backend/app/execution_studies.py::create,Research lead,preserve,API reviewer
+/research POST /research/api/paper/forward,create_api_paper_forward_post,research_backend/app/forward_routes.py::create,Forex lead,preserve,API reviewer
+/research POST /research/api/paper/forward/review,report_api_paper_forward_review_post,research_backend/app/forward_review.py::report,API lead,preserve,API reviewer
+/research POST /research/api/paper/forward/review/lessons,save_api_paper_forward_review_lessons_post,research_backend/app/forward_review.py::save,Learning lead,preserve,API reviewer
+/research POST /research/api/paper/forward/{key}/audit,audit_api_paper_forward__key__audit_post,research_backend/app/forward_routes.py::audit,Forex lead,preserve,API reviewer
+/research POST /research/api/paper/forward/{key}/commands,command_api_paper_forward__key__commands_post,research_backend/app/forward_routes.py::command,Forex lead,preserve,API reviewer
+/research POST /research/api/paper/forward/{key}/preview,preview_api_paper_forward__key__preview_post,research_backend/app/forward_routes.py::preview,Forex lead,preserve,API reviewer
+/research POST /research/api/paper/plans/{trade}/actions,submit_api_paper_plans__trade__actions_post,research_backend/app/plan_paper.py::submit,API lead,preserve,API reviewer
+/research POST /research/api/paper/portfolios,start_api_paper_portfolios_post,research_backend/app/portfolio_routes.py::start,Portfolio lead,preserve,API reviewer
+/research POST /research/api/paper/portfolios/{key}/audit,reconcile_api_paper_portfolios__key__audit_post,research_backend/app/portfolio_routes.py::reconcile,Portfolio lead,preserve,API reviewer
+/research POST /research/api/paper/portfolios/{key}/commands,command_api_paper_portfolios__key__commands_post,research_backend/app/portfolio_routes.py::command,Portfolio lead,preserve,API reviewer
+/research POST /research/api/paper/portfolios/{key}/preview,preview_api_paper_portfolios__key__preview_post,research_backend/app/portfolio_routes.py::preview,Portfolio lead,preserve,API reviewer
+/research POST /research/api/replay/sessions,create_replay_api_replay_sessions_post,research_backend/app/main.py::create_replay,Research lead,preserve,API reviewer
+/research POST /research/api/replay/sessions/{session_id}/checkpoint,checkpoint_replay_api_replay_sessions__session_id__checkpoint_post,research_backend/app/main.py::checkpoint_replay,Research lead,preserve,API reviewer
+/research POST /research/api/replay/sessions/{session_id}/confluence,pin_replay_confluence_api_replay_sessions__session_id__confluence_post,research_backend/app/main.py::pin_replay_confluence,Research lead,preserve,API reviewer
+/research POST /research/api/replay/sessions/{session_id}/london-workspace,open_london_workspace_api_replay_sessions__session_id__london_workspace_post,research_backend/app/main.py::open_london_workspace,Forex lead,preserve,API reviewer
+/research POST /research/api/risk/assess,assess_api_risk_assess_post,research_backend/app/plan_assessment.py::assess,Risk lead,preserve,API reviewer
+/research POST /research/api/risk/evaluate,risk_api_risk_evaluate_post,research_backend/app/main.py::risk,Risk lead,preserve,API reviewer
+/research POST /research/api/statements,register_api_statements_post,research_backend/app/statement_routes.py::register,Risk lead,preserve,API reviewer
+/research POST /research/api/statements/{identity}/advance,advance_api_statements__identity__advance_post,research_backend/app/statement_routes.py::advance,Risk lead,preserve,API reviewer
+/research POST /research/api/strategies/v1,create_api_strategies_v1_post,research_backend/app/strategy_routes.py::create,Research lead,preserve,API reviewer
+/research POST /research/api/strategies/v1/validate,validate_api_strategies_v1_validate_post,research_backend/app/strategy_routes.py::validate,Research lead,preserve,API reviewer
+/research POST /research/api/strategies/v1/{strategy_id}/archive,archive_api_strategies_v1__strategy_id__archive_post,research_backend/app/strategy_routes.py::archive,Research lead,preserve,API reviewer
+/research POST /research/api/strategies/v1/{strategy_id}/duplicate,duplicate_api_strategies_v1__strategy_id__duplicate_post,research_backend/app/strategy_routes.py::duplicate,Research lead,preserve,API reviewer
+/research POST /research/api/strategies/v1/{strategy_id}/midnight-batch,run_batch_api_strategies_v1__strategy_id__midnight_batch_post,research_backend/app/research_batches.py::run_batch,Forex lead,preserve,API reviewer
+/research POST /research/api/strategies/v1/{strategy_id}/midnight-runs,create_run_api_strategies_v1__strategy_id__midnight_runs_post,research_backend/app/strategy_midnight_runs.py::create_run,Forex lead,preserve,API reviewer
+/research POST /research/api/strategies/v1/{strategy_id}/revisions,revise_api_strategies_v1__strategy_id__revisions_post,research_backend/app/strategy_routes.py::revise,Research lead,preserve,API reviewer
+/research POST /research/api/strategy-evaluations/v1,start_evaluation_api_strategy_evaluations_v1_post,research_backend/app/strategy_evaluation_routes.py::start_evaluation,Research lead,preserve,API reviewer
+/research POST /research/api/strategy-evaluations/v1/validate,validate_evaluation_api_strategy_evaluations_v1_validate_post,research_backend/app/strategy_evaluation_routes.py::validate_evaluation,Research lead,preserve,API reviewer
+/research POST /research/api/strategy-evaluations/v1/{run_id}/advance,advance_api_strategy_evaluations_v1__run_id__advance_post,research_backend/app/strategy_evaluation_routes.py::advance,Research lead,preserve,API reviewer
+/research POST /research/api/strategy-evaluations/v1/{run_id}/reconstruct,reconstruct_api_strategy_evaluations_v1__run_id__reconstruct_post,research_backend/app/strategy_evaluation_routes.py::reconstruct,Research lead,preserve,API reviewer
+/research POST /research/api/three-candle-crt/backtest,run_api_three_candle_crt_backtest_post,research_backend/app/three_candle_backtest.py::run,Forex lead,preserve,API reviewer
+/research POST /research/api/three-candle-crt/forward/start,start_api_three_candle_crt_forward_start_post,research_backend/app/crt_forward.py::start,Forex lead,preserve,API reviewer
+/research POST /research/api/three-candle-crt/forward/stop,stop_run_api_three_candle_crt_forward_stop_post,research_backend/app/crt_forward.py::stop_run,Forex lead,preserve,API reviewer
+/research POST /research/api/three-candle-crt/ny-reversal,run_new_york_api_three_candle_crt_ny_reversal_post,research_backend/app/three_candle_backtest.py::run_new_york,Forex lead,preserve,API reviewer
+/research POST /research/api/three-candle-crt/phase7,run_phase7_api_three_candle_crt_phase7_post,research_backend/app/three_candle_backtest.py::run_phase7,Forex lead,preserve,API reviewer
+/research POST /research/api/three-candle-crt/sessions,run_sessions_api_three_candle_crt_sessions_post,research_backend/app/three_candle_backtest.py::run_sessions,Forex lead,preserve,API reviewer
+/research POST /research/api/trades,create_api_trades_post,research_backend/app/main.py::create,Risk lead,preserve,API reviewer
+/research POST /research/api/trades/{uid}/close,record_outcome_api_trades__uid__close_post,research_backend/app/main.py::record_outcome,Risk lead,preserve,API reviewer
+/research POST /research/api/trades/{uid}/decline,no_trade_api_trades__uid__decline_post,research_backend/app/main.py::no_trade,Risk lead,preserve,API reviewer
+/research POST /research/api/trades/{uid}/revisions,update_plan_api_trades__uid__revisions_post,research_backend/app/main.py::update_plan,Risk lead,preserve,API reviewer
+root GET /api/datasets,datasets_api_datasets_get,tradeforge/api.py::datasets,Market data lead,preserve,API reviewer
+root GET /api/datasets/{dataset_id},read_api_datasets__dataset_id__get,tradeforge/api.py::read,Market data lead,preserve,API reviewer
+root GET /api/health,health_api_health_get,tradeforge/api.py::health,Reliability lead,preserve,API reviewer
+root GET /api/mt5,mt5_status_api_mt5_get,tradeforge/api.py::mt5_status,Forex lead,preserve,API reviewer
+root GET /api/v31/report,evaluation_api_v31_report_get,tradeforge/api.py::evaluation,API lead,preserve,API reviewer
+root POST /api/datasets/mt5,import_broker_api_datasets_mt5_post,tradeforge/api.py::import_broker,Forex lead,preserve,API reviewer
+root POST /api/datasets/simulation,simulate_api_datasets_simulation_post,tradeforge/api.py::simulate,Market data lead,preserve,API reviewer

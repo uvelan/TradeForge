@@ -1,0 +1,2114 @@
+{
+  "declarations": {
+    "/research": "f7b12344cb2a42b4ce875c74e3a92532086fa091e51d7517e9d051169ee2efb1",
+    "root": "757ee19f44aac36dac391de136dd049bd1762a48f135e8970a8fb381460010d2"
+  },
+  "jobs": [
+    "BACKUP LOCAL",
+    "MIDNIGHT FX",
+    "PAPER_START FX",
+    "RECORD FX",
+    "RECOVERY FX",
+    "RETENTION FX",
+    "ROUTINE BSE",
+    "ROUTINE NSE"
+  ],
+  "operations": {
+    "/research GET /research/api/ai/packages": [
+      "list_packages_api_ai_packages_get",
+      "1c39de222529be0d8e12d16e342677e5468991196c5e5e4dbad1deb4052058a5"
+    ],
+    "/research GET /research/api/ai/packages/{package_id}/recorded": [
+      "contents_api_ai_packages__package_id__recorded_get",
+      "2cd632734d680cf8072bcc8a2fd6f4f662a96a937101d6ed2d7c73a3438fe9b9"
+    ],
+    "/research GET /research/api/ai/packages/{pkg}/download": [
+      "download_ai_api_ai_packages__pkg__download_get",
+      "510e3629fefa979479cfc1efbd303c0c856f824b41a0268f76a25ad9b32d2063"
+    ],
+    "/research GET /research/api/ai/reviews": [
+      "reviews_api_ai_reviews_get",
+      "2be59fc92a190bb909724b75cb1de77a00cb276f643a16643cf9f53a010cf1bf"
+    ],
+    "/research GET /research/api/ai/reviews/{review_id}/decisions": [
+      "decision_history_api_ai_reviews__review_id__decisions_get",
+      "545efece07f648ed231d42f1386de5816b70886d4a922c12bbd242d9a23ac849"
+    ],
+    "/research GET /research/api/ai/reviews/{review_id}/original": [
+      "download_review_original_api_ai_reviews__review_id__original_get",
+      "0cff2e712250ec59e7d6d3fc95a3f4d1f3dcafbd18768642acdbeffefd6d13c0"
+    ],
+    "/research GET /research/api/ai/reviews/{review_id}/submissions": [
+      "review_submissions_api_ai_reviews__review_id__submissions_get",
+      "263aa0cd3037441d77b6867271e03d3d92befccd8ead79d86cacd704ddcd34b6"
+    ],
+    "/research GET /research/api/ai/reviews/{review_id}/submissions/{submission_id}/original": [
+      "download_review_submission_api_ai_reviews__review_id__submissions__submission_id__original_get",
+      "1045182b37a89441c527c61f48a8c161e1c6a7eb84dad431066b0c75e3160cca"
+    ],
+    "/research GET /research/api/analytics": [
+      "stats_api_analytics_get",
+      "60a50b10381c6f8c7d10d42ad5ff225d6f7582208e8e1695d1785240a1ff70a6"
+    ],
+    "/research GET /research/api/automation/decisions/{key}": [
+      "decision_api_automation_decisions__key__get",
+      "b881f144fa20adac9d3fb0e64b8b522f2918094df0ee8312887c36ec76428873"
+    ],
+    "/research GET /research/api/automation/policy": [
+      "policy_api_automation_policy_get",
+      "43929eee41b7ba1d48990a4c75f7988e1dd67f0abede4b7a7e32eff6d1a4da76"
+    ],
+    "/research GET /research/api/automation/runs": [
+      "runs_api_automation_runs_get",
+      "dd4c8b50406e0ddb517517867ce39450f8208259ff0c4eeaec525f850f789fb3"
+    ],
+    "/research GET /research/api/automation/runs/{key}": [
+      "detail_api_automation_runs__key__get",
+      "34a6384889d27e0f41d2bd0fe482c4a0b59fd0bf430583d6b901b9be4a50e843"
+    ],
+    "/research GET /research/api/automation/template": [
+      "starter_api_automation_template_get",
+      "78380baa1d750c8458eed45e3ca7f0ce271009ce1a13a60048f8c4e7119d3272"
+    ],
+    "/research GET /research/api/backtest": [
+      "backtest_api_backtest_get",
+      "f03ec3a0710bffd8f43f5967e09befcfc877b0b363014a3e4290e789e2e5fb85"
+    ],
+    "/research GET /research/api/backtest/runs": [
+      "backtest_runs_api_backtest_runs_get",
+      "374e1c9ca4f85a7c993fb12168b95a4148b4e61bad728ffffc9cec9ede6db647"
+    ],
+    "/research GET /research/api/backtest/runs/{run_id}": [
+      "load_backtest_api_backtest_runs__run_id__get",
+      "847f11c25ebdfa16dfb9a437a7af9eed0b2a18177ad584209e59dda38311307b"
+    ],
+    "/research GET /research/api/backtest/runs/{run_id}/trades/{trade_index}/quotes": [
+      "run_quotes_api_backtest_runs__run_id__trades__trade_index__quotes_get",
+      "94a8bbc76264ca8629205c42ef624a823708c027a283a81950e2399d2601af2d"
+    ],
+    "/research GET /research/api/chart-snapshots": [
+      "list_snapshots_api_chart_snapshots_get",
+      "c433f05cd43a544cbb725ef2d43ed488951e3ab85d77458496f118f69190b54d"
+    ],
+    "/research GET /research/api/chart-snapshots/{snapshot_id}": [
+      "snapshot_metadata_api_chart_snapshots__snapshot_id__get",
+      "55c2c2b76243675bced4afc18105e7415cda057f44438db2bbe201f3e324187a"
+    ],
+    "/research GET /research/api/chart-snapshots/{snapshot_id}/image": [
+      "snapshot_image_api_chart_snapshots__snapshot_id__image_get",
+      "31c41d68f4682b6ad0edd14d67df1d1720d564746b6cd34f0e123e52ff7a2e8f"
+    ],
+    "/research GET /research/api/datasets": [
+      "datasets_api_datasets_get",
+      "f9724a3a68917c6dcd5574368bd8661406053db6a4cc0055b8e78195fb0efd8a"
+    ],
+    "/research GET /research/api/datasets/{dataset_id}": [
+      "dataset_detail_api_datasets__dataset_id__get",
+      "e5e4b7fc699392a92244177768c333d04af7462d38cae34277c651e5ff2bd7f4"
+    ],
+    "/research GET /research/api/datasets/{dataset_id}/coverage": [
+      "dataset_coverage_api_datasets__dataset_id__coverage_get",
+      "d2a4bb4d933b5ed8fcad1adf89545e523d900c7073f4dde29d13fa85769ba587"
+    ],
+    "/research GET /research/api/drawings": [
+      "get_drawings_api_drawings_get",
+      "4e6e47ff3a9945186c7110e258e54fe16feb7ef37e201adad4d66d187fc95be6"
+    ],
+    "/research GET /research/api/forex-lab/health": [
+      "health_api_forex_lab_health_get",
+      "b53760f665bb95218a1632b1baac4a952f91e82a218651e7e3a5ca9c5c6cbda7"
+    ],
+    "/research GET /research/api/forex-lab/library": [
+      "templates_api_forex_lab_library_get",
+      "5526a6cef4db210b9b62a6ddcbf561055a028eaa9882feb6a8402e0c73c351c2"
+    ],
+    "/research GET /research/api/forex-lab/notices": [
+      "inbox_api_forex_lab_notices_get",
+      "e51c683a68e90957f1047b720beb2b5c8c6a975fcd2b18ba88a454a0bee91e59"
+    ],
+    "/research GET /research/api/forex-lab/studies": [
+      "studies_api_forex_lab_studies_get",
+      "9b84977457d265a2ba081f1ef7fb95540158ecfae9a014c7c75384c5773d46ab"
+    ],
+    "/research GET /research/api/forex-lab/studies/{key}": [
+      "detail_api_forex_lab_studies__key__get",
+      "93516c79386c0ccd4fbcca6dd2bb9b55fb09669dcb3c53144fbd97c991ac7b7c"
+    ],
+    "/research GET /research/api/forex-lab/studies/{key}/trials/{index}/{candidate}": [
+      "trial_api_forex_lab_studies__key__trials__index___candidate__get",
+      "04c6f7ba8102ece1fa51f2fe722c65192284a48653fec9c22111aa3534b3ece6"
+    ],
+    "/research GET /research/api/forex-lab/watch": [
+      "settings_api_forex_lab_watch_get",
+      "557132c13efaadef08bbd1d4baf3648217cd772a808b1107928ed37bf61dcb15"
+    ],
+    "/research GET /research/api/forex-lab/windows": [
+      "windows_api_forex_lab_windows_get",
+      "d1984fffd3b9fa6ed5120a037d72a8989cbe3d1f33d9888beef6ecd166e552e2"
+    ],
+    "/research GET /research/api/forex/chart": [
+      "preview_api_forex_chart_get",
+      "0d7dc9b8fa69473e5b64104a065dbcfdc5d541180b683edd9dfc4c6def1945bc"
+    ],
+    "/research GET /research/api/forex/coverage": [
+      "coverage_api_forex_coverage_get",
+      "a3f63110604a545672249ed0365e00a7626b6866c9358ac6e9f24042f25fac62"
+    ],
+    "/research GET /research/api/health": [
+      "health_api_health_get",
+      "dba211795d0a5c6a3518573135e08687432633127d6d0ae714c12831eb6f5bdd"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1": [
+      "list_runs_api_historical_strategy_runs_v1_get",
+      "b140b1a2bd39fdf6c4361413d0ca344333876c289861cd6a81d6400bb36adfbf"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/partitions": [
+      "partitions_api_historical_strategy_runs_v1_partitions_get",
+      "d1fccd89f987c8d9652acd5826dd19a18ab63f2a99ba690279c326129922cc15"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/selections": [
+      "selections_api_historical_strategy_runs_v1_selections_get",
+      "9709dbad3887c3d44d409fef96c4cab3212316e86500be5d647670d4e8b354df"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/{run_id}": [
+      "get_run_api_historical_strategy_runs_v1__run_id__get",
+      "4bcd50ad0522766dc1efc007f0c31a46632b4fb819c2bccaea2c1308bbe26f50"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/{run_id}/attempts": [
+      "attempts_api_historical_strategy_runs_v1__run_id__attempts_get",
+      "43f033cc85e955cb216c236aee573d13750b7a5d842fa77d7c13ea1b1156f7c6"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/{run_id}/checkpoint": [
+      "checkpoint_api_historical_strategy_runs_v1__run_id__checkpoint_get",
+      "c4d2cfeb7adb92ac3f4322593657d5e8e8e4ede8e8b49be52b621a3bcc3a3690"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/{run_id}/decisions": [
+      "decisions_api_historical_strategy_runs_v1__run_id__decisions_get",
+      "b951b1700b619b16dc91fc9793bf55902b62ad856fdd8ea6246c0646c0cac5c2"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/{run_id}/decisions/{cutoff}": [
+      "decision_api_historical_strategy_runs_v1__run_id__decisions__cutoff__get",
+      "cdf8c47019d201e069074acf825c2bc77c91a424b60c648e599053cc1f9dc8eb"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id}": [
+      "evidence_api_historical_strategy_runs_v1__run_id__decisions__cutoff__evidence__snapshot___event_id__get",
+      "354a850bfb57e83d764c151d2bf5a9d8db9e7c24c22d1777faed12d3bac39cbb"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id}/chart": [
+      "chart_api_historical_strategy_runs_v1__run_id__decisions__cutoff__evidence__snapshot___event_id__chart_get",
+      "45f12c92a32d792289acb30645a2e7fe160f3ce3b9d4b22d3e50b2627b8be738"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/{run_id}/intents": [
+      "intents_api_historical_strategy_runs_v1__run_id__intents_get",
+      "df424de2521ed166f97de961d56ccbe71ed0b8c62880fbf7d3002aeb8d0ef8d8"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/{run_id}/opportunities": [
+      "opportunities_api_historical_strategy_runs_v1__run_id__opportunities_get",
+      "ad0bc9a5c5aa5dba4a0040768efa7bd14cdf4196b7aed56dc2cbdb184be578b5"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/{run_id}/recorded-replay": [
+      "latest_recorded_replay_api_historical_strategy_runs_v1__run_id__recorded_replay_get",
+      "28750e7c6dc52accef9161a81239efdc51367701c5541b9b337d93ece7d30401"
+    ],
+    "/research GET /research/api/historical-strategy-runs/v1/{run_id}/recorded-sessions": [
+      "recorded_sessions_api_historical_strategy_runs_v1__run_id__recorded_sessions_get",
+      "e7bea34134664a607fbd121c9cbab7df5af8c78d51363fea65a507833343d2b0"
+    ],
+    "/research GET /research/api/indicators": [
+      "definitions_api_indicators_get",
+      "43601edd1d2e3b3e37c60cb676dd653e3694fa10f1c9d514bb2e8ca19f0ad017"
+    ],
+    "/research GET /research/api/indicators/signals": [
+      "signals_api_indicators_signals_get",
+      "2b153475e82cce28f2acaf1af70e1946946522c5267fa2754874ef9c16cb2399"
+    ],
+    "/research GET /research/api/indicators/signals/{event_key}": [
+      "signal_revision_api_indicators_signals__event_key__get",
+      "7d7f8037a9a4c1312e120f9724e0fb14e89e2f52a941906a0df57c2d974fe0ae"
+    ],
+    "/research GET /research/api/indicators/signals/{event_key}/candles": [
+      "signal_candles_api_indicators_signals__event_key__candles_get",
+      "c34065a4dee72d012a1ca589028350970d5ea62402333e7f81b9008c3ae33750"
+    ],
+    "/research GET /research/api/indicators/signals/{event_key}/plans": [
+      "signal_plans_api_indicators_signals__event_key__plans_get",
+      "99cac2af7e66b39aa14783a6741427859a905b58ac6cc821d266f82500a3778c"
+    ],
+    "/research GET /research/api/indicators/smt/alerts": [
+      "smt_alerts_api_indicators_smt_alerts_get",
+      "725dc524c794f1eb6fba4198973f16bd0fa6983a1cf3daa82fa23daf704a1a4c"
+    ],
+    "/research GET /research/api/indicators/smt/history": [
+      "smt_history_api_indicators_smt_history_get",
+      "96ecc45759a57685eec1adafcf8fa7be6d80a5b444cd69d365276fda11156858"
+    ],
+    "/research GET /research/api/indicators/smt/monitor": [
+      "monitor_status_api_indicators_smt_monitor_get",
+      "e46a102c1b3e9adb35a8c8c7b2d11e9e650b65a114663a63bf45e84315abeb9f"
+    ],
+    "/research GET /research/api/journal": [
+      "journal_api_journal_get",
+      "ae0d5da23b04a5c993f7d5727588fd9f46178adabd6adf10fd5c079107edc01f"
+    ],
+    "/research GET /research/api/journal/choices": [
+      "journal_choices_api_journal_choices_get",
+      "074b0f898e56ef699c0d190a491ef9d0581801250d54c32525bb7f6708ff93e5"
+    ],
+    "/research GET /research/api/journal/download": [
+      "journal_download_api_journal_download_get",
+      "f3ccb4811b9ad4c7091032e0bb8c116ed1f79722d7aef0027399b7ca7c9e9258"
+    ],
+    "/research GET /research/api/journal/entries/{entry_id}": [
+      "find_journal_entry_api_journal_entries__entry_id__get",
+      "4c1ce51070be29c32c6c4f9634738fe886d0450860177a5468bf217e57894ca5"
+    ],
+    "/research GET /research/api/journal/page": [
+      "journal_page_api_journal_page_get",
+      "bf30b06c6a321226fef07e1826be8e8349e3cb9663bddc9862a23b2c18cbf879"
+    ],
+    "/research GET /research/api/journal/trade-decisions": [
+      "journal_trade_decisions_api_journal_trade_decisions_get",
+      "b0514bb6b22ff29d0ef958b3c5e23af31a8a84145360dbe20dd2ce2b3bee1980"
+    ],
+    "/research GET /research/api/learning/broker-exercises": [
+      "history_api_learning_broker_exercises_get",
+      "6568aa805ae51769a6ab40ee8f027b6fcf0f65b060bf8c224ceb946dd7a624a2"
+    ],
+    "/research GET /research/api/learning/broker-exercises/{key}": [
+      "replay_api_learning_broker_exercises__key__get",
+      "8957a878ba77988d346409b246f6256f14208004cd3b991ad5800b4af552d1d1"
+    ],
+    "/research GET /research/api/learning/coach": [
+      "overview_api_learning_coach_get",
+      "9ccbdd1e828b0463b6aec539aada2a497619b3f71a09254f5949f0a34a25bf21"
+    ],
+    "/research GET /research/api/learning/coach/{key}/history": [
+      "history_api_learning_coach__key__history_get",
+      "a86e48e1fe961f8d1b5cd7c0e6c171a75a0151ebe606af6dc5836429887375cf"
+    ],
+    "/research GET /research/api/learning/lessons/{lesson_id}": [
+      "lesson_api_learning_lessons__lesson_id__get",
+      "63c5cdd352652311b17fe4c0eccd9f90ebec2b7363888016fa1dbe46bdebbe3d"
+    ],
+    "/research GET /research/api/learning/reviews": [
+      "choices_api_learning_reviews_get",
+      "791bfed707b1066aa814fd3e326daa5a3de20666bdbf97e39d1e0345b52226f5"
+    ],
+    "/research GET /research/api/learning/reviews/{trade}/{version}": [
+      "inspect_api_learning_reviews__trade___version__get",
+      "dc59309fe8a2c64535b3c0ee94fe11b0e522515503a67b388e78558ff5567e7c"
+    ],
+    "/research GET /research/api/market/arrival/capture": [
+      "capture_status_api_market_arrival_capture_get",
+      "bea0e50ee3314624b684b3009fda5941b0c20f8b08e4086d99db07a0cca672f4"
+    ],
+    "/research GET /research/api/market/arrival/manifests": [
+      "manifests_api_market_arrival_manifests_get",
+      "c2d1bff8988365418cbc9e0545d643f3e820bbe54f88905c84a2487b8b80651e"
+    ],
+    "/research GET /research/api/market/arrival/manifests/{manifest_id}": [
+      "manifest_detail_api_market_arrival_manifests__manifest_id__get",
+      "04bf0eda2cd343363f7c1b616e728c8e9a97b143340fd79b887dc69a765ebdaf"
+    ],
+    "/research GET /research/api/market/candles": [
+      "market_candles_api_market_candles_get",
+      "6abb1e9926bbb934bfddbdd9fba9dbb68dd7a331fae743fa872bd7e6b14285f5"
+    ],
+    "/research GET /research/api/market/engine/schedule": [
+      "schedule_api_market_engine_schedule_get",
+      "a813ad79e3867cf4ca20f8f2fea498aa9b56f57ee74408c7bf2640bbd1652697"
+    ],
+    "/research GET /research/api/market/engine/sessions": [
+      "sessions_api_market_engine_sessions_get",
+      "8e90870ce9e399922131e8237d922affce8a1b816fb7ec30d2b1677f33e48475"
+    ],
+    "/research GET /research/api/market/engine/sessions/{key}/archive": [
+      "download_archive_api_market_engine_sessions__key__archive_get",
+      "a94e7068299c94307fef96761d5105906a2cc94c4cbcd754c4edccede6622473"
+    ],
+    "/research GET /research/api/market/engine/sessions/{key}/drill": [
+      "drill_api_market_engine_sessions__key__drill_get",
+      "4f3077c5c69edc11ec783330525deffd637a9e4ba6dbea6f7fc811f4fda8c602"
+    ],
+    "/research GET /research/api/market/engine/sessions/{key}/frame": [
+      "frame_api_market_engine_sessions__key__frame_get",
+      "5811af5171a52f02cdbadde563e433d48edaa04282e932e3400042d0d80895bf"
+    ],
+    "/research GET /research/api/market/engine/sessions/{key}/quality": [
+      "quality_api_market_engine_sessions__key__quality_get",
+      "30c2477e91ea76145bd42bc34b375ce4f57affecc26b7298d91e6b25e69c3389"
+    ],
+    "/research GET /research/api/market/engine/watch/alerts/{alert_id}": [
+      "detail_api_market_engine_watch_alerts__alert_id__get",
+      "72a1465d1992160fe46678f3a88c2af30e79271d9c7f983ae94eb7d5759c1487"
+    ],
+    "/research GET /research/api/market/engine/watch/inbox": [
+      "inbox_api_market_engine_watch_inbox_get",
+      "ea6e65087496b2cb40875b7a54fa33fd377c07f53a4e6b3bc94ee5d133b50edf"
+    ],
+    "/research GET /research/api/market/engine/watch/settings": [
+      "settings_api_market_engine_watch_settings_get",
+      "7d2c80e8a135ff3ef59be25d562559910f1f40a2c834d914fe9e309a204d352b"
+    ],
+    "/research GET /research/api/market/imported-deals": [
+      "imported_deals_api_market_imported_deals_get",
+      "cb31442402106cd04ce9af9a27fdb7951581d8d04e7eafd42c42381d64a271d5"
+    ],
+    "/research GET /research/api/market/mt5/depth": [
+      "broker_depth_api_market_mt5_depth_get",
+      "0422aebda05dace2b0a4822406a4d46641b4d97237885e7bdd9b7b5e38cac521"
+    ],
+    "/research GET /research/api/market/mt5/heartbeat": [
+      "heartbeat_api_market_mt5_heartbeat_get",
+      "43501b6aa0a0be847dcbffb301f55cdd1cbf51f107ec6679ba129525c7d6bef3"
+    ],
+    "/research GET /research/api/market/mt5/heartbeat/history": [
+      "history_api_market_mt5_heartbeat_history_get",
+      "ef09902e6b2c46e0180cd8aa7776da59271feb8fe4f76ceaf63be0404f494d59"
+    ],
+    "/research GET /research/api/market/mt5/stream": [
+      "stream_mt5_market_api_market_mt5_stream_get",
+      "3529cb6bf08b984d99faf7a069531b81e98181353cce66cba88d34f8749759f3"
+    ],
+    "/research GET /research/api/market/mt5/symbols": [
+      "broker_symbols_api_market_mt5_symbols_get",
+      "f40457c08d1cc92d6048dd138ae77444c8a5598c9f2b9df871074861f6b5a4c2"
+    ],
+    "/research GET /research/api/market/quote": [
+      "quote_api_market_quote_get",
+      "aba6c25d064f1ab144e2fc9ae524633a3125382efa9edbb2341b0ac3b01268b1"
+    ],
+    "/research GET /research/api/market/recordings": [
+      "recordings_api_market_recordings_get",
+      "07131e98dfaddba16c8e9b60d39188d08c39ad8ba3fdbf5c596dd9790f6e3efe"
+    ],
+    "/research GET /research/api/market/recordings/{key}": [
+      "inspect_recording_api_market_recordings__key__get",
+      "f69e86bebe5708d44d250f7c59dd70ca06b4fb81c3f38a0e24b746190e9e7acc"
+    ],
+    "/research GET /research/api/market/recordings/{key}/candles": [
+      "recorded_candles_api_market_recordings__key__candles_get",
+      "b92ae40eea4a2cbe3eaf4622294aeecdef7193c6046d80fcc446de53095c50b7"
+    ],
+    "/research GET /research/api/market/recordings/{key}/download": [
+      "download_api_market_recordings__key__download_get",
+      "14202d029ffc5324be7e14995e782d74a0a1ea41db7599fe8b96ae24609eed74"
+    ],
+    "/research GET /research/api/market/recordings/{key}/samples": [
+      "samples_api_market_recordings__key__samples_get",
+      "95bf2c869b395296bd8ef9fe64224d80c46ed909ae985f6dd5e15336ae8fea84"
+    ],
+    "/research GET /research/api/market/recordings/{key}/ticks": [
+      "tick_history_api_market_recordings__key__ticks_get",
+      "45573f30b146d2b0bf1698803a6914bedfb8f06a7105015f215ddc9f0abfb3bb"
+    ],
+    "/research GET /research/api/market/recordings/{key}/windows": [
+      "tick_history_api_market_recordings__key__windows_get",
+      "b1640a5ff207786869cf524d855f8db931304654db404191a79d9a5830f1e580"
+    ],
+    "/research GET /research/api/market/status": [
+      "market_status_api_market_status_get",
+      "d08f35988c116d8215e486062e8e6e1987e861051eca2053c4839490cf08e294"
+    ],
+    "/research GET /research/api/markets/activation": [
+      "status_api_markets_activation_get",
+      "2556f51ca2a9bbf248570b51f00a590024f1476d1cafdeb9139e762314525199"
+    ],
+    "/research GET /research/api/markets/adjust/{key}": [
+      "adjusted_api_markets_adjust__key__get",
+      "bc9a8322e24b1eeb8074b57d1aef888373bdda08f5f56848e68386f146333215"
+    ],
+    "/research GET /research/api/markets/agents": [
+      "snapshot_api_markets_agents_get",
+      "f45c8194fb1772bd4d0e99d27f7f5f89110c03c119150a079ad6a8988b46ecda"
+    ],
+    "/research GET /research/api/markets/agents/chart/{key}": [
+      "chart_api_markets_agents_chart__key__get",
+      "9c0c1b6f9923ece6b6cc1c3d40d118cfb099252dc95ac33b9e79ec26677cf2be"
+    ],
+    "/research GET /research/api/markets/agents/india-paper/{venue}": [
+      "snapshot_api_markets_agents_india_paper__venue__get",
+      "ee6d70a1d7e06dab7a9eb1e97e585397cee10e30e7c2102a63c100c92ee63b6a"
+    ],
+    "/research GET /research/api/markets/agents/live-ai": [
+      "live_ai_api_markets_agents_live_ai_get",
+      "9cfa398989a671d10bbb8bedcfc4ee1935e76a101ba34bd8ebb1a1ae7677f61b"
+    ],
+    "/research GET /research/api/markets/agents/models": [
+      "models_api_markets_agents_models_get",
+      "d24f28810efeab567260fe0fae7cd5064aefb4f8f4cb3e5007706decc09092a5"
+    ],
+    "/research GET /research/api/markets/agents/replay": [
+      "replay_api_markets_agents_replay_get",
+      "71e0edf17509918205d3bd67850f55f9dd523143876ea033b3bac1069bafc747"
+    ],
+    "/research GET /research/api/markets/alerts": [
+      "alerts_api_markets_alerts_get",
+      "5eb22da636587ef5960b293d83f849a7a6381602f6447322edbdc0be34a60027"
+    ],
+    "/research GET /research/api/markets/archive/queue/{job}": [
+      "progress_api_markets_archive_queue__job__get",
+      "baabd7a2028e090f1e48ef90a8498b86a3a026f1d446955fc3887abc297b04dc"
+    ],
+    "/research GET /research/api/markets/candidates": [
+      "history_api_markets_candidates_get",
+      "963ce0d010d5156e7917551b4d01d7911b29f7f9a25f1e206abf0cda7cffe6f9"
+    ],
+    "/research GET /research/api/markets/candidates/example": [
+      "example_api_markets_candidates_example_get",
+      "bcaaf72ad5af963127af4e3e7de2c1a246c6a03a2485142d1fc77400968981ae"
+    ],
+    "/research GET /research/api/markets/candidates/health": [
+      "health_api_markets_candidates_health_get",
+      "2f5c28ea6cb6f7eaa14cac311a771172fc4cfd1d6822b925503883de4fe585ba"
+    ],
+    "/research GET /research/api/markets/candidates/{key}": [
+      "replay_api_markets_candidates__key__get",
+      "37671ca3872a65f85e442d44ca6032eb2e680923d92a58020619bebd8ab5d917"
+    ],
+    "/research GET /research/api/markets/capabilities": [
+      "capabilities_api_markets_capabilities_get",
+      "94f3993fe5c836a73069aa2141fe6753b0ed4887872b738e6d5b19258b45aee2"
+    ],
+    "/research GET /research/api/markets/captures": [
+      "captures_api_markets_captures_get",
+      "e580815952dffb05a9d8b570522b26932ba5a615717b3073c9bc9f6cfc0ec34a"
+    ],
+    "/research GET /research/api/markets/captures/{key}": [
+      "recording_api_markets_captures__key__get",
+      "b40ca4a46321ba704101ca79da87d8300fade71ca2b6acdfb244e480af95f167"
+    ],
+    "/research GET /research/api/markets/captures/{key}/quotes.jsonl": [
+      "download_api_markets_captures__key__quotes_jsonl_get",
+      "399627a7624c47b88efaa64f3d2190fbdf320dc670fc1acbe5e01843f47b9d8b"
+    ],
+    "/research GET /research/api/markets/cash-rules": [
+      "library_api_markets_cash_rules_get",
+      "fa0f985ea9b9f6ea79a98fe4a9f87705462181ff1b779330e56bf6599595c9f2"
+    ],
+    "/research GET /research/api/markets/charts/series": [
+      "series_api_markets_charts_series_get",
+      "465634360ef3308afcb3fa4e3592e918fad6870fbba512a99207bb40e86c7cc2"
+    ],
+    "/research GET /research/api/markets/company-history": [
+      "history_api_markets_company_history_get",
+      "dc4a5b23dd16ecbf56ca107a574a59aaab00cf99c0ba32a1cd25615df7a3f680"
+    ],
+    "/research GET /research/api/markets/company-history/revisions": [
+      "revisions_api_markets_company_history_revisions_get",
+      "1b44764621d5734bf5deb8b8831bb2377778e369511304ae4155516861b28084"
+    ],
+    "/research GET /research/api/markets/daily": [
+      "daily_api_markets_daily_get",
+      "d9a0b000d1f88226ca2a06ad30e0d16704e062351a79d1cada05a82494246b24"
+    ],
+    "/research GET /research/api/markets/daily/catalog": [
+      "catalog_api_markets_daily_catalog_get",
+      "203a54e92bda4e2cbabdf993c88581fee366966c8f69540cc5d6b14e0e7601e7"
+    ],
+    "/research GET /research/api/markets/daily/chart": [
+      "chart_api_markets_daily_chart_get",
+      "57575f0601d91290fb2d6ae5fac70ca0d35959fd732deadf6dd9e09a9d7a079a"
+    ],
+    "/research GET /research/api/markets/daily/forex/latest": [
+      "latest_forex_api_markets_daily_forex_latest_get",
+      "e3122c9c9a653d36511ca97c54b68899ea67656d4c89aff3b929849220e8fe7f"
+    ],
+    "/research GET /research/api/markets/daily/item/{key}": [
+      "item_api_markets_daily_item__key__get",
+      "7a750d583bbeedaef3678fe5cab75f20355fb1494814363a91a8c0d82055428c"
+    ],
+    "/research GET /research/api/markets/daily/journal": [
+      "journal_api_markets_daily_journal_get",
+      "4ae82e50a4d803cea497df72d2c63d3b85075c18406877d47b03d6622282415b"
+    ],
+    "/research GET /research/api/markets/daily/overview": [
+      "overview_api_markets_daily_overview_get",
+      "fffddae47216adbe183ef57279d1923344a8338be21a5c2a5010612131695a48"
+    ],
+    "/research GET /research/api/markets/daily/status": [
+      "status_api_markets_daily_status_get",
+      "9bfee179dc9778cb2b8c76a51efbb094b269edeb8266cd40e4f329b9604465d6"
+    ],
+    "/research GET /research/api/markets/data-center": [
+      "inventory_api_markets_data_center_get",
+      "d9a01d51a2ca521940c0b1e474fd0bc250bfb73ce3995ee135ace16a49f7dc51"
+    ],
+    "/research GET /research/api/markets/drift": [
+      "drift_api_markets_drift_get",
+      "e3faab229939e55abbab2e768a3b04cc9e5381f126984feb1919ac9a370f821b"
+    ],
+    "/research GET /research/api/markets/events": [
+      "timeline_api_markets_events_get",
+      "2e7feaa3f4ed7e469cb78d7432733e56f268194fc448875c7414d1526746b932"
+    ],
+    "/research GET /research/api/markets/events/mobile": [
+      "status_api_markets_events_mobile_get",
+      "b70b11570ea79d96048a3942acb07ee83abf8978462cb2852b62167a653cbd82"
+    ],
+    "/research GET /research/api/markets/events/preferences": [
+      "preferences_api_markets_events_preferences_get",
+      "5b80f2b89f8842ac46b2fdc00c9025f869cb0307f31de039ce4aebd5590adeae"
+    ],
+    "/research GET /research/api/markets/events/{key}": [
+      "events_api_markets_events__key__get",
+      "f4cf9f15256fc421ab91e5a4947311d7812fa94c5e676cae19cd9c4b9eae55d0"
+    ],
+    "/research GET /research/api/markets/explanations": [
+      "explain_api_markets_explanations_get",
+      "74a4348d3ac6a53becc21b045b6c1113d414a68b759e6615235e5018eff0d65e"
+    ],
+    "/research GET /research/api/markets/facts": [
+      "list_facts_api_markets_facts_get",
+      "ab4adaca00ffea27fceebb060623fd80282418f0b66601a040d5ac4a5116200d"
+    ],
+    "/research GET /research/api/markets/features/{key}": [
+      "replay_api_markets_features__key__get",
+      "830a278906d74de2254c4bad866e17c820d6f7bd6e519d5216e7494f2e3596d5"
+    ],
+    "/research GET /research/api/markets/forward": [
+      "forward_accounts_api_markets_forward_get",
+      "da98ff27168c27eaabfdb0fec4484b84da45937fa42adf18125e355018483354"
+    ],
+    "/research GET /research/api/markets/forward/{key}/replay": [
+      "replay_account_api_markets_forward__key__replay_get",
+      "010b6846820056018ab689fcdfeaa104af5315dfffcc73b2fba1efce53af4420"
+    ],
+    "/research GET /research/api/markets/fundamentals/company": [
+      "company_api_markets_fundamentals_company_get",
+      "ce7f720461c26d6320597f1044ce988bbbc404406e14b4437dd98769f69faadc"
+    ],
+    "/research GET /research/api/markets/fundamentals/ratios": [
+      "company_api_markets_fundamentals_ratios_get",
+      "0c93e2ec0bb43bd1afc5f0bb893baa9e46bc26e90b50cf6002aa5a969cd69a32"
+    ],
+    "/research GET /research/api/markets/fundamentals/statements": [
+      "company_api_markets_fundamentals_statements_get",
+      "40063d8fc2da7393cadd5ce7cbcd94a035b03dcf503498b0aab1e202fdbd9baa"
+    ],
+    "/research GET /research/api/markets/history": [
+      "catalog_api_markets_history_get",
+      "4d65b0c79661ad7b13c25ba9e5568bfd9632c10021b83023d12282dabaa75c5f"
+    ],
+    "/research GET /research/api/markets/history/{key}": [
+      "read_api_markets_history__key__get",
+      "6b897d18121de688d8fe1ab9dd3b31fe4bc62a156194b62c93bd5d52bf0599d1"
+    ],
+    "/research GET /research/api/markets/history/{key}/candles.csv": [
+      "candles_api_markets_history__key__candles_csv_get",
+      "f66c1ea82290888d5dc5e1536a246bdda0de6f05cdf246f70d9fd5cf3df69cde"
+    ],
+    "/research GET /research/api/markets/holdings": [
+      "current_api_markets_holdings_get",
+      "1b80416bcfa30e0142bac5764421d2efef4c627e960c010cb32d14bd6c272261"
+    ],
+    "/research GET /research/api/markets/holdings/example": [
+      "example_api_markets_holdings_example_get",
+      "35a8a8a6c886bbf2b0e87380715d40d5e926f732bd45b22b2ae06eec8b7e6f19"
+    ],
+    "/research GET /research/api/markets/indicators/capabilities": [
+      "capabilities_api_markets_indicators_capabilities_get",
+      "ebac70d9317b05785f0306c223f334130e6457b97b9a86551212ac0c068acb17"
+    ],
+    "/research GET /research/api/markets/instruments": [
+      "latest_api_markets_instruments_get",
+      "34ca45966d521e90bf10c8c917eec8e70560a9b852065dc709fbab2bdb637d01"
+    ],
+    "/research GET /research/api/markets/instruments/{key}": [
+      "pinned_api_markets_instruments__key__get",
+      "fdd95582c90912d2f2d1d52e4adfca5ff2095276a6d26a9114418af119b37eca"
+    ],
+    "/research GET /research/api/markets/investment/example": [
+      "example_api_markets_investment_example_get",
+      "32248f0dfc90dd5f753334e71bbef15e6fb0af2f4fea04c28c707973f09b990f"
+    ],
+    "/research GET /research/api/markets/investment/journal": [
+      "journal_api_markets_investment_journal_get",
+      "16fd70031d38e9912c1832d00e067ef90618b3a22a053dc5695bcd18701e5531"
+    ],
+    "/research GET /research/api/markets/kite/status": [
+      "current_api_markets_kite_status_get",
+      "51a3b7caefb482fe0629d9e3822637c2262646f4efff32a72f272fd5f069b538"
+    ],
+    "/research GET /research/api/markets/live/{key}": [
+      "live_api_markets_live__key__get",
+      "2c37fb3cc0877df55aa35c3fce04ab8414f67a0a5a9d3fb5cc31ce5e9e4a32a6"
+    ],
+    "/research GET /research/api/markets/membership": [
+      "members_api_markets_membership_get",
+      "96fdad04e8620480f87249cba99d018d3aa8a125717b9087a397a382694a9133"
+    ],
+    "/research GET /research/api/markets/methods": [
+      "search_api_markets_methods_get",
+      "c8ac3fbc61081642e135d5c8955411bf3b8787ba09d74b3eec31fbc2cc01c0cc"
+    ],
+    "/research GET /research/api/markets/methods/coverage": [
+      "coverage_api_markets_methods_coverage_get",
+      "8f1602030220a314a2caddd2cb2db0ceb6f63569bf5fb3885e4253802554eef7"
+    ],
+    "/research GET /research/api/markets/methods/indicator-demo": [
+      "indicator_demo_api_markets_methods_indicator_demo_get",
+      "ae10c98190ac65d5c412b506542bc7d043566694b438603a9883a843920f4e49"
+    ],
+    "/research GET /research/api/markets/methods/lesson": [
+      "detail_api_markets_methods_lesson_get",
+      "a0bb77db63a8eaa8f8b387a57e64bf25e1c336787c70e3b1ebd519860f92b97d"
+    ],
+    "/research GET /research/api/markets/methods/notes": [
+      "history_api_markets_methods_notes_get",
+      "dabae144a002f47c1796f5a9faa2825f5313001613d7d11fd963cb4603b5421b"
+    ],
+    "/research GET /research/api/markets/methods/notes/{key}": [
+      "reopen_api_markets_methods_notes__key__get",
+      "ee5c49af0fa3612a5831ba06c8f0fd584e63d1da3925f4effdeae9650a01fc82"
+    ],
+    "/research GET /research/api/markets/methods/practice": [
+      "catalog_api_markets_methods_practice_get",
+      "814e48ac8053bec268ad550c307af93a273e98d8875552ac3483f4f454e78099"
+    ],
+    "/research GET /research/api/markets/methods/practice/frame": [
+      "sample_api_markets_methods_practice_frame_get",
+      "e530802dc6166569110ba9190f3dce661170535f70a3c177dec138d422deba18"
+    ],
+    "/research GET /research/api/markets/methods/practice/history": [
+      "history_api_markets_methods_practice_history_get",
+      "6009f8c6b2d22221210f2b3e73c133f4b00594881b7131ae57f4cb896e084351"
+    ],
+    "/research GET /research/api/markets/methods/practice/history/{key}": [
+      "rewind_api_markets_methods_practice_history__key__get",
+      "e8b795ae1c50434d150b98579100caf8aa098e4be8af345e8543c5cad5f5278f"
+    ],
+    "/research GET /research/api/markets/methods/practice/observe": [
+      "observe_api_markets_methods_practice_observe_get",
+      "e5bda9e1632f47c034e64aeee88ebe8364f2aa3532c42d34c75488cdf509b4bb"
+    ],
+    "/research GET /research/api/markets/methods/quiz": [
+      "question_api_markets_methods_quiz_get",
+      "41f268f5436a1e59e35b9710b9ab186f05e48a8713f304913c2692cd94da78f9"
+    ],
+    "/research GET /research/api/markets/paper-charts": [
+      "charts_api_markets_paper_charts_get",
+      "f071ca444c96eee5272dd02d313ed8a59ea1839c78804f187c1bb7b3026c313c"
+    ],
+    "/research GET /research/api/markets/paper-controls": [
+      "status_api_markets_paper_controls_get",
+      "aa8ec4797ce75edaaa9a8d4747843b6f4ab8a355cff4bb849b57a19fc0fee391"
+    ],
+    "/research GET /research/api/markets/paper/lock": [
+      "lock_status_api_markets_paper_lock_get",
+      "dad36cc36bbb9dae61326a9de1114a3a7cf0b2d58d4078b57373350e296d3d94"
+    ],
+    "/research GET /research/api/markets/preferences": [
+      "preferences_api_markets_preferences_get",
+      "9bd90e36d3ffe4e1f96c768fd4dec14024a83fc61480e1149aab6c877164cea9"
+    ],
+    "/research GET /research/api/markets/premarket": [
+      "premarket_api_markets_premarket_get",
+      "d729003faea983f05486b2a1565e211ec924eb86e08c88c31cddcd1b7bc8862d"
+    ],
+    "/research GET /research/api/markets/progress": [
+      "report_api_markets_progress_get",
+      "b0351f44d94a78deedd79424200a92e8f4fcce96916a99db5450a2dbf5fe3e9b"
+    ],
+    "/research GET /research/api/markets/reports": [
+      "reports_api_markets_reports_get",
+      "a205027a80d98137acbbc966af996cdf4209ca72bea406e45113f7ca82c60995"
+    ],
+    "/research GET /research/api/markets/reports/{key}": [
+      "report_api_markets_reports__key__get",
+      "259e0c1876bd7ca22f8dc828319c8c489c72bc83a39b1d9097aa810da2b23def"
+    ],
+    "/research GET /research/api/markets/research-lab": [
+      "catalog_api_markets_research_lab_get",
+      "cb0f3835f675cc18c6f75d5db64e7a5927b29caaec6061bb38275a7c7bbd5620"
+    ],
+    "/research GET /research/api/markets/research-lab/coverage/{venue}/{key}": [
+      "saved_coverage_api_markets_research_lab_coverage__venue___key__get",
+      "2fcd4bc1878be9f48c49751433f84cf1207ca583e28480a492909b0a6275c875"
+    ],
+    "/research GET /research/api/markets/research-lab/coverage/{venue}/{key}/signals": [
+      "signal_windows_api_markets_research_lab_coverage__venue___key__signals_get",
+      "626a512e3e0bdfc7650cdf525adcc65c88ec3ce3dc7dcbadccb0ca00e884c1bf"
+    ],
+    "/research GET /research/api/markets/research-lab/experiments/{key}": [
+      "journal_api_markets_research_lab_experiments__key__get",
+      "e8718f134df2a1296d5d455cd4628797bf4c18a403c1db0a6ad269bec8c254f4"
+    ],
+    "/research GET /research/api/markets/research-lab/practice-v2/{key}": [
+      "resume_api_markets_research_lab_practice_v2__key__get",
+      "73bab89c4e7ed0eb3b82573234c61b2104fd02659c67c5d3d9137a121329d55d"
+    ],
+    "/research GET /research/api/markets/research-lab/snapshot/{venue}/{key}": [
+      "saved_review_api_markets_research_lab_snapshot__venue___key__get",
+      "dd40539f4d82665ff5718ed107aaf17aa13478ec6e593727ccdca2a6dddb500f"
+    ],
+    "/research GET /research/api/markets/research-lab/{venue}/{key}": [
+      "report_api_markets_research_lab__venue___key__get",
+      "07db43d1c4f6f31f8c5e1bee51fa45de7b2c7bd4ffea8df5e2feaeed8e72ca6e"
+    ],
+    "/research GET /research/api/markets/research-lab/{venue}/{key}/window": [
+      "window_api_markets_research_lab__venue___key__window_get",
+      "9f1ac876c37521a748b8458232f75782917c4ebb1ced81d3823620ca4de40f6c"
+    ],
+    "/research GET /research/api/markets/rolling": [
+      "status_api_markets_rolling_get",
+      "d82c864ddbdf9d6b34dfeae632874c02c20f15d41e426517146f0fa518c58fde"
+    ],
+    "/research GET /research/api/markets/rolling/{stream_id}": [
+      "replay_api_markets_rolling__stream_id__get",
+      "51ced1f2ae213a7e995d1a0359e00feff2ad7a672c1d0c2584d13b4231778386"
+    ],
+    "/research GET /research/api/markets/schedule": [
+      "status_api_markets_schedule_get",
+      "cfd8e55119a983f4f6b7614baacbb730a9b4575232546b44a6ac29bf37fc7cd3"
+    ],
+    "/research GET /research/api/markets/selection": [
+      "history_api_markets_selection_get",
+      "897c6d99df2bf31433ece0a0a63b816215ed61319d1e85b7e521ccc04f8f6426"
+    ],
+    "/research GET /research/api/markets/selection/example": [
+      "example_api_markets_selection_example_get",
+      "4b5f1e454465ab2d55585e10c4ecc6cb7d93635cc824ef3f6f42a91baa77772a"
+    ],
+    "/research GET /research/api/markets/selection/health": [
+      "health_api_markets_selection_health_get",
+      "9c2d8e075a1df5feae5520087797c9a3f210924949f47004266e9c30a2338e38"
+    ],
+    "/research GET /research/api/markets/selection/{key}": [
+      "detail_api_markets_selection__key__get",
+      "63c6797ac3cbe4a7030be5cc7d22b246c871ada3294ea3123b1f34e95c1e0408"
+    ],
+    "/research GET /research/api/markets/sessions": [
+      "sessions_api_markets_sessions_get",
+      "2aa4f0d4f3e39e1d21d51daba7f060204d217c15c33413f4100348d2d0bfa8ac"
+    ],
+    "/research GET /research/api/markets/shadow": [
+      "history_api_markets_shadow_get",
+      "c57672ec82755575fe73f0a964a1a623e081f18c9f9bb3aab5063a2c465c9d79"
+    ],
+    "/research GET /research/api/markets/shadow/example": [
+      "example_api_markets_shadow_example_get",
+      "4ad15332f7e889f3a151aa17de4bd3452330213ac31abe6214c972bfc5ccd0d1"
+    ],
+    "/research GET /research/api/markets/shadow/health": [
+      "health_api_markets_shadow_health_get",
+      "575e133e498962bf2358642b90c82189a268dfc1f578fac9b5636e7aab689a07"
+    ],
+    "/research GET /research/api/markets/shadow/{key}": [
+      "detail_api_markets_shadow__key__get",
+      "2258627fbb41f3855597eff9be09e7010306322e77ce01f341d5136f4a89d16e"
+    ],
+    "/research GET /research/api/markets/strategies/compatibility": [
+      "compatibility_api_markets_strategies_compatibility_get",
+      "c28823843fb8df4dfd8cb59b9a75d42a011d0a6743493f0ed54f55083b6c4ec6"
+    ],
+    "/research GET /research/api/markets/strategies/parity": [
+      "report_api_markets_strategies_parity_get",
+      "87da45233a4dc53596b504a2cb0e1ac4846061ccc96e9e13e076842cbb48a207"
+    ],
+    "/research GET /research/api/markets/studies/{key}": [
+      "reviews_api_markets_studies__key__get",
+      "6e1a5cb2ba0d0978c85326fb4994ce4a7bc18cb2ce2ab5edd8f3377b72fa9da8"
+    ],
+    "/research GET /research/api/markets/surveillance": [
+      "status_api_markets_surveillance_get",
+      "b0a62976b13242db82ee29d7561860b2a0f906efaff76ff6e357df775f7d3830"
+    ],
+    "/research GET /research/api/markets/tickets": [
+      "list_tickets_api_markets_tickets_get",
+      "edd58838d8e6ea6687c0d0f297e333a72f8b27947c66789de183b04d95cc0b1b"
+    ],
+    "/research GET /research/api/markets/trends": [
+      "trends_api_markets_trends_get",
+      "3f6ccddca99a57fb0eaa9de853074cd97f30833155f55a4a9c7bd8b16d045202"
+    ],
+    "/research GET /research/api/markets/upstox/status": [
+      "current_api_markets_upstox_status_get",
+      "f291a28b86e092caa02852e32711cdf147378bbd31c1a5ec67335575c768922c"
+    ],
+    "/research GET /research/api/markets/walk": [
+      "history_api_markets_walk_get",
+      "f069af704cb2bbb04ddbe27340184e99217d2edf0c321b036b60a691a6eb0fc0"
+    ],
+    "/research GET /research/api/markets/walk/example": [
+      "example_api_markets_walk_example_get",
+      "f996244969b412c01513544a516a22d9ffc0bcfc2fbea5a342f944b6ea85227c"
+    ],
+    "/research GET /research/api/markets/walk/{key}": [
+      "detail_api_markets_walk__key__get",
+      "f5f408bae697207f90fbaef0462da36337f122784adce8d4c6d24094e73af042"
+    ],
+    "/research GET /research/api/markets/watchlists": [
+      "saved_api_markets_watchlists_get",
+      "4876965df411eb4f77fac90dd94e525d8801aa133cea51aabc66adad50ca23eb"
+    ],
+    "/research GET /research/api/midnight-continuation/{symbol}/{day}/adaptive": [
+      "continuation_api_midnight_continuation__symbol___day__adaptive_get",
+      "fbb93395883038403e4a8e589b8e268f734bc7708d385976c39383aa0b0892c4"
+    ],
+    "/research GET /research/api/midnight-monitor/performance": [
+      "performance_api_midnight_monitor_performance_get",
+      "34ab98eed51497237e3b58223f92a3dc8a8ae40db8c33310913ef28b0925a367"
+    ],
+    "/research GET /research/api/midnight-regime/performance": [
+      "performance_api_midnight_regime_performance_get",
+      "a2ef642f78f1a11d8d051183b9f8b4e67b7a4e9bd95686fd2eac7fe3770b57c0"
+    ],
+    "/research GET /research/api/midnight-regime/{symbol}/{day}/adaptive": [
+      "regime_replay_api_midnight_regime__symbol___day__adaptive_get",
+      "c3a6fa3ed9b4e0c54771e237f9c9f00679315e2e51b0230ec81d9bcd87eff7da"
+    ],
+    "/research GET /research/api/midnight-strategy-plan/draft": [
+      "midnight_plan_draft_api_midnight_strategy_plan_draft_get",
+      "1166243ae5b522662a04d8d68be1ae21adf2ea990b090e7a0aa16806e1ccc2fb"
+    ],
+    "/research GET /research/api/midnight/learning": [
+      "learning_api_midnight_learning_get",
+      "d9a436e6922389498f4e283baeb4e365f764574aa453159e013671c59043b292"
+    ],
+    "/research GET /research/api/midnight/runs": [
+      "available_runs_api_midnight_runs_get",
+      "7def128ed683c7a0b209fbaef9f6b3c4e937b70dc3145999b05667dc72435428"
+    ],
+    "/research GET /research/api/midnight/{symbol}/{day}/{variant}": [
+      "replay_api_midnight__symbol___day___variant__get",
+      "132d24533ffcb103a6fdf153761ea685296830a6c0120b39024399dda9a536de"
+    ],
+    "/research GET /research/api/month-replay/{month}": [
+      "inspect_api_month_replay__month__get",
+      "a34de873f322155b8ce2076d9d73e720a9651593ecd14227b5efd37a3e80555b"
+    ],
+    "/research GET /research/api/month-replay/{month}/{session}/packages": [
+      "package_history_api_month_replay__month___session__packages_get",
+      "d50592c56db9a4562adccf0cc5144461863cebc8490df9230e01afea1d62f535"
+    ],
+    "/research GET /research/api/month-replay/{month}/{session}/quote": [
+      "source_quote_api_month_replay__month___session__quote_get",
+      "7d8434876cb4ac528a23da6cdf418eb14247c40ab15e23d0a085bfd7dc697119"
+    ],
+    "/research GET /research/api/month-replay/{month}/{session}/steps": [
+      "receipts_api_month_replay__month___session__steps_get",
+      "dfe250beced7617df2df1cc0ad207e90e5426e3690e51a15d78d07b920dddf7d"
+    ],
+    "/research GET /research/api/operations/health": [
+      "health_api_operations_health_get",
+      "a0311f3b7072bdc25609ba901cfc483f181b096601360902710d9308d682ae7f"
+    ],
+    "/research GET /research/api/operations/jobs": [
+      "jobs_api_operations_jobs_get",
+      "ed814a31fb9cbbfdbcd12e0ab167981e3d6c96a785fb58a1889d13c0269718b6"
+    ],
+    "/research GET /research/api/operations/settings": [
+      "settings_api_operations_settings_get",
+      "d5619f4495170444cb1851ac24903949620f10f0dca9ad1a2099175b32637768"
+    ],
+    "/research GET /research/api/overview": [
+      "overview_api_overview_get",
+      "e07d3439bdf4da7b1c6eb352028d4be94a45d9523c48e90debcb6ac3f3baa860"
+    ],
+    "/research GET /research/api/paper/execution-studies": [
+      "history_api_paper_execution_studies_get",
+      "bc79bd0970eecfbfb056fd1c56d8117834a0b19b7ab8c6907310f77783a8ae90"
+    ],
+    "/research GET /research/api/paper/execution-studies/{digest}": [
+      "reproduce_api_paper_execution_studies__digest__get",
+      "fc2bd28c4e801969262963e3de7406bafbf7a118986441ea2b079d38df0ecbb1"
+    ],
+    "/research GET /research/api/paper/forward": [
+      "accounts_api_paper_forward_get",
+      "86c48ed7d6e4c99965d05df0c2eff97a03364fcce11e1f30455162f5d0dbf91f"
+    ],
+    "/research GET /research/api/paper/forward/review/accounts": [
+      "accounts_api_paper_forward_review_accounts_get",
+      "5bafba53d9169610af94cbb75b997c365a04802abd33e21d017c5ccd1b8d3d83"
+    ],
+    "/research GET /research/api/paper/forward/sources": [
+      "sources_api_paper_forward_sources_get",
+      "4778d93f631adecb58051b28c9d8d11a6f676e68f6db9182db9dafd307e7647a"
+    ],
+    "/research GET /research/api/paper/forward/template": [
+      "template_api_paper_forward_template_get",
+      "9335ca8644d728b98ccbf02f758a6d55e31d8aee617890e8cf35ad6681c7707e"
+    ],
+    "/research GET /research/api/paper/forward/{key}": [
+      "detail_api_paper_forward__key__get",
+      "6b34faf08f2285fe014176785546dad283f1e1b91f5f91303f91c47b734095c8"
+    ],
+    "/research GET /research/api/paper/forward/{key}/events": [
+      "events_api_paper_forward__key__events_get",
+      "f55ad891d0596810b8f4de3f2d22fd2b38246146186b3e68e199c965a132ba33"
+    ],
+    "/research GET /research/api/paper/plans/{trade}": [
+      "review_api_paper_plans__trade__get",
+      "3fa8ff5f561d13cde5f87173321ff84b79525c162ea571ca162490f8b9e71065"
+    ],
+    "/research GET /research/api/paper/plans/{trade}/fills/{fill_id}": [
+      "fill_receipt_api_paper_plans__trade__fills__fill_id__get",
+      "f3a3c2b8ef5526abf1e2aa62cf06f23aac5fb00b84af262e72bba7263db46532"
+    ],
+    "/research GET /research/api/paper/portfolios": [
+      "index_api_paper_portfolios_get",
+      "702b367d8940ed9a2e807621cc0caeffd205121a883f32bdf1cd761c84651a3c"
+    ],
+    "/research GET /research/api/paper/portfolios/sources": [
+      "sources_api_paper_portfolios_sources_get",
+      "d52b10df1d64300b2378858967c6fafb5da030917a5fca3ee9902db59899777c"
+    ],
+    "/research GET /research/api/paper/portfolios/template": [
+      "template_api_paper_portfolios_template_get",
+      "00b0d034e573bda2903c9acf9885ed9fe0c3ab14f144ef866cfb5bf2f6da60cd"
+    ],
+    "/research GET /research/api/paper/portfolios/{key}": [
+      "detail_api_paper_portfolios__key__get",
+      "b6bff5b24c93aea5df91cad019f3ddbc14fbcfcb33c20d98cb5741a98bec91d5"
+    ],
+    "/research GET /research/api/paper/portfolios/{key}/events": [
+      "history_api_paper_portfolios__key__events_get",
+      "e34c9dc28eebf2f2c7d28ef50a59b230b77c49d6caf0e943569486ed2261d6b0"
+    ],
+    "/research GET /research/api/paper/portfolios/{key}/events/{seq}": [
+      "evidence_api_paper_portfolios__key__events__seq__get",
+      "08d5fc3c9301f4537f0da49b3ae8d78f84decfe65f98425fc2e262329666e817"
+    ],
+    "/research GET /research/api/replay/last-checkpoint": [
+      "last_forex_checkpoint_api_replay_last_checkpoint_get",
+      "4595bd489000eb8366d791587c903cdb2d4669648dd301e47bcaa4a93fb21e80"
+    ],
+    "/research GET /research/api/replay/sessions": [
+      "list_replays_api_replay_sessions_get",
+      "a257aad4c38269864a9314dd2dbe83ca13dc69e31b153c20d4511b067458280e"
+    ],
+    "/research GET /research/api/replay/sessions/{session_id}": [
+      "replay_session_api_replay_sessions__session_id__get",
+      "1dab78d801198797f32e8d4a55c5c0e81afb844b687afcd77bc87fcd4d440219"
+    ],
+    "/research GET /research/api/replay/sessions/{session_id}/confluence": [
+      "replay_confluence_api_replay_sessions__session_id__confluence_get",
+      "85ab059cc4404d641f262a95ebc1e771c6b3e730c2fb7a3787eac75c49af6854"
+    ],
+    "/research GET /research/api/replay/sessions/{session_id}/confluence/receipts": [
+      "saved_replay_confluence_api_replay_sessions__session_id__confluence_receipts_get",
+      "c799683e939412833b381f71309b55ef9a0b8e9990f86325a553409456988443"
+    ],
+    "/research GET /research/api/replay/sessions/{session_id}/crt": [
+      "replay_crt_api_replay_sessions__session_id__crt_get",
+      "6f934c3b0b4b9dcd4eba892e35a036eb4c9854e25ffc13b1fd767f4322c996e8"
+    ],
+    "/research GET /research/api/replay/sessions/{session_id}/higher-timeframe": [
+      "replay_higher_timeframe_api_replay_sessions__session_id__higher_timeframe_get",
+      "fda7d1758d8751aeb2c76923754041399bdd5f3343dec536c0ccf0707e821fb6"
+    ],
+    "/research GET /research/api/replay/sessions/{session_id}/london-range": [
+      "london_range_api_replay_sessions__session_id__london_range_get",
+      "2b05c6f401ed88117ca4b2e5da43eee4279c8180ac5273245d11de5f9637ed56"
+    ],
+    "/research GET /research/api/replay/sessions/{session_id}/london-setup": [
+      "replay_london_setup_api_replay_sessions__session_id__london_setup_get",
+      "29553d314754d86312d71e5b7f956fb6673e8a79a0104c68d20845331bd194c5"
+    ],
+    "/research GET /research/api/replay/sessions/{session_id}/structure-liquidity": [
+      "replay_structure_liquidity_api_replay_sessions__session_id__structure_liquidity_get",
+      "5c1b8dfa0f7bdf1780bd5e5ad9199627854ad99c4f4b5452d8564abd5d9a67c5"
+    ],
+    "/research GET /research/api/replay/sessions/{session_id}/zones": [
+      "replay_zones_api_replay_sessions__session_id__zones_get",
+      "23e3bc4d95961495f10feaccfaa1fca1e98306a9644c983de70a3702a830dfb1"
+    ],
+    "/research GET /research/api/statements": [
+      "versions_api_statements_get",
+      "3c83d5601646d352b167cafec76f8d82522453bb2cd45057722e4e146bfb521f"
+    ],
+    "/research GET /research/api/statements/{identity}": [
+      "detail_api_statements__identity__get",
+      "ef8dd449fd6f48c91421508d389183d6e80fad2955ec8634be7099b2bc032fae"
+    ],
+    "/research GET /research/api/statements/{identity}/evidence": [
+      "evidence_api_statements__identity__evidence_get",
+      "1d50ddaec36ecde5ac9812b73a77027654a86296b90ad876ebf411851c12bbe7"
+    ],
+    "/research GET /research/api/statements/{identity}/rows": [
+      "traces_api_statements__identity__rows_get",
+      "f9464f171f98e0a78c7386acb28e09615d8bb6f0d85cbd8142bcf6c41bc6c0a4"
+    ],
+    "/research GET /research/api/strategies/v1": [
+      "strategy_list_api_strategies_v1_get",
+      "11d3586c4ccf2041c1d4f9212bd18896bf48e4267d40b723ca6fe5967e9a6a70"
+    ],
+    "/research GET /research/api/strategies/v1/capabilities": [
+      "capabilities_api_strategies_v1_capabilities_get",
+      "ada27eec4a14aac0cf338133d344d17ef5c7c12202af2f8255bb6cd2258c5ab4"
+    ],
+    "/research GET /research/api/strategies/v1/templates": [
+      "templates_api_strategies_v1_templates_get",
+      "df5f56f0a9f5a1eb76a92027db3a602e1c25cb9b69dc063a231322d622e08e05"
+    ],
+    "/research GET /research/api/strategies/v1/{strategy_id}": [
+      "read_strategy_api_strategies_v1__strategy_id__get",
+      "1b6cf0a6f702e854762135cb30734a2da566dd1bc311921471598de37091d83f"
+    ],
+    "/research GET /research/api/strategies/v1/{strategy_id}/compare": [
+      "compare_api_strategies_v1__strategy_id__compare_get",
+      "4ba1db15294111f934bfeec964ea99a6f9cc9b30c80d808dd83acafbd6e952d1"
+    ],
+    "/research GET /research/api/strategies/v1/{strategy_id}/history": [
+      "history_api_strategies_v1__strategy_id__history_get",
+      "5f6b1bbdc302165d274355f53b651898c9c4a5773fcb5176a852eaf084b50df5"
+    ],
+    "/research GET /research/api/strategies/v1/{strategy_id}/midnight-live": [
+      "live_run_api_strategies_v1__strategy_id__midnight_live_get",
+      "b98e8c3f6db776686325ba9da76e1adeaca73d58b7d2e850582130a3a8769d15"
+    ],
+    "/research GET /research/api/strategies/v1/{strategy_id}/midnight-runs": [
+      "runs_api_strategies_v1__strategy_id__midnight_runs_get",
+      "4bb7db7898b149860f6ab9a5e1ae337a4667d6b8a3f0667e6aaab107d00fe1d4"
+    ],
+    "/research GET /research/api/strategies/v1/{strategy_id}/midnight-runs/{run_id}": [
+      "get_run_api_strategies_v1__strategy_id__midnight_runs__run_id__get",
+      "295f95704483b75e2851aa935626a937b49acf7a8e84031cf374a57b5b30eaee"
+    ],
+    "/research GET /research/api/strategies/v1/{strategy_id}/midnight-runs/{run_id}/replay": [
+      "replay_api_strategies_v1__strategy_id__midnight_runs__run_id__replay_get",
+      "3ae80fad7891e84ae2ed87b8b6ca7e9f59121b77cb4c5ee7e791e2a89fa3d6fb"
+    ],
+    "/research GET /research/api/strategy-evaluations/v1/runs": [
+      "evaluation_runs_api_strategy_evaluations_v1_runs_get",
+      "b7b5394b3a00b4c35ec88ea1a94181e68a28de7325809a66e3136470b6adab08"
+    ],
+    "/research GET /research/api/strategy-evaluations/v1/selections": [
+      "selections_api_strategy_evaluations_v1_selections_get",
+      "7e70f3a37ae5fa20a2c1515978c2282dc492a396d2cf9ca202847424629d04fb"
+    ],
+    "/research GET /research/api/strategy-evaluations/v1/{run_id}": [
+      "get_evaluation_api_strategy_evaluations_v1__run_id__get",
+      "f37693c82a4f0341b2d231a1f61f40e505a9ccf5cf5f91b3ee6dd923351e43dd"
+    ],
+    "/research GET /research/api/strategy-evaluations/v1/{run_id}/attempts/{attempt_id}": [
+      "get_attempt_api_strategy_evaluations_v1__run_id__attempts__attempt_id__get",
+      "5cbe0c56e63b7ee1f34d9c8927efa3d2ffac23dc99fefc35454fcce5e2315ee4"
+    ],
+    "/research GET /research/api/strategy-evaluations/v1/{run_id}/decisions": [
+      "decisions_api_strategy_evaluations_v1__run_id__decisions_get",
+      "1f10e8b8938622b114cf7a698152392e042b652ae60bc24b57a9e2a0cfeef0a6"
+    ],
+    "/research GET /research/api/strategy-evaluations/v1/{run_id}/decisions/{cutoff}": [
+      "get_decision_api_strategy_evaluations_v1__run_id__decisions__cutoff__get",
+      "cae01fabc1a31ec22806f2e1ff40b8b75244151c2bb9d5dc23b133c114b57870"
+    ],
+    "/research GET /research/api/strategy-evaluations/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id}": [
+      "get_evidence_api_strategy_evaluations_v1__run_id__decisions__cutoff__evidence__snapshot___event_id__get",
+      "a389a5b78d708f6a34ae37fc0dbe6e7b62bc0b1cb63236bca57fab222741e3dd"
+    ],
+    "/research GET /research/api/strategy-evaluations/v1/{run_id}/decisions/{cutoff}/evidence/{snapshot}/{event_id}/chart": [
+      "evidence_chart_api_strategy_evaluations_v1__run_id__decisions__cutoff__evidence__snapshot___event_id__chart_get",
+      "4d4bdfb26e8fc6a1c021b30e4474e021da3237c06ace1247bd093d1071bf46b4"
+    ],
+    "/research GET /research/api/three-candle-crt/examples": [
+      "examples_api_three_candle_crt_examples_get",
+      "284cd5374d4ae96d582ae847c14ac3768f44ffbcbecf7ca9c9fa0951b7cbe8bf"
+    ],
+    "/research GET /research/api/three-candle-crt/forward": [
+      "status_api_three_candle_crt_forward_get",
+      "4e285530eddb3a73a5b6887f5bd2327aa6872b999a4c8dc307f136464f4d3ee1"
+    ],
+    "/research GET /research/api/trades": [
+      "trades_api_trades_get",
+      "10cc8d30ba4d5271c6e25fb7ea2d399a8d7747dd0a6a76d3668ee000996d41b0"
+    ],
+    "/research GET /research/api/trades/{uid}": [
+      "detail_api_trades__uid__get",
+      "a55fa80ae2f093e88c79abf30a46471e754859182da6412b712173d7b1c143fc"
+    ],
+    "/research GET /research/api/workspace/search": [
+      "search_workspace_api_workspace_search_get",
+      "7273cdbb9fb9a5d5f1139e6816d8fbb45975099cb502a512a8f0ddb00463c725"
+    ],
+    "/research POST /research/api/ai/exports/{uid}": [
+      "create_export_api_ai_exports__uid__post",
+      "512bb555b8648e1116123abe96d5ca9b56a67b161bf2a617e9e69abc604ab247"
+    ],
+    "/research POST /research/api/ai/reviews": [
+      "import_review_api_ai_reviews_post",
+      "4d038659e05e05141f44516bafdbcc5183324e3fea898eef896a40d6bbd97340"
+    ],
+    "/research POST /research/api/ai/reviews/{review_id}/decisions": [
+      "append_decision_api_ai_reviews__review_id__decisions_post",
+      "66f965bc89889e9d96b3255a21a36f0a35e7fef8ca89cf9aa03416351fd46f8d"
+    ],
+    "/research POST /research/api/automation/compatibility": [
+      "compatibility_api_automation_compatibility_post",
+      "09b473a5c99ebc7fa504fdf78182531b6e51c333c7decf27ca4ef36e57893014"
+    ],
+    "/research POST /research/api/automation/decisions/{key}/draft": [
+      "preview_api_automation_decisions__key__draft_post",
+      "ad3e18f072cc19ec983a4a82f68a2e358df99c96feb8167cc684c73380d4841e"
+    ],
+    "/research POST /research/api/automation/decisions/{key}/resolve": [
+      "resolve_api_automation_decisions__key__resolve_post",
+      "d01994170e8f7c66fdb7b1bb498dae2e0132387f88adb1e8fc30971467e40aa2"
+    ],
+    "/research POST /research/api/automation/policy": [
+      "configure_api_automation_policy_post",
+      "d6b7c9a54c64cdfe57b46e5d767c79a4d626624b139d5e224d8fe868211ebad6"
+    ],
+    "/research POST /research/api/automation/runs": [
+      "start_api_automation_runs_post",
+      "6965850f044675e50b6d43fff685781ec1bf1123771b0454a98f9115e8995f50"
+    ],
+    "/research POST /research/api/automation/runs/{key}/compare": [
+      "scan_matching_api_automation_runs__key__compare_post",
+      "67be19f0a85b069169cb72d12ceb6323604139b15e7bcf80e05a3ebc57bd570e"
+    ],
+    "/research POST /research/api/automation/runs/{key}/control": [
+      "control_api_automation_runs__key__control_post",
+      "67a5d1ed700ac9cccf04070675328ee896045f8751772d2c4ff833f6e734895a"
+    ],
+    "/research POST /research/api/backtest/runs": [
+      "save_backtest_api_backtest_runs_post",
+      "1cf567e02a55394cbb16be28b28e2beead24d60c945ecbad29508289a6a7f99e"
+    ],
+    "/research POST /research/api/chart-snapshots": [
+      "create_snapshot_api_chart_snapshots_post",
+      "97c6cfb61bde83d3e0237ba834f101e7346d3c3030a4f8fc119c2453deffb800"
+    ],
+    "/research POST /research/api/drawings": [
+      "save_drawings_api_drawings_post",
+      "0c2097a9e84fed5d36f43d4531ac2c06ce89deb319239ec4fef9ad738f8decce"
+    ],
+    "/research POST /research/api/forex-lab/notices/{number}/ack": [
+      "acknowledge_api_forex_lab_notices__number__ack_post",
+      "062dc14b07abb242a6d0b1963a443519cae01ea788228e6b6780bb33f191bde3"
+    ],
+    "/research POST /research/api/forex-lab/studies": [
+      "submit_api_forex_lab_studies_post",
+      "5fc62e4609ee88862d0adfefe04acc83f630d4c29c3f7743ff486c934d97d826"
+    ],
+    "/research POST /research/api/forex-lab/studies/{key}/control": [
+      "control_api_forex_lab_studies__key__control_post",
+      "4b827ce00da17bf657d0366fb1ace900b5c9c3394ca94cd9343465800c734cb0"
+    ],
+    "/research POST /research/api/forex-lab/studies/{key}/lessons": [
+      "lesson_api_forex_lab_studies__key__lessons_post",
+      "5a33e2ebae1a2d1c82255238fce3dbfdecfa883295e81e825f03f25e199b1cab"
+    ],
+    "/research POST /research/api/forex-lab/studies/{key}/similar": [
+      "similar_api_forex_lab_studies__key__similar_post",
+      "5ba96f51586146d1d27c182d83f7675b966f092f05cdada883eb5de71a04d693"
+    ],
+    "/research POST /research/api/forex-lab/studies/{key}/verify": [
+      "reproduce_api_forex_lab_studies__key__verify_post",
+      "75855273a1797d6e839c170f692a1656361043aa24de6aebdb70a48b43d1e73a"
+    ],
+    "/research POST /research/api/forex-lab/watch": [
+      "save_watch_api_forex_lab_watch_post",
+      "76e678485dcd4ddcbad03ff0d38ba289d30a62a1ecc61c26bbd81671ac8bec37"
+    ],
+    "/research POST /research/api/forex/bi5": [
+      "local_hour_api_forex_bi5_post",
+      "3a31639b661d173acc7b4c3777a54186fffff4ac8fac027de777e108e03e104d"
+    ],
+    "/research POST /research/api/forex/candles": [
+      "csv_import_api_forex_candles_post",
+      "964068cb7624ea5c3b829a2aba386c7cc1db8b65dcc8157a5588ed969f4118cd"
+    ],
+    "/research POST /research/api/forex/retry": [
+      "retry_api_forex_retry_post",
+      "ff89209dc35ebf9ce3b84b1e971cee3da5edaa7219beece0a221990f79bf16a6"
+    ],
+    "/research POST /research/api/historical-strategy-runs/v1": [
+      "create_run_api_historical_strategy_runs_v1_post",
+      "bd70d529139b48f6d19b1e1af3dc6399a9400879cbfc5f90d68f443456875923"
+    ],
+    "/research POST /research/api/historical-strategy-runs/v1/validate": [
+      "validate_run_api_historical_strategy_runs_v1_validate_post",
+      "d7b4cd17413d77c79d14144700d49739d8ea6dc8a520914400ee7c8d9737ab7e"
+    ],
+    "/research POST /research/api/historical-strategy-runs/v1/{run_id}/cancel": [
+      "cancel_run_api_historical_strategy_runs_v1__run_id__cancel_post",
+      "1eeb47fb19649fd3f6c22f285e33b6504467e76d63fa64a9b3dacd0480a67ef2"
+    ],
+    "/research POST /research/api/historical-strategy-runs/v1/{run_id}/recorded-replay": [
+      "recorded_replay_api_historical_strategy_runs_v1__run_id__recorded_replay_post",
+      "f22bef54a043f58dbb125fe27962d6915a44796df15534322f1794064b9bc85b"
+    ],
+    "/research POST /research/api/historical-strategy-runs/v1/{run_id}/resume": [
+      "resume_run_api_historical_strategy_runs_v1__run_id__resume_post",
+      "41710c7378f71af3a736a75f3371f45c2a9fcfd092a784bcd8bd5b67a340aa80"
+    ],
+    "/research POST /research/api/indicators/calculate": [
+      "indicator_api_indicators_calculate_post",
+      "2ccf1a7e33a8d80a30592fcd4f845f58f9881ea5ba7d76cdbd7e7c5d69f657b7"
+    ],
+    "/research POST /research/api/indicators/evaluate": [
+      "evaluate_indicators_api_indicators_evaluate_post",
+      "5c24e6cba2e537810d203b3d12f01456df18944477ac423e852988b4e6b20d18"
+    ],
+    "/research POST /research/api/indicators/smt": [
+      "smt_api_indicators_smt_post",
+      "10345adb031d27bb16407d97a818ce9738302236787b34e2d3d4ee0ff3ab6f5c"
+    ],
+    "/research POST /research/api/indicators/smt/live": [
+      "live_smt_api_indicators_smt_live_post",
+      "41bdeaa674ecc3db120c0d8d6709d1d49a151d6683f05f3e62e8f339258fef34"
+    ],
+    "/research POST /research/api/indicators/smt/monitor": [
+      "configure_monitor_api_indicators_smt_monitor_post",
+      "cc7e02dc657059367732ef57c3fe2dffc93b280966ba005e97260b087c8bc2ec"
+    ],
+    "/research POST /research/api/indicators/smt/monitor/archive": [
+      "configure_archive_watch_api_indicators_smt_monitor_archive_post",
+      "0eb30ff39ed85fa28ff78c9e1f65a8df2266fb5ed0c35b9cd00c4fd8d356602d"
+    ],
+    "/research POST /research/api/indicators/smt/strict": [
+      "strict_smt_api_indicators_smt_strict_post",
+      "87819161d89d0d249eeef3f5be00be400601b2d446da725aa7557db2dcca155b"
+    ],
+    "/research POST /research/api/journal": [
+      "new_journal_api_journal_post",
+      "142d6fad4dc326d225edce65a8d5ea4898e9efd4ca4197487697dc7ac9bca87c"
+    ],
+    "/research POST /research/api/learning/broker-exercises": [
+      "run_api_learning_broker_exercises_post",
+      "dfb756f6803e0bd6d9f76658d3382f1d290a1f00f8f932ffb153f37c0a17abf2"
+    ],
+    "/research POST /research/api/learning/coach/{key}/attempts": [
+      "submit_api_learning_coach__key__attempts_post",
+      "a9958fc55bc818281433037f14dee662364fe30ad37cc89c6b86786f65d19747"
+    ],
+    "/research POST /research/api/learning/lessons/{lesson_id}/hypothesis": [
+      "submit_api_learning_lessons__lesson_id__hypothesis_post",
+      "3f82d33ab4999b9758cb6b0ce149a298f067a484a3de9fbe3287c3471a77eb0c"
+    ],
+    "/research POST /research/api/learning/reviews/{trade}/{version}/assess": [
+      "assess_api_learning_reviews__trade___version__assess_post",
+      "21e86b92c144ffe4902000bd4269453c71de327dce22504093e8357814b7df1f"
+    ],
+    "/research POST /research/api/learning/reviews/{trade}/{version}/complete": [
+      "complete_api_learning_reviews__trade___version__complete_post",
+      "4e124cb4c66e5138adf94a8934c274705518fd3b5d3a2c55f912aa61e394a648"
+    ],
+    "/research POST /research/api/learning/reviews/{trade}/{version}/practice": [
+      "schedule_api_learning_reviews__trade___version__practice_post",
+      "63aa2f62787ca6b3e4852ccd2848caa1b3c2ddaf0631a6dc6b4c5aceeeec27fb"
+    ],
+    "/research POST /research/api/learning/reviews/{trade}/{version}/reveal": [
+      "reveal_api_learning_reviews__trade___version__reveal_post",
+      "0ead704db12591d6b75f334b5c1d2ac2139b1e331b44cbd1ffd2284c712f3d6c"
+    ],
+    "/research POST /research/api/market/arrival/capture/start": [
+      "capture_start_api_market_arrival_capture_start_post",
+      "d5b2abdd7f35dace77d42f6804026a244ef36f2ab89c639bbc45fcd49a3b0ffd"
+    ],
+    "/research POST /research/api/market/arrival/capture/stop": [
+      "capture_stop_api_market_arrival_capture_stop_post",
+      "53b3ca3d9de1bd7418c2cabe7d2f27004351678e6a92e0322dacba7fb6ab5c7f"
+    ],
+    "/research POST /research/api/market/arrival/exact-pair": [
+      "exact_pair_api_market_arrival_exact_pair_post",
+      "ae8a7043c2bc72b4f6ea3176a45e60dabb8a46590cbc6ed2ccfdacac2e460bf6"
+    ],
+    "/research POST /research/api/market/arrival/manifests": [
+      "freeze_capture_api_market_arrival_manifests_post",
+      "aa850350afc32f6e2ea9f62324bac592534b34520312440fe7dc1c3ea964a2ba"
+    ],
+    "/research POST /research/api/market/arrival/manifests/{manifest_id}/aggregate-m5": [
+      "aggregate_manifest_api_market_arrival_manifests__manifest_id__aggregate_m5_post",
+      "747d8d094978bdf325908cb153a37da92f531a6bdfc8f9bd774e624c11318be4"
+    ],
+    "/research POST /research/api/market/arrival/readiness": [
+      "readiness_api_market_arrival_readiness_post",
+      "05e00bf62b303da33c6454a098dc8aa7d097a025a3f6a0143efdb317b5cfb822"
+    ],
+    "/research POST /research/api/market/engine/schedule": [
+      "save_schedule_api_market_engine_schedule_post",
+      "b58848def5f1da30680067c6f7a7ebdf4a130513384d37063666178e3f819533"
+    ],
+    "/research POST /research/api/market/engine/sessions/{key}/archive": [
+      "archive_api_market_engine_sessions__key__archive_post",
+      "b08f00ad826228bd691ca93a2fd3f1be429ce2c2da2ded374d23097a4ab5d892"
+    ],
+    "/research POST /research/api/market/engine/sessions/{key}/drill": [
+      "submit_api_market_engine_sessions__key__drill_post",
+      "5ffb22c7152c14c0563b6ba7599524de7e1c9627c6d46b3c952e22299240d3ee"
+    ],
+    "/research POST /research/api/market/engine/watch/alerts/{alert_id}/review": [
+      "review_api_market_engine_watch_alerts__alert_id__review_post",
+      "4865321ecba177d8ff76d722590b1f3b117ba0190b9fdb2bbd64b29a62804046"
+    ],
+    "/research POST /research/api/market/engine/watch/runs/{run_id}/retry": [
+      "retry_api_market_engine_watch_runs__run_id__retry_post",
+      "757751379d4fb6749d030878f5ead52892424b24772c2370b90832d70ada60e7"
+    ],
+    "/research POST /research/api/market/engine/watch/scan/{key}": [
+      "scan_api_market_engine_watch_scan__key__post",
+      "de983b6fd1768afe00531aba42c97b347b5bc2d91d2bc8f309c1c2a196201a74"
+    ],
+    "/research POST /research/api/market/engine/watch/settings": [
+      "save_api_market_engine_watch_settings_post",
+      "c15a00ef35462313a3ed1a381422f202eac110e97e9aa0759d271d52213de1ca"
+    ],
+    "/research POST /research/api/market/import/bi5": [
+      "import_dukascopy_bi5_api_market_import_bi5_post",
+      "218382dfa279204eafe5a087c39a8f3af5f8c0633c5441ff0b9f5c7ad973bdf1"
+    ],
+    "/research POST /research/api/market/import/dukascopy-hour": [
+      "fetch_hour_api_market_import_dukascopy_hour_post",
+      "9e5800e87577d26cc6459e96a9789b00672d95f6e0e742674e8dc558fb4f3b7d"
+    ],
+    "/research POST /research/api/market/import/mt5": [
+      "import_mt5_api_market_import_mt5_post",
+      "59eec2bde757e8ab0a6908ba11e433e169342973cdb0656e72024213f88c74bf"
+    ],
+    "/research POST /research/api/market/import/mt5-deals": [
+      "import_deals_api_market_import_mt5_deals_post",
+      "d4c3bf64d26e869f7e6bf6b92c4ffc4f8efa69bd64f1452105c902160b39bbad"
+    ],
+    "/research POST /research/api/market/import/reviewed": [
+      "import_reviewed_archive_api_market_import_reviewed_post",
+      "b65e028043394221c7abff3f5837a71e870534350771dd58ad371baf5d93b8e8"
+    ],
+    "/research POST /research/api/market/recordings": [
+      "start_recording_api_market_recordings_post",
+      "04de0af71e5c0ea8645e9db1ea7bc46fd4a99bd0498588e1223a67018e222cc1"
+    ],
+    "/research POST /research/api/market/recordings/{key}/recover": [
+      "recover_api_market_recordings__key__recover_post",
+      "390f6f6053471ff363f5b492118d6595852c02aa7b913e50dc0d967fafd0d6d0"
+    ],
+    "/research POST /research/api/market/recordings/{key}/stop": [
+      "stop_recording_api_market_recordings__key__stop_post",
+      "51971d50c91e691d9f45d5ff30528b3cb3ed858507d88397bdb982216ebf6d78"
+    ],
+    "/research POST /research/api/markets/activation": [
+      "update_api_markets_activation_post",
+      "040943559966675c045e183e4f481869e77753f8d5cd8b643a320d7ea95d6379"
+    ],
+    "/research POST /research/api/markets/agents/model-replay": [
+      "model_replay_api_markets_agents_model_replay_post",
+      "b638e42e7bd3e0fd78ea347e6f311b47928df5afd74a334d0cf21c25abd2a58c"
+    ],
+    "/research POST /research/api/markets/alerts": [
+      "add_alert_api_markets_alerts_post",
+      "7786f40745b937d0f201ed020d5f1a1039896b788385775e020424f42165eafc"
+    ],
+    "/research POST /research/api/markets/alerts/{key}/edit": [
+      "edit_api_markets_alerts__key__edit_post",
+      "73275724a818c279ea8eaf75e41cc70c0893d8dd7e6eba37caf1583478d55996"
+    ],
+    "/research POST /research/api/markets/alerts/{key}/{action}": [
+      "transition_api_markets_alerts__key___action__post",
+      "af97ab87e75dd453d34ddd21f626af68c3b4ef4418c36446bb127a6091eecc7c"
+    ],
+    "/research POST /research/api/markets/annual": [
+      "update_api_markets_annual_post",
+      "be97580603b25804ab8c6e9cd296e8d2723b14a99c37539c5a98a36863b05651"
+    ],
+    "/research POST /research/api/markets/archive/bse-day": [
+      "bse_day_api_markets_archive_bse_day_post",
+      "8bdaf8aa1eb2cd5d281e82ec8415e56e834768511ae2dd6c8b13c8c0618000f2"
+    ],
+    "/research POST /research/api/markets/archive/cohort": [
+      "cohort_api_markets_archive_cohort_post",
+      "f344b3c90737dfdf0c22030bfd9b89a791a534446637ee5395738759e6c20d8f"
+    ],
+    "/research POST /research/api/markets/archive/compare": [
+      "compare_api_markets_archive_compare_post",
+      "1bfd82e2f4294556b2716759ba0e8dd75237215dbcae800885829eab9dd72958"
+    ],
+    "/research POST /research/api/markets/archive/coverage": [
+      "coverage_api_markets_archive_coverage_post",
+      "b85e355dd0742b2dd10e720e2c6576543d144d4fe3e8924de6c464cb71579c95"
+    ],
+    "/research POST /research/api/markets/archive/coverage/queue": [
+      "enqueue_gaps_api_markets_archive_coverage_queue_post",
+      "db31c3281041ebc6bf479f9a99651c5bda8abd4e847512d10f2678aad447dd8c"
+    ],
+    "/research POST /research/api/markets/archive/fx": [
+      "download_hours_api_markets_archive_fx_post",
+      "b99eeadc82847ab279ff0b7848317736e14e754896b70e3b2e6745a84e54f1f6"
+    ],
+    "/research POST /research/api/markets/archive/india": [
+      "india_api_markets_archive_india_post",
+      "5f8cc582390ecdaf5a81d9c1fa8fd746db3a5b15a4c7bf96b23ee4a2cfad0763"
+    ],
+    "/research POST /research/api/markets/archive/queue": [
+      "enqueue_api_markets_archive_queue_post",
+      "71d90913ce83560b947adaf5844ef755d4687a4b48e7fdab3e27f67ed354fef1"
+    ],
+    "/research POST /research/api/markets/archive/queue/{job}/{action}": [
+      "control_api_markets_archive_queue__job___action__post",
+      "dafe03dc520baeff4901824747be9d2ac8ae897ecda9c7df1ac1b4de746d6d85"
+    ],
+    "/research POST /research/api/markets/archive/register": [
+      "register_api_markets_archive_register_post",
+      "c44a269515ca79955cc3c26d1c3e586170e874ee90ff9abb9c41b571246eb64b"
+    ],
+    "/research POST /research/api/markets/breakout": [
+      "run_api_markets_breakout_post",
+      "71443c895b404892b237b63195969d2792bb8fee86feea71e61fd4acb67cc170"
+    ],
+    "/research POST /research/api/markets/bridge": [
+      "bridge_api_markets_bridge_post",
+      "f54215af1b61c5a661d087aab6caa2c27adf3969ddb1dbafe20ed3660495b180"
+    ],
+    "/research POST /research/api/markets/broker/lock": [
+      "lock_api_markets_broker_lock_post",
+      "e21c54155abdf24cbcd5f32c67a3a3925a58d34f4b56dc30fb287c993ebeb57e"
+    ],
+    "/research POST /research/api/markets/broker/preview": [
+      "order_preview_api_markets_broker_preview_post",
+      "3a042e0f558facbfc203833bdfd342f4058fb95d863ab1202daad9911f543627"
+    ],
+    "/research POST /research/api/markets/broker/read": [
+      "account_api_markets_broker_read_post",
+      "f6f649472bd7e031d59de51983e08fa66543db22aa81a0b680b6a906810b733e"
+    ],
+    "/research POST /research/api/markets/broker/send": [
+      "submit_api_markets_broker_send_post",
+      "75ccc0cf7256b9c6e346d0f5461b0b31e1511c6b9d5b61811b56cac0800c3e5a"
+    ],
+    "/research POST /research/api/markets/broker/unlock": [
+      "unlock_api_markets_broker_unlock_post",
+      "764b68c69c327ef2b9fe71075b434a9555a6e1e8f75cf2ac4e7fc8e8830f4db4"
+    ],
+    "/research POST /research/api/markets/calendar": [
+      "change_day_api_markets_calendar_post",
+      "21b002fcef63b984591c9dfcec869c870a900ded00bb05895c1899f1595bdd95"
+    ],
+    "/research POST /research/api/markets/calendar/import": [
+      "import_calendar_api_markets_calendar_import_post",
+      "f7e79291506a4b2b6425dc4d556d93e63c63c8c81128f3b2bda50496875998ec"
+    ],
+    "/research POST /research/api/markets/calendar/sync": [
+      "sync_calendar_api_markets_calendar_sync_post",
+      "ddc474139af1a8ce6af9a3d88bec7ca0d4550cd950fa6c09e58b211b3bef648a"
+    ],
+    "/research POST /research/api/markets/captures": [
+      "start_api_markets_captures_post",
+      "a6e6abdfd2e656206de6fd5ffb8dc0af8fc92a8871dace1ffb2297b6483c0f29"
+    ],
+    "/research POST /research/api/markets/captures/{key}/stop": [
+      "stop_api_markets_captures__key__stop_post",
+      "8cd04d5d16b724946a70647a416c48b8594ea5c59b82428d94c991ebaf338148"
+    ],
+    "/research POST /research/api/markets/cash-rules": [
+      "save_api_markets_cash_rules_post",
+      "7291e92bc07d3a916c19472dd07651bb21f130e3ce32ba95b33bb775d7cbdaac"
+    ],
+    "/research POST /research/api/markets/cash-rules/draft": [
+      "draft_api_markets_cash_rules_draft_post",
+      "abfcd83c6022be4fb04ea3a231683071b5d26758368b5851a14f7f528b6c4201"
+    ],
+    "/research POST /research/api/markets/cash-rules/replay": [
+      "replay_signal_api_markets_cash_rules_replay_post",
+      "f401de9070a3aa5d20480276a941ec817789494de19a55b0ddc3ccbe09162e28"
+    ],
+    "/research POST /research/api/markets/company": [
+      "company_api_markets_company_post",
+      "86ec274a8fdd3e65d05e012230f8cafb3a070eb61e58ea7ba1193cf141e649d2"
+    ],
+    "/research POST /research/api/markets/company-history/import": [
+      "import_records_api_markets_company_history_import_post",
+      "1d0e038abea15864f40743465f41ce05ec29f6217c0dcaab7f6f7f004679c90e"
+    ],
+    "/research POST /research/api/markets/daily-review": [
+      "daily_review_api_markets_daily_review_post",
+      "8573f0e5588f5435a5c0f08a80dab077d77366c5d42c2d85f815f75d136ff769"
+    ],
+    "/research POST /research/api/markets/daily/history": [
+      "history_api_markets_daily_history_post",
+      "a433e008170d70b0c5907be8eb64470d7cc089bf1d4d58e37eef7ba463bee380"
+    ],
+    "/research POST /research/api/markets/daily/layout": [
+      "layout_api_markets_daily_layout_post",
+      "455cea451920446e4433665e37c1ef6d7f02882d7292c27c56bf4caee9b57f38"
+    ],
+    "/research POST /research/api/markets/daily/notes": [
+      "note_api_markets_daily_notes_post",
+      "3f57b783816df776a3ff8bab9a82f9d6363223be12bda675f9b8be11a8538a7c"
+    ],
+    "/research POST /research/api/markets/daily/outcomes": [
+      "outcome_api_markets_daily_outcomes_post",
+      "8bbb75dd23b182e1ac132931199eddd4a2f82b9248d8d69af346492de6ed8cc5"
+    ],
+    "/research POST /research/api/markets/daily/plans": [
+      "decision_api_markets_daily_plans_post",
+      "89b4d38c12cfbd50bde4a1f72ebfedcbaf71f5723be9f175f507704192b1b017"
+    ],
+    "/research POST /research/api/markets/daily/review": [
+      "review_plan_api_markets_daily_review_post",
+      "efb50417c4322554fa0c9fb42eb9f738f05ae5a33eb136bcd44ec0d4e150f09c"
+    ],
+    "/research POST /research/api/markets/daily/rules": [
+      "save_rules_api_markets_daily_rules_post",
+      "5da6137632739d2ca3c60d402c8c408b9799d75a8dbe94ff60aa33c216c1aa7d"
+    ],
+    "/research POST /research/api/markets/daily/run": [
+      "run_api_markets_daily_run_post",
+      "1713c0f486c0b10982501b1d0d825ecedf7cb0fdb9a2e6f52ff8845fe66b74bb"
+    ],
+    "/research POST /research/api/markets/daily/signals": [
+      "save_signal_api_markets_daily_signals_post",
+      "55a49071ab99be24831529dae6f551fcb17588cf868ca7bb74389ff813cb2c45"
+    ],
+    "/research POST /research/api/markets/data-center/india": [
+      "india_api_markets_data_center_india_post",
+      "e9e520de62660114093628855f7f2515f6dd7430f7adc20d7e73ec3b0774ca0c"
+    ],
+    "/research POST /research/api/markets/data-center/schedule": [
+      "schedule_api_markets_data_center_schedule_post",
+      "cd5f5859c4fd3e693ca22a1fd6cd1ac246dfcd01366bbafe4f2aa93939d27d14"
+    ],
+    "/research POST /research/api/markets/data-center/search-schedule": [
+      "search_schedule_api_markets_data_center_search_schedule_post",
+      "27e015635eb5e6ca6e2b781577ceb0487bc129da9d447a6254ea4f739ddeefbd"
+    ],
+    "/research POST /research/api/markets/data-center/sync": [
+      "sync_api_markets_data_center_sync_post",
+      "9dc58b9dfafc39bf3041aa6881ffb8f17e0f80bd310604a10c647732782640dd"
+    ],
+    "/research POST /research/api/markets/data-center/train": [
+      "start_training_api_markets_data_center_train_post",
+      "bac49e588ff36da5f8b3ee0ac3826e7439f8b2f8ee05d42dbb11d73ca61cc6e8"
+    ],
+    "/research POST /research/api/markets/discover": [
+      "discover_api_markets_discover_post",
+      "1a33b7d2d706fad04e6c81cab1d7351389f1557583a29adab23df55f2640b6f7"
+    ],
+    "/research POST /research/api/markets/drift/{key}/ack": [
+      "acknowledge_api_markets_drift__key__ack_post",
+      "2a1033561352311a89a642f6729832bdfb9b5ec0ee940b57490126ea766729d2"
+    ],
+    "/research POST /research/api/markets/events/desktop/complete": [
+      "complete_api_markets_events_desktop_complete_post",
+      "a8f82603219072e9680a465168cbe5078791f12c958433eecacbec6db59dc0c1"
+    ],
+    "/research POST /research/api/markets/events/desktop/next": [
+      "claim_api_markets_events_desktop_next_post",
+      "556b0c2bbb8fcf600c704720a6582297dcb4ee5832fad0a2c9e43454ee00b5bb"
+    ],
+    "/research POST /research/api/markets/events/desktop/verify": [
+      "verify_api_markets_events_desktop_verify_post",
+      "07bcd4075ab27aa701353df4e8a6fe9f1048e47e0562b33a6caa8c635507c50d"
+    ],
+    "/research POST /research/api/markets/events/mobile/forget": [
+      "forget_api_markets_events_mobile_forget_post",
+      "571a037df373254c8f56225d5dd238a1d4f62b6b652d08577d826efe535efcf2"
+    ],
+    "/research POST /research/api/markets/events/mobile/save": [
+      "save_api_markets_events_mobile_save_post",
+      "952f77c3c8dbebd88949ce0ddfa36d7fd23ee8c932b611cab457a1219fa5404b"
+    ],
+    "/research POST /research/api/markets/events/preferences": [
+      "save_api_markets_events_preferences_post",
+      "11b38c92039d4f95ca4332241ca01fb42ed15a9ec38d049f946c3b96aaf00698"
+    ],
+    "/research POST /research/api/markets/exposure": [
+      "estimate_api_markets_exposure_post",
+      "d666ae8c88128e47ca30f34b888568252de1b4e706241f90f6a0fa5a9e2c80bc"
+    ],
+    "/research POST /research/api/markets/facts": [
+      "facts_api_markets_facts_post",
+      "8afccca226053f5a8c371015b7bf37d5f0b98fc0d895248d2baeaace5db8a2ea"
+    ],
+    "/research POST /research/api/markets/features/check": [
+      "review_api_markets_features_check_post",
+      "a1fc44c20c680a033dc80901f09c4224e5f44094b90382b71937a155e242adce"
+    ],
+    "/research POST /research/api/markets/feeds/check": [
+      "feeds_api_markets_feeds_check_post",
+      "5299fc9508fcaa6a6ccb3466640cd42f4a8d7f8e7b277cb546b5a5d6077e435e"
+    ],
+    "/research POST /research/api/markets/fill": [
+      "fill_api_markets_fill_post",
+      "d90b4344f0dfa71bba02a2bc7add03a11c070e2792ede59dfb080f7b5b636602"
+    ],
+    "/research POST /research/api/markets/fill/automatic": [
+      "fill_api_markets_fill_automatic_post",
+      "7ee16c4a72fefbf9dc67d733001adda0387e210752c08d3636645e0c993fad09"
+    ],
+    "/research POST /research/api/markets/forward": [
+      "start_api_markets_forward_post",
+      "43a1e61054ca37453596afa42d2e04045ab9a58f197be6d8c663bbee4bd10e53"
+    ],
+    "/research POST /research/api/markets/forward/{key}/audit": [
+      "audit_api_markets_forward__key__audit_post",
+      "bf7329be675bfb71483d52f0aeb90f8057051844f0389238ef0265a8ef1ee59e"
+    ],
+    "/research POST /research/api/markets/forward/{key}/halt": [
+      "stop_api_markets_forward__key__halt_post",
+      "85a5049653bdc1abe99b4f36c2fd8ad641e0ec82b34ed2f3ef50362b25586eb7"
+    ],
+    "/research POST /research/api/markets/forward/{key}/instruction": [
+      "stage_paper_api_markets_forward__key__instruction_post",
+      "f7f08022c0773f1f8891c223ee04a4e4618c0774f20ec69ac6c6add4b79306a4"
+    ],
+    "/research POST /research/api/markets/forward/{key}/journal": [
+      "journal_forward_api_markets_forward__key__journal_post",
+      "e898126de1f7f50d54a3993ca5964992f7df1871ed0e61bebd4d755e698c814d"
+    ],
+    "/research POST /research/api/markets/fundamentals/import": [
+      "upload_api_markets_fundamentals_import_post",
+      "9ccc8cd11c8fdea2a4c0b563156273af2c409d5c0057f5dd10b3b9e7e6be1d5a"
+    ],
+    "/research POST /research/api/markets/fundamentals/peers": [
+      "screen_api_markets_fundamentals_peers_post",
+      "619178a59308d03c51d3223e20774ba82f21c1078e6785d8295d27c5f72017dc"
+    ],
+    "/research POST /research/api/markets/fundamentals/scores": [
+      "save_api_markets_fundamentals_scores_post",
+      "9e0232ff93d3b783a70c3e47ded747d39575637a4272b97545fb3dd2d8893099"
+    ],
+    "/research POST /research/api/markets/fundamentals/screen": [
+      "screen_api_markets_fundamentals_screen_post",
+      "95325db7c289078db9e96d8b2893ef1c5952f687ad5b1378a56c1f1b5936e9da"
+    ],
+    "/research POST /research/api/markets/history/automatic": [
+      "automatic_api_markets_history_automatic_post",
+      "d4cb531c6a0694652138064961c343d9ad550540dd27b3a80d50541a42c28798"
+    ],
+    "/research POST /research/api/markets/history/csv": [
+      "import_day_api_markets_history_csv_post",
+      "50e255fbdc117f950d8c9190de7fb7797ad600ddefb904a4c1d47d5a562d9d29"
+    ],
+    "/research POST /research/api/markets/history/provider": [
+      "provider_day_api_markets_history_provider_post",
+      "986ed5ef275fbb6eae675818ccc6d4daa545efca9edadb03a02dd4b493a0d567"
+    ],
+    "/research POST /research/api/markets/history/recording": [
+      "recorded_day_api_markets_history_recording_post",
+      "b31b17e4935f642b2d753cb6fb289432ba6efedcdbaf85e5fc51bbf59bf6f9cd"
+    ],
+    "/research POST /research/api/markets/holdings": [
+      "apply_api_markets_holdings_post",
+      "97e45cfe36f9a417623fc3e2a9d9d3b3931814ea5a2250de9b6de16f22d9f0e1"
+    ],
+    "/research POST /research/api/markets/holdings/example": [
+      "save_example_api_markets_holdings_example_post",
+      "1678d8bdae7c910796e4bd08b56b4335df51d0f1e3e8d05e373d7081697a3226"
+    ],
+    "/research POST /research/api/markets/indicators/evaluate": [
+      "evaluate_api_markets_indicators_evaluate_post",
+      "17116620a9d92d4c3e669656f0188e7ee2b1babcd56852ccb7b92b8e67bec4ab"
+    ],
+    "/research POST /research/api/markets/instruments/eligibility": [
+      "preview_api_markets_instruments_eligibility_post",
+      "5f67b448a377821b0a0172e4f0cecd279c772a776c1b7ddac57aa4701372b07c"
+    ],
+    "/research POST /research/api/markets/instruments/register": [
+      "register_api_markets_instruments_register_post",
+      "f90cf6097c217c85bda163b4ca0a397170ce4cf5e1ff58cb73c8bc59092f81d1"
+    ],
+    "/research POST /research/api/markets/investment/preview": [
+      "preview_api_markets_investment_preview_post",
+      "6578ce0ae629a28679ff40ea832dac3f34c1e82d5ba6dc2951a1e85d52906110"
+    ],
+    "/research POST /research/api/markets/investment/save": [
+      "save_api_markets_investment_save_post",
+      "320e23aa6d0548900c401a412aa3933f14a972d91a4a040c2f93ef9e21c332af"
+    ],
+    "/research POST /research/api/markets/kite/check": [
+      "verify_api_markets_kite_check_post",
+      "badc6350f6f6eb1370ba321e0e18dd07337098735e3fa438e9d788ffbe52668c"
+    ],
+    "/research POST /research/api/markets/kite/credentials": [
+      "configure_api_markets_kite_credentials_post",
+      "ef89720fd39e072d0b222066a6ed5d6d1dcdfb2a6abe7124706893f0a177d42c"
+    ],
+    "/research POST /research/api/markets/kite/disconnect": [
+      "disconnect_api_markets_kite_disconnect_post",
+      "694ced16b2183bb177dc1c8384565ce833a0d055d3aa9337efca1a5e33b7e8a4"
+    ],
+    "/research POST /research/api/markets/kite/forget": [
+      "forget_api_markets_kite_forget_post",
+      "a25c20bffe8ba4f0426f330906728c1a398039d99f414ff2aa432e2d48b20494"
+    ],
+    "/research POST /research/api/markets/kite/login": [
+      "begin_api_markets_kite_login_post",
+      "6788cd11b61c0369d507f591c1fdf7cf9f8a57bc0d80b6f1b7f98556ddad8497"
+    ],
+    "/research POST /research/api/markets/kite/session": [
+      "finish_api_markets_kite_session_post",
+      "8b8bc0a5ce965b758b42d7f86578a5fc33acd737590a9d9345ab84ccc9bb4cba"
+    ],
+    "/research POST /research/api/markets/membership/sync": [
+      "membership_api_markets_membership_sync_post",
+      "8375253de5cecce0bae4279aeac6bff8f87e1b15651cdff1a96e9fb41229d9cb"
+    ],
+    "/research POST /research/api/markets/methods/notes": [
+      "save_api_markets_methods_notes_post",
+      "1449d046301236e6ee96efca793087594a1b274653134887158a94ab34f87772"
+    ],
+    "/research POST /research/api/markets/methods/practice/submit": [
+      "submit_api_markets_methods_practice_submit_post",
+      "0197ea0650ef8f95af5bf0969e7af80d9c05a1adc465fe01d88b45c55149abed"
+    ],
+    "/research POST /research/api/markets/methods/quiz": [
+      "answer_api_markets_methods_quiz_post",
+      "a00670f03fb130a582feaf970751300fece6416f73ef2b262e0e819dce04f623"
+    ],
+    "/research POST /research/api/markets/monitor": [
+      "monitor_api_markets_monitor_post",
+      "c2bfb46993b3ebb05f741231f11629a771ed7201221c6db46fa4c553ff929f84"
+    ],
+    "/research POST /research/api/markets/notices": [
+      "notices_api_markets_notices_post",
+      "202df50337061108e62cfc9e9eca5f856152de85a79032779c90618eb64c15b7"
+    ],
+    "/research POST /research/api/markets/nse/activity": [
+      "activity_api_markets_nse_activity_post",
+      "64b0afe12dfc37dbbb979af3c02a2097aad7295a8fc573b9dcfe930da703e3d1"
+    ],
+    "/research POST /research/api/markets/nse/announcements": [
+      "exchange_announcements_api_markets_nse_announcements_post",
+      "37a28618538af76fdde98b48a9f737aee977b998f83c1f903563867ccb53770d"
+    ],
+    "/research POST /research/api/markets/nse/flows": [
+      "flows_api_markets_nse_flows_post",
+      "e98fb1c7e39c828f576593e8388f398a4895260ac70880032bcfc01f222a2ddd"
+    ],
+    "/research POST /research/api/markets/paper-controls": [
+      "update_api_markets_paper_controls_post",
+      "0da80afbf51b4b83e72da1975b1d3d0b5910772bb96a69453db8aacb08087cd4"
+    ],
+    "/research POST /research/api/markets/paper/emergency": [
+      "emergency_api_markets_paper_emergency_post",
+      "45b0b0d3577c4692481aadeb5183f53437a1bf109faedcb3905a79323198f3b2"
+    ],
+    "/research POST /research/api/markets/paper/reset": [
+      "reset_api_markets_paper_reset_post",
+      "c856edd78f4b3713cdcd0a0f55e694190cdc7cb2830962a7626ff98565c38f6d"
+    ],
+    "/research POST /research/api/markets/paper/resolve": [
+      "resolve_api_markets_paper_resolve_post",
+      "67ff7bc70b96a53dfb64f30bf77c0386fb00f34260b3e8d4c70b30e4635f673c"
+    ],
+    "/research POST /research/api/markets/portfolio": [
+      "portfolio_run_api_markets_portfolio_post",
+      "a0c2c51bbf4a08c1b2beb3b7383cb01ca28ad6c335b807937e734f523eec2a96"
+    ],
+    "/research POST /research/api/markets/positions": [
+      "positions_api_markets_positions_post",
+      "00cd756d73f86eb917ac069d09cf309c83616358095fa17f2cfc9dc68354c3ef"
+    ],
+    "/research POST /research/api/markets/practice/{key}": [
+      "grade_api_markets_practice__key__post",
+      "4a4e36ec5c215683668872e27a0d24fad7434af0ce2d53d58924513148d773cd"
+    ],
+    "/research POST /research/api/markets/quotes": [
+      "quotes_api_markets_quotes_post",
+      "64eaed7b4cba9a1b707621d4bf07b34ceda0a653fe8edec1c24b7a9d557db974"
+    ],
+    "/research POST /research/api/markets/research-lab": [
+      "run_api_markets_research_lab_post",
+      "039dc8b870ea2af330eb0c8be953923bbe9868fced72a749b812bc81ec264f93"
+    ],
+    "/research POST /research/api/markets/research-lab/coverage": [
+      "coverage_api_markets_research_lab_coverage_post",
+      "5cd90375d9dd971bc0a2acc78343adab4d1908b1fa73fc09ed81663ca4ddfdf1"
+    ],
+    "/research POST /research/api/markets/research-lab/coverage/{venue}/{key}/snapshot": [
+      "pin_review_api_markets_research_lab_coverage__venue___key__snapshot_post",
+      "a384d405779382ae2d96fc5b5cb24cd8c955d6b96e2f2a11e3e6997da81d1f56"
+    ],
+    "/research POST /research/api/markets/research-lab/experiments/register": [
+      "preregister_api_markets_research_lab_experiments_register_post",
+      "309ceab92a8b8635bab7c92384aa864bed3fc6f65537bf3ec1581229e37ce95d"
+    ],
+    "/research POST /research/api/markets/research-lab/experiments/{key}/replay": [
+      "replay_book_api_markets_research_lab_experiments__key__replay_post",
+      "ff89cab492a7e682b4efaff9df27491b534e4366cf06ec85dc061f042d0db3af"
+    ],
+    "/research POST /research/api/markets/research-lab/practice-v2": [
+      "start_api_markets_research_lab_practice_v2_post",
+      "5944426248fbbbee57a70e86eaff2b8d6d46186cc5f4a5669b1ec35ddbd37ed4"
+    ],
+    "/research POST /research/api/markets/research-lab/practice-v2/{key}": [
+      "submit_api_markets_research_lab_practice_v2__key__post",
+      "042b89e6fee7a49d6aa5ebc34f5da8818eff6050df6f7a95ae4b158535692840"
+    ],
+    "/research POST /research/api/markets/research-lab/preview": [
+      "preview_api_markets_research_lab_preview_post",
+      "cd8b8478f5d590b2149707a6dc6138af3c3bfe17c37a27e51a1eb8922d05f51f"
+    ],
+    "/research POST /research/api/markets/review": [
+      "analyze_api_markets_review_post",
+      "f78dcf6e2d387a89f3397e6b6900aac153c48e7c73aeaa480b01edf5f39d6751"
+    ],
+    "/research POST /research/api/markets/rolling": [
+      "change_api_markets_rolling_post",
+      "6d6613d667ef19f205184864677e01f57ce3791ccfb468191a6f0734f93640c4"
+    ],
+    "/research POST /research/api/markets/schedule": [
+      "configure_api_markets_schedule_post",
+      "81f6fc992f1276333d9c9a5ac70c32eead3f5583d823d825c6552ae5ceb10879"
+    ],
+    "/research POST /research/api/markets/screen": [
+      "screen_api_markets_screen_post",
+      "72c2e3aee1bbcbcc3354d7dc42822d2fa2e9a236367b3de34539aa283b12bd12"
+    ],
+    "/research POST /research/api/markets/sessions/resolve": [
+      "resolve_revision_api_markets_sessions_resolve_post",
+      "8c2a37f14d0cadbb5cd3e1e427ffcaea4bd6197cf9faa1cb7deea46d43fda50e"
+    ],
+    "/research POST /research/api/markets/studies": [
+      "paper_api_markets_studies_post",
+      "21a8cb551426c56b88290a9e9e56452e67fb63750a30548a844f13f3e0e51469"
+    ],
+    "/research POST /research/api/markets/surveillance": [
+      "surveillance_api_markets_surveillance_post",
+      "492b6cc67d90aacb28a76fb0d25d201a5c12dfa0db191a10f47bc5609a8ab521"
+    ],
+    "/research POST /research/api/markets/tickets/confirm": [
+      "confirm_api_markets_tickets_confirm_post",
+      "af19de8841903b57ddf92389fc91b62762750e689cc4d219444995a05d8b5714"
+    ],
+    "/research POST /research/api/markets/tickets/preview": [
+      "preview_api_markets_tickets_preview_post",
+      "0c7e848658d5b032c10148ec147c41b8b1c135785de8e68273c82be144302fd5"
+    ],
+    "/research POST /research/api/markets/tickets/{key}/reconcile": [
+      "reconcile_api_markets_tickets__key__reconcile_post",
+      "1a4b6b149441c79496f5ddf3a82b2ef638f77e70f50fed74bb0b12f3703e490d"
+    ],
+    "/research POST /research/api/markets/upstox/check": [
+      "verify_api_markets_upstox_check_post",
+      "04b50ee8dd4367cc0b2313be65033c8749f1f796c04ce0b28effe7553ecb7f2b"
+    ],
+    "/research POST /research/api/markets/upstox/credentials": [
+      "configure_api_markets_upstox_credentials_post",
+      "b6c10dd93ba36266988787da4029c0464a67d93a451f94dfc69634fedd577fb8"
+    ],
+    "/research POST /research/api/markets/upstox/forget": [
+      "forget_api_markets_upstox_forget_post",
+      "772b3ca5fa90dd4424aeb3df2db4338e80d8193b6c000dccd2ecdb8728ccc1e1"
+    ],
+    "/research POST /research/api/markets/walk-forward": [
+      "walk_api_markets_walk_forward_post",
+      "5cb7cc3290c3af13cbb5ce3cd4c23dea452f60e06b817efb1c00533aebcd3c0a"
+    ],
+    "/research POST /research/api/markets/watchlists": [
+      "save_api_markets_watchlists_post",
+      "81b14370f421ec344825397b184e004bcf1109ae018a5e66985127951a40b1af"
+    ],
+    "/research POST /research/api/markets/watchlists/alerts": [
+      "save_api_markets_watchlists_alerts_post",
+      "ee8cbe64497eed9df6dce8d320875f6c9a11d80ac4ac3a9846c18cee564cf82a"
+    ],
+    "/research POST /research/api/midnight/{symbol}/{day}/{variant}": [
+      "decide_api_midnight__symbol___day___variant__post",
+      "a73533b9e65b53a8ac06f5f7ac8977002835abfc4d9e77f0b59055e3c53dc545"
+    ],
+    "/research POST /research/api/month-replay/{month}/{session}/advance": [
+      "advance_api_month_replay__month___session__advance_post",
+      "e1316e3ed4ffc36254e1a1f17b609523049ead6ec3ec7de34c3365a996c96eac"
+    ],
+    "/research POST /research/api/month-replay/{month}/{session}/packages": [
+      "export_api_month_replay__month___session__packages_post",
+      "e5b97937dd82fd14ebd26aecf272ac38f74cf5a31f236a2089a2e5ea35ce8a9a"
+    ],
+    "/research POST /research/api/operations/integrity": [
+      "integrity_api_operations_integrity_post",
+      "810152525c8a028bf3bafa6695cf9384515a9eb676ec2e63285ce3d677d375ae"
+    ],
+    "/research POST /research/api/operations/jobs": [
+      "migrate_job_api_operations_jobs_post",
+      "13d4cf3096a9e65174f32b8d401ee4545f435d2863f3d03d6cadb6f593ce0eb0"
+    ],
+    "/research POST /research/api/operations/settings": [
+      "save_api_operations_settings_post",
+      "a8202531595e5896566c659965941e8d94fd0a82a7a048823efe3c088ffbcbd4"
+    ],
+    "/research POST /research/api/paper/execution-studies": [
+      "create_api_paper_execution_studies_post",
+      "90f6f8f7e0610a58a5305b159516cad8f6241b26703b8ce44d45d1caa572845e"
+    ],
+    "/research POST /research/api/paper/forward": [
+      "create_api_paper_forward_post",
+      "e2e0c025e943dd3ccf4e7ffcccfc94670950184d0729b4b6eaa1973cbeb1adb1"
+    ],
+    "/research POST /research/api/paper/forward/review": [
+      "report_api_paper_forward_review_post",
+      "bf72560b4a45f16411db8b5a016f0dbedf348439d2dcbabb3b475c1af25ac124"
+    ],
+    "/research POST /research/api/paper/forward/review/lessons": [
+      "save_api_paper_forward_review_lessons_post",
+      "60b863c4e442626206b392282410d0250cd7331ca5c8f9ce0e763e98a49fe203"
+    ],
+    "/research POST /research/api/paper/forward/{key}/audit": [
+      "audit_api_paper_forward__key__audit_post",
+      "3a10fe2a331cf23e5968ee09420f17a0f200d3224821204c941622b089f25778"
+    ],
+    "/research POST /research/api/paper/forward/{key}/commands": [
+      "command_api_paper_forward__key__commands_post",
+      "1218c70df9f16acfebddbba01434fe39d8adb2966173c75b0ef6f423abd4f0cf"
+    ],
+    "/research POST /research/api/paper/forward/{key}/preview": [
+      "preview_api_paper_forward__key__preview_post",
+      "787328563bd1b919d44a5347e150f66e0e3d00e48cf5b64fd48f6a98b3d8bc6f"
+    ],
+    "/research POST /research/api/paper/plans/{trade}/actions": [
+      "submit_api_paper_plans__trade__actions_post",
+      "3e23b8a6b1b3cfb909f37f067f142f998a0c65e57bd40c7e34f2fb06b16ff97d"
+    ],
+    "/research POST /research/api/paper/portfolios": [
+      "start_api_paper_portfolios_post",
+      "ceb3257c523578a43058f5bbfbce980fac2a4369e113e10e256df3eab6251ef8"
+    ],
+    "/research POST /research/api/paper/portfolios/{key}/audit": [
+      "reconcile_api_paper_portfolios__key__audit_post",
+      "cedd3193f48b4704ac372502f5eb0d39032ba3e9af50c0858b154629cc1b963b"
+    ],
+    "/research POST /research/api/paper/portfolios/{key}/commands": [
+      "command_api_paper_portfolios__key__commands_post",
+      "64c0383a796b145617fa219fd10a7a90716f01a0cdc69e6da3117f202ef192d6"
+    ],
+    "/research POST /research/api/paper/portfolios/{key}/preview": [
+      "preview_api_paper_portfolios__key__preview_post",
+      "5d1b590296c3e494c2917e3964dd1067d54c50039244ca2c7681a1e847dea0e1"
+    ],
+    "/research POST /research/api/replay/sessions": [
+      "create_replay_api_replay_sessions_post",
+      "e1f0c8a9eb072c011089090cc73bd542dbeeece2054346fec3b2aac801031975"
+    ],
+    "/research POST /research/api/replay/sessions/{session_id}/checkpoint": [
+      "checkpoint_replay_api_replay_sessions__session_id__checkpoint_post",
+      "adcd90736286505a597740bfd4ef0d23bd35846e7ed567574b53c361423e343a"
+    ],
+    "/research POST /research/api/replay/sessions/{session_id}/confluence": [
+      "pin_replay_confluence_api_replay_sessions__session_id__confluence_post",
+      "91534ec914612dc2ca5eb43ea6d295767b6fe21e63a7e067ea2293e9ce3e35b6"
+    ],
+    "/research POST /research/api/replay/sessions/{session_id}/london-workspace": [
+      "open_london_workspace_api_replay_sessions__session_id__london_workspace_post",
+      "f89e7a3fdaaec3b4915b659117784effdc7d27c6501a9f903735f723ea987168"
+    ],
+    "/research POST /research/api/risk/assess": [
+      "assess_api_risk_assess_post",
+      "45f77d9c2f57d8d0b42eb69d81d0410259063f4ceab82b5b36b1364c97d14f13"
+    ],
+    "/research POST /research/api/risk/evaluate": [
+      "risk_api_risk_evaluate_post",
+      "00fba440edb2bbfdcbeb38fdf02bb2319d3fc80dfa9a7c1c5a2a9c5683086090"
+    ],
+    "/research POST /research/api/statements": [
+      "register_api_statements_post",
+      "5d807d1068167312744d7007993c2474f0fdbc89c2cb0e8ab3c31a978d8f6ab0"
+    ],
+    "/research POST /research/api/statements/{identity}/advance": [
+      "advance_api_statements__identity__advance_post",
+      "727cdae0d5c1c78819d89b31aefd48e119b847fa1a909a6ff899c1c63067b91a"
+    ],
+    "/research POST /research/api/strategies/v1": [
+      "create_api_strategies_v1_post",
+      "33a8e207eab326cf035e75811368c429976fe7037d021d35a1df8a85848e61d2"
+    ],
+    "/research POST /research/api/strategies/v1/validate": [
+      "validate_api_strategies_v1_validate_post",
+      "df98ef9e85ebfb0dbf94a4b6ee6551a766fe92e35b6da48b6a33e4c479591b62"
+    ],
+    "/research POST /research/api/strategies/v1/{strategy_id}/archive": [
+      "archive_api_strategies_v1__strategy_id__archive_post",
+      "ced559d1660d98f1861219180fe0ca8319759df919d07497f627f95b3e171d24"
+    ],
+    "/research POST /research/api/strategies/v1/{strategy_id}/duplicate": [
+      "duplicate_api_strategies_v1__strategy_id__duplicate_post",
+      "c95688db2dda1f3416466a359af3573d55aca5512984f23818a1812b4e0200c3"
+    ],
+    "/research POST /research/api/strategies/v1/{strategy_id}/midnight-batch": [
+      "run_batch_api_strategies_v1__strategy_id__midnight_batch_post",
+      "f9c96e800f783fdd7c87bc735896128d29b97f36ca7ccd3a5cf306b3efe1c794"
+    ],
+    "/research POST /research/api/strategies/v1/{strategy_id}/midnight-runs": [
+      "create_run_api_strategies_v1__strategy_id__midnight_runs_post",
+      "3f8a9c5b2bdfff8f8b0a5cd86b83bae76a49b4caaab7de25c6e9bfa2cb1d1a06"
+    ],
+    "/research POST /research/api/strategies/v1/{strategy_id}/revisions": [
+      "revise_api_strategies_v1__strategy_id__revisions_post",
+      "e4351711f8a411a70112f017819d1b26c7dddc703472190306287dedf23a52af"
+    ],
+    "/research POST /research/api/strategy-evaluations/v1": [
+      "start_evaluation_api_strategy_evaluations_v1_post",
+      "dbd1eb3cd6a58158ae50e93b01c01630d85a8827280bd7f51fc11790d420d49f"
+    ],
+    "/research POST /research/api/strategy-evaluations/v1/validate": [
+      "validate_evaluation_api_strategy_evaluations_v1_validate_post",
+      "ca5e36565156370d34fe476496c16d29f807534a441628d1a714bfe598990ef3"
+    ],
+    "/research POST /research/api/strategy-evaluations/v1/{run_id}/advance": [
+      "advance_api_strategy_evaluations_v1__run_id__advance_post",
+      "76728bef7b11ea3622c9a09a80a40df1dbb7a9030eddeccd652c2a586a99eecc"
+    ],
+    "/research POST /research/api/strategy-evaluations/v1/{run_id}/reconstruct": [
+      "reconstruct_api_strategy_evaluations_v1__run_id__reconstruct_post",
+      "2fffab853ca36ad686087e814fb854edd6a2f50b1fff1e3523c427faa19472c5"
+    ],
+    "/research POST /research/api/three-candle-crt/backtest": [
+      "run_api_three_candle_crt_backtest_post",
+      "0e9649e04499cd8c2a86e9f7f6861b8c0a5aac473cb8911c2e37e0f588756e1b"
+    ],
+    "/research POST /research/api/three-candle-crt/forward/start": [
+      "start_api_three_candle_crt_forward_start_post",
+      "8986bcf0f960c69d612222f4c201787e82089ab55846afe0b77d2a80715c6ac6"
+    ],
+    "/research POST /research/api/three-candle-crt/forward/stop": [
+      "stop_run_api_three_candle_crt_forward_stop_post",
+      "321576d4d3e50390aefc9c5f5b18644589b4c08802c64906b381c0166387cd25"
+    ],
+    "/research POST /research/api/three-candle-crt/ny-reversal": [
+      "run_new_york_api_three_candle_crt_ny_reversal_post",
+      "7632c80beefdda4bd8171dde3005760ef6b4fd7f1b7ccf900183b8d06ef795a4"
+    ],
+    "/research POST /research/api/three-candle-crt/phase7": [
+      "run_phase7_api_three_candle_crt_phase7_post",
+      "a3add4d9efc1858983443eb2dd55d819cb7478bd1337a036587e711944ad0f18"
+    ],
+    "/research POST /research/api/three-candle-crt/sessions": [
+      "run_sessions_api_three_candle_crt_sessions_post",
+      "15d495448a721ec1e2f48bd37b277b7f78f974d83eeff8795a8e3f210f6a11d9"
+    ],
+    "/research POST /research/api/trades": [
+      "create_api_trades_post",
+      "11e2647c412818782dd833120dcba565b0c8cf570b98afbc8b7682a9ce6bd29a"
+    ],
+    "/research POST /research/api/trades/{uid}/close": [
+      "record_outcome_api_trades__uid__close_post",
+      "a499cd31bd306380e039fead977c91f1a838aa5362fe0f5c8b901e4886adaf49"
+    ],
+    "/research POST /research/api/trades/{uid}/decline": [
+      "no_trade_api_trades__uid__decline_post",
+      "b97e7d9617fa296f7c6208bb4e2eb9557b0a9679cb20c4eb231182c3d4614ea4"
+    ],
+    "/research POST /research/api/trades/{uid}/revisions": [
+      "update_plan_api_trades__uid__revisions_post",
+      "a00076dd67979345cd78c75f7be9b246dcd098e5773af30da2fec7ff12afa460"
+    ],
+    "root GET /api/datasets": [
+      "datasets_api_datasets_get",
+      "f9724a3a68917c6dcd5574368bd8661406053db6a4cc0055b8e78195fb0efd8a"
+    ],
+    "root GET /api/datasets/{dataset_id}": [
+      "read_api_datasets__dataset_id__get",
+      "4e31ab2b5de20f78d8632ddc6fec2c5e2e9ec0b9a8dc43df88b1c09d470e70c9"
+    ],
+    "root GET /api/health": [
+      "health_api_health_get",
+      "dba211795d0a5c6a3518573135e08687432633127d6d0ae714c12831eb6f5bdd"
+    ],
+    "root GET /api/mt5": [
+      "mt5_status_api_mt5_get",
+      "21c583cf57b9a38248e689b3c33f526a62cfc3f296d58cd72de7cf1f921e6ff6"
+    ],
+    "root GET /api/v31/report": [
+      "evaluation_api_v31_report_get",
+      "e7b585dd7d6a16879dab47f03f6fcbf3d94c97e21dfd65149a1288bda5a9ada6"
+    ],
+    "root POST /api/datasets/mt5": [
+      "import_broker_api_datasets_mt5_post",
+      "e1ec8f3c4e9dd55ea1e6987fa191ad45529d581c14eaf09afd86b94172cc6401"
+    ],
+    "root POST /api/datasets/simulation": [
+      "simulate_api_datasets_simulation_post",
+      "d955b281b09989310b52633bebee43f79e89f053ca8958fcca04c6989e50f414"
+    ]
+  }
+}

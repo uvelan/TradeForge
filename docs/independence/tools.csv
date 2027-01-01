@@ -1,0 +1,12 @@
+MCP tool in scripts/research_mcp.py,Existing evidence,Class,Required boundary,Independent FX counterpart,Maximum new scope after approval. Deny all raw reports.
+get_data_quality,"Saved cash sessions, sources and study IDs",Read,"Allow only for bound venue and time, with health watermark","Read the FX recording manifest, peer and gap coverage","Dated coverage only, no future counts"
+scan_stocks,Last saved research brief,Read,Enforce original cutoff and expiry,Screen registered pairs on a fixed tape,Rebuild filtered dated brief or deny
+review_journal,"Simulated decisions, missed outcomes and rejections",Read,"Separate unrealised, counterfactual and resolved state",Read scoped episode receipts,Resolved research only
+get_risk_report,Study risk and restrictions,Read,"Display only, never change policy",Read currency and shared-leg exposure,Resolved research only
+compare_models,Benchmark verification and engine differences,Read,Require matched versions and split,Compare frozen forecast versions,Resolved research only
+get_fundamentals,Historical company evidence,Read,Scope filing vintage and issuer,No company analogue. Use authorised release vintages separately,Scoped statement fields with release and receipt timestamps
+get_market_data,Historical market window,Read,"Verify bid, ask, bar and clock capabilities",Read committed MT5 or independent archive windows,Scoped historical observations only
+analyze_news,Saved research headlines and risk notes,Read,Does not fetch or verify new stories. Keep provider text untrusted,Read time-bounded macro evidence,Eligible event revisions and entities only
+evaluate_strategy,Saved study assumptions and limitations,Read,Keep holdout locks and promotion blocks,Inspect FX replay metadata,Resolved research only
+run_backtest,Unsaved local cash preview,Compute,"Only a separate quota-bound sandbox, allowlisted data, v1 long-only scope",Offline sealed-tape preview,Offline sandbox only
+simulate_order,Historical one-session preview,Compute,Only synthetic or historical inputs. No dispatch or journal mutation,Historical fill comparison only,Offline sandbox only
