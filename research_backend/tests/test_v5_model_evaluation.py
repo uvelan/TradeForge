@@ -96,3 +96,13 @@ def test_cost_and_quality_gates(tmp_path):
     last = folds[-1][-1].model_copy(update=dict(probability_ppm=None, safety_loss=1))
     report = audit(d, folds[:3] + ((last,),), 100, tmp_path)
     assert "safety" in report["reasons"] and "missing_forecast" in report["reasons"] and report["brier"] is None
+
+
+def test_renamed_or_reordered_holdout_is_spent(tmp_path):
+    d, folds = trial("NSE")
+    audit(d, folds, 100, tmp_path)
+    copied = tuple(r.model_copy(update={"origin": "alternate" + r.origin}) for r in reversed(folds[-1]))
+    for i, rows in enumerate((copied, copied[:1]), 1):
+        other = d.model_copy(update={"vintage": str(i) * 64, "finalist": d.attempts[i]})
+        with pytest.raises(FileExistsError):
+            audit(other, folds[:3] + (rows,), 100, tmp_path)

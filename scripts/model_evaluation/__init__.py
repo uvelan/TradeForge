@@ -129,14 +129,31 @@ def _score(design, rows):
     )
 
 
+def claim_window(registry: Path, design: Design, cutoffs):
+    """Burn the vintage and independent market clock slots before scoring.
+
+    Exclusive files deliberately survive an interrupted or rejected registration.
+    A new finalist, dataset label, ordering or copied row cannot recycle an inspected point.
+    """
+    path = registry / design.vintage
+    with path.open("xb") as record:
+        record.write(design.model_dump_json().encode())
+    slots = sorted(set(cutoffs))
+    if not slots or any(type(t) != int or t < 0 for t in slots):
+        raise ValueError("Missing observation window")
+    for cutoff in slots:
+        with (registry / f"{design.venue}-{cutoff}.used").open("xb") as slot:
+            slot.write(design.vintage.encode("ascii"))
+    return path
+
+
 def evaluate(design, folds, now, *, venues, registry: Path):
     """Use a dedicated test-only registry. Claim each sealed vintage before inspecting outcomes."""
     design = Design.model_validate(design)
     if design.venue not in venues or type(now) != int or len(folds) != 4:
         raise ValueError("Wrong market, clock or incomplete folds")
-    path = registry / design.vintage
-    with path.open("xb") as record:
-        record.write(design.model_dump_json().encode())
+    folds = tuple(tuple(rows) for rows in folds)
+    path = claim_window(registry, design, (row.cutoff for row in folds[-1]))
     groups = set()
     past_blocks = set()
     lower = -1
