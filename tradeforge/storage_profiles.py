@@ -481,6 +481,63 @@ def restore_rows(conn, profile: Profile, snapshot):
             raise ValueError("Receipt mismatch")
 
 
+def install_publisher(conn, profile: Profile):
+    """Provision a profile-local publisher. No grants on storage tables or write functions."""
+    role = sql.Identifier("tf_publisher_" + profile.profile.hex)
+    with conn.transaction():
+        check_instance(conn, profile)
+        owner = conn.execute(
+            "SELECT profile,market FROM tf_evidence.owner WHERE mode='quarantined'"
+            " AND NOT restored AND generation=0 AND position=0 FOR UPDATE"
+        ).fetchone()
+        if owner != (profile.profile, profile.market):
+            raise PermissionError("Requires an empty original profile")
+        conn.execute(sql.SQL("CREATE ROLE {} NOLOGIN NOINHERIT").format(role))
+        # Only the fixed, no-argument identity check needs server metadata.
+        # The service role receives neither pg_monitor nor raw observation access.
+        conn.execute("""
+            CREATE FUNCTION tf_evidence.publisher_instance()
+            RETURNS TABLE(cluster_id text,version_num integer,directory text)
+            LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp
+            AS $body$
+                SELECT system_identifier::text, current_setting('server_version_num')::int,
+                       current_setting('data_directory')
+                FROM pg_catalog.pg_control_system()
+            $body$;
+            REVOKE ALL ON FUNCTION tf_evidence.publisher_instance() FROM PUBLIC;
+            CREATE VIEW tf_evidence.publication_head WITH (security_barrier=true) AS
+                SELECT profile,market,generation,rights,position
+                FROM tf_evidence.owner WHERE singleton AND NOT restored AND mode IN ('collect','read_only');
+            CREATE VIEW tf_evidence.publication_pages WITH (security_barrier=true) AS
+                SELECT o.delivery,o.venue,o.source,o.position,o.observed_ms,o.interval_start,o.interval_end,
+                       c.page,c.expected,o.payload
+                FROM tf_evidence.observation o
+                JOIN tf_evidence.coverage_page c USING(delivery)
+                JOIN tf_evidence.outbox b USING(delivery)
+                CROSS JOIN tf_evidence.publication_head a
+                WHERE b.generation=a.generation AND b.rights_epoch=a.rights AND o.rights_epoch=a.rights
+                  AND NOT b.invalidated AND o.payload->>'format'='news.v1';
+            CREATE FUNCTION tf_evidence.publication_valid(v text, feeds text[], cutoff bigint)
+            RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp
+            AS $body$
+                SELECT EXISTS (SELECT FROM tf_evidence.publication_head) AND NOT EXISTS (
+                    SELECT FROM tf_evidence.observation o
+                    WHERE o.venue=v AND o.source=ANY(feeds) AND o.observed_ms<=cutoff
+                      AND NOT EXISTS (SELECT FROM tf_evidence.publication_pages p WHERE p.delivery=o.delivery)
+                )
+            $body$;
+            REVOKE ALL ON FUNCTION tf_evidence.publication_valid(text,text[],bigint) FROM PUBLIC;
+        """)
+        for command in (
+            "GRANT USAGE ON SCHEMA tf_evidence TO {}",
+            "GRANT EXECUTE ON FUNCTION tf_evidence.publisher_instance() TO {}",
+            "GRANT EXECUTE ON FUNCTION tf_evidence.publication_valid(text,text[],bigint) TO {}",
+            "GRANT SELECT ON tf_evidence.publication_head,tf_evidence.publication_pages TO {}",
+        ):
+            conn.execute(sql.SQL(command).format(role))
+    return role
+
+
 def install_reader(conn, profile: Profile):
     """Provision an inert, non-login coverage role. No grants on raw content or owner state."""
     role = sql.Identifier("tf_coverage_" + profile.profile.hex)

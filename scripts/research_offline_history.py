@@ -193,7 +193,12 @@ def evaluate(*, archive=False):
             if key.startswith(("TRADEFORGE_", "KITE_", "UPSTOX_", "OLLAMA_", "OPENAI_", "PG", "DATABASE_URL")):
                 del os.environ[key]
         os.environ.update({sources.SOURCES[k]: str(v) for k, v in roots.items()})
-        os.environ.update(TRADEFORGE_STORAGE=str(root), TRADEFORGE_DATA_DIR=str(root / "research"))
+        os.environ.update(
+            TRADEFORGE_STORAGE=str(root),
+            TRADEFORGE_DATA_DIR=str(root / "research"),
+            LOCALAPPDATA=str(root / "local"),
+            APPDATA=str(root / "roaming"),
+        )
         sys.modules["MetaTrader5"] = sys.modules["yfinance"] = None
         try:
             if archive:

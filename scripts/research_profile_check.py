@@ -3,6 +3,7 @@
 import os
 import re
 import sys
+from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -116,14 +117,78 @@ def rehearse_restore(profile, reconnect, frozen, target_name, item):
         assert target.execute("SELECT mode,generation FROM tf_evidence.owner").fetchone() == ("quarantined", 0)
 
 
+def _news_fixture():
+    return {
+        "format": "news.v1",
+        "notices": [
+            dict(
+                subject="SYNTH",
+                origin="issuer",
+                id="one",
+                version="v1",
+                supersedes=None,
+                status="original",
+                title="Synthetic notice",
+                citation="test",
+                published_ms=12,
+                available_ms=21,
+                clock_domain="UTC",
+                precision_ms=1,
+                uncertainty_ms=0,
+            )
+        ],
+    }
+
+
+def _publication(profile, reconnect, venue, position=1, generation=1):
+    from research_backend.app.contracts_v2 import Epochs, Scope, Snapshot
+    from research_backend.app.evidence_publication_v2 import committed_reader
+    from research_backend.app.evidence_reader_v2 import Grant
+
+    scope = Scope(venue=venue, subject="SYNTH", horizon="session" if venue == "FX" else "swing", cutoff_ms=25)
+    snapshot = Snapshot(
+        scope=scope,
+        profile=str(profile.profile),
+        principal="fixture",
+        id="sample",
+        position=position,
+        epochs=Epochs(**(dict.fromkeys(Epochs.model_fields, 1) | {"owner": generation})),
+        expires_ms=30,
+    )
+    grant = Grant(
+        snapshot=snapshot,
+        enabled=True,
+        reconciled=True,
+        operations=("events",),
+        historical_sources=("fixture",),
+        current_sources=("fixture",),
+    )
+
+    @contextmanager
+    def publisher():
+        with reconnect() as conn:
+            conn.execute(sql.SQL("SET ROLE {}").format(sql.Identifier("tf_publisher_" + profile.profile.hex)))
+            yield conn
+
+    reader = committed_reader(profile, publisher, grant, lambda _: "fixture", lambda *_: grant)
+    result = reader.read(None, snapshot, "events", None, None, 10)
+    assert [c.id for c in result.claims] == ["one"] and result.coverage[0].state == "partial"
+    return reader, snapshot
+
+
 def exercise(conn, profile, reconnect):
     store.install(conn, profile)
     wrong = replace(profile, cluster="1" if profile.cluster != "1" else "2")
     denied(store.install_reader, conn, wrong, error=ValueError)
     reader = store.install_reader(conn, profile)
     writer = store.install_writer(conn, profile)
+    publisher = store.install_publisher(conn, profile)
+    denied_sql(conn, reader, "SELECT * FROM tf_evidence.publication_pages")
+    denied_sql(conn, writer, "SELECT * FROM tf_evidence.publication_pages")
+    denied_sql(conn, reader, "SELECT * FROM tf_evidence.publisher_instance()")
+    denied_sql(conn, reader, "SELECT tf_evidence.publication_valid('NSE',ARRAY['test'],1)")
     venue = "NSE" if profile.market == "INDIA" else "FX"
-    item = store.Receipt(uuid4(), "fixture", venue, 20, {"value": True}, 5, 18, 1, 2, 1)
+    item = store.Receipt(uuid4(), "fixture", venue, 20, _news_fixture(), 5, 18, 1, 2, 1)
     denied(as_writer, conn, profile, 1, item)
     bind_writer(conn, 1)
     for query in (
@@ -134,23 +199,31 @@ def exercise(conn, profile, reconnect):
         "INSERT INTO tf_evidence.observation DEFAULT VALUES",
     ):
         denied_sql(conn, writer, query)
+        denied_sql(conn, publisher, query)
     denied_sql(conn, reader, "SELECT * FROM tf_evidence.observation")
     denied(as_writer, conn, wrong, 1, item, error=ValueError)
     denied(store.fence, conn, wrong, 1, error=ValueError)
     assert as_writer(conn, profile, 1, item) == 1
     assert as_writer(conn, profile, 1, item) == 1
-    denied(as_writer, conn, profile, 1, replace(item, payload={"value": 1}), error=ValueError)
+    mutated = _news_fixture()
+    mutated["notices"][0]["precision_ms"] = True
+    denied(as_writer, conn, profile, 1, replace(item, payload=mutated), error=ValueError)
     denied(as_writer, conn, profile, 1, replace(item, rights_epoch=2))
     with conn.transaction():
         conn.execute(sql.SQL("SET LOCAL ROLE {}").format(reader))
         assert conn.execute("SELECT page,expected FROM tf_evidence.current_pages").fetchall() == [(1, 2)]
+    published, snapshot = _publication(profile, reconnect, venue)
     with reconnect() as observer, conn.transaction(force_rollback=True):
+        assert published.valid(None, snapshot)
         assert as_writer(conn, profile, 1, replace(item, delivery=uuid4(), page=2)) == 2
         # Plain MVCC reads cannot observe the allocated but uncommitted watermark or its page.
         assert observer.execute("SELECT position FROM tf_evidence.owner").fetchone() == (1,)
         assert observer.execute("SELECT page FROM tf_evidence.current_pages").fetchall() == [(1,)]
+        assert published.valid(None, snapshot)
     assert store.export_rows(conn, profile)["position"] == 1
     assert store.fence(conn, profile, 1) == 2
+    denied(published.valid, None, snapshot)
+    print(profile.market, "committed news publication, visibility and fencing passed")
     denied(as_writer, conn, profile, 1, item)
     denied(store.fence, conn, profile, 1)
     assert not conn.execute("SELECT * FROM tf_evidence.current_pages").fetchall()
@@ -165,7 +238,11 @@ def exercise(conn, profile, reconnect):
         denied(store.fence, conn, profile, 2)
         denied(as_writer, conn, profile, 2, replace(item, delivery=uuid4(), page=2))
         assert as_writer(successor, profile, 2, replace(item, delivery=uuid4(), page=2)) == 2
+        # A new writer cannot silently republish an invalidated generation.
+        denied(_publication, profile, reconnect, venue, 2, 2)
+        assert conn.execute("SELECT position FROM tf_evidence.publication_pages").fetchall() == [(2,)]
         assert store.fence(successor, profile, 2) == 3
+        assert not conn.execute("SELECT * FROM tf_evidence.publication_pages").fetchall()
     return store.export_rows(conn, profile)
 
 

@@ -87,9 +87,7 @@ def verify_registers(folder=REFERENCE):
         rows = list(csv.DictReader(source))
     reference = json.loads((folder / "api.json").read_text(encoding="utf-8"))
     keys = {r["Operation"]: r["ID"] for r in rows}
-    if len(rows) != 524 or len(keys) != len(rows) or keys != {
-        k: v[0] for k, v in reference["operations"].items()
-    }:
+    if len(rows) != 524 or len(keys) != len(rows) or keys != {k: v[0] for k, v in reference["operations"].items()}:
         raise ValueError("API register and snapshot disagree")
     if Counter(r["Operation"].split()[1] for r in rows) != {"GET": 282, "POST": 242}:
         raise ValueError("API method counts changed")
@@ -103,9 +101,16 @@ def isolated_cli():
     with TemporaryDirectory(prefix="tf-reference-") as folder:
         # Only this short-lived CLI process is modified. No inherited provider or data settings.
         for key in tuple(os.environ):
-            if key.startswith(("TRADEFORGE_", "KITE_", "UPSTOX_", "OLLAMA_", "OPENAI_", "PG")):
+            if key.startswith(
+                ("TRADEFORGE_", "KITE_", "UPSTOX_", "OLLAMA_", "OPENAI_", "PG", "DATABASE_URL", "OANDA_", "FMP_")
+            ):
                 del os.environ[key]
-        os.environ.update(TRADEFORGE_STORAGE=folder, TRADEFORGE_DATA_DIR=str(Path(folder) / "research"))
+        os.environ.update(
+            TRADEFORGE_STORAGE=folder,
+            TRADEFORGE_DATA_DIR=str(Path(folder) / "research"),
+            LOCALAPPDATA=str(Path(folder) / "local"),
+            APPDATA=str(Path(folder) / "roaming"),
+        )
         sys.modules["MetaTrader5"] = None
         sys.modules["yfinance"] = None
         yield verify_registers()

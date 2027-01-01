@@ -1,19 +1,20 @@
 """Closed fixture replay. No listeners, startup events, providers, live stores or worker tasks."""
 
 import asyncio
+import csv
 import hashlib
 import json
 import os
 import re
 import sqlite3
 import zipfile
-from contextlib import closing
+from contextlib import AsyncExitStack, closing
 from pathlib import Path
 from unittest.mock import Mock, patch
 
 import httpx
 
-from scripts.verify_independence import isolated_cli
+from scripts.verify_independence import REFERENCE, isolated_cli
 
 GOLDEN = Path(__file__).resolve().parents[1] / "docs/legacy-fixtures.json"
 
@@ -194,6 +195,235 @@ async def role_matrix(operations, broker):
     return results
 
 
+async def monthly(check, stamp):
+    from datetime import UTC, datetime
+
+    from research_backend.app import historical_import, storage
+    from research_backend.tests.portfolio_fixture import install
+
+    with (
+        patch.object(historical_import, "utc_now", return_value=stamp),
+        patch.object(storage, "utc_now", return_value=stamp),
+    ):
+        install(
+            day=datetime(2025, 9, 11, 13, tzinfo=UTC),
+            ticks=[(3595000, 110000, 2), (3596000, 110012, 2), (3597000, 110013, 2)],
+        )
+        install(day=datetime(2025, 9, 11, 14, tzinfo=UTC), ticks=[(100, 110230, 2)])
+        target = "month-replay/{month}"
+        params = {"month": "2025-09"}
+        report = await check(target, values=params)
+        params["session"] = report["session"]
+        target += "/{session}"
+        cursor = 0
+        for index in range(40):
+            step = await check(target + "/advance", values=params, query=f"?index={cursor}", body={}, label=str(index))
+            cursor = step["next_index"]
+            if step["events"]:
+                break
+        else:
+            raise AssertionError("Missing replay boundary")
+        await check(target + "/steps", values=params)
+        quote = step["events"][-1]["quote"]
+        await check(target + "/quote", values=params, query="?time_ms={time_ms}&ordinal={ordinal}".format(**quote))
+        package = await check(
+            target + "/packages", values=params, query=f"?cutoff_ms={step['through'] * 1000}", body={}, status=201
+        )
+        await check(target + "/packages", values=params)
+        await check("ai/packages/{package_id}/recorded", values={"package_id": package["package_id"]})
+
+
+async def paper_plan(check, stamp, plan):
+    from datetime import UTC, datetime
+
+    from research_backend.app import db, historical_import, plan_paper, storage, workspace_routes
+    from research_backend.tests.portfolio_fixture import install
+
+    with (
+        patch.object(plan_paper, "utc_now", return_value=stamp),
+        patch.object(workspace_routes, "utc_now", return_value=stamp),
+        patch.object(historical_import, "utc_now", return_value=stamp),
+        patch.object(storage, "utc_now", return_value=stamp),
+    ):
+        day = datetime(2025, 10, 16, 13, tzinfo=UTC)
+        tick = [
+            (299500, 112000, 3),
+            (300000, 112001, 3),
+            (300005, 112003, 4),
+            (301500, 112008, 2),
+            (301700, 112000, 5),
+            (400000, 112002, 4),
+        ]
+        data = install(day=day, ticks=tick)
+        part = next(p for p in data["candle_datasets"] if p["timeframe"] == "M5" and p["price_basis"] == "BID")
+        # Seed portable input paths so this fixture is identical on Windows and Linux.
+        with db.transaction() as conn:
+            conn.execute(
+                "UPDATE datasets SET relative_path=? WHERE id=?", (Path(part["relative_path"]).as_posix(), part["id"])
+            )
+        params = {"dataset_id": part["id"]}
+        await check("datasets/{dataset_id}", values=params)
+        await check("datasets/{dataset_id}/coverage", values=params)
+        bar = storage.read_partition(part)[0]
+        pin = {k: part[k] for k in ("id", "sha256")}
+        cutoff = int(day.timestamp()) + 300
+        lane = dict(
+            symbol="EURUSD",
+            timeframe="M5",
+            role="primary",
+            feed_id=historical_import.FEED,
+            price_basis="BID",
+            partitions=[pin],
+            bars=[bar],
+        )
+        capture = await check(
+            "chart-snapshots",
+            status=201,
+            label="source",
+            body=dict(
+                symbol="EURUSD",
+                timeframe="M5",
+                source="DUKASCOPY_SAVED",
+                cutoff=cutoff,
+                lanes=[lane],
+                png="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==",
+            ),
+        )
+        trade = await check(
+            "trades",
+            body=dict(plan, snapshot_id=capture["id"], entry="1.12000", stop="1.11900", target="1.12200"),
+            status=201,
+            label="archived",
+        )
+        key = {"trade": trade["id"]}
+        action = await check(
+            "paper/plans/{trade}/actions",
+            values=key,
+            body=dict(version=1, sequence=1, quantity_eur=1000, kind="ENTRY", decision_ms=cutoff * 1000),
+        )
+        key["fill_id"] = action["fill_id"]
+        await check("paper/plans/{trade}/fills/{fill_id}", values=key)
+
+
+async def review_package(check, trade, stamp):
+    from research_backend.app import ai_review_decisions, domain
+
+    original = zipfile.ZipFile.writestr
+
+    def fixed_entry(archive, entry, data, *args, **kwargs):
+        if isinstance(entry, str):
+            entry = zipfile.ZipInfo(entry)
+            entry.create_system = 0
+            entry.compress_type = archive.compression
+        return original(archive, entry, data, *args, **kwargs)
+
+    with (
+        patch.object(ai_review_decisions, "utc_now", return_value=stamp),
+        patch.object(zipfile.ZipFile, "writestr", fixed_entry),
+    ):
+        await monthly(check, stamp)
+        package = await check("ai/exports/{uid}", values=trade, body={}, status=201)
+        with zipfile.ZipFile(domain.EXPORT_DIR / (package["package_id"] + ".zip")) as archive:
+            review = json.loads(archive.read("response/AI_REVIEW_TEMPLATE.json"))
+        receipt = await check("ai/reviews", body=review, status=201)
+        scope = {"review_id": receipt["id"]}
+        path = "ai/reviews/{review_id}/"
+        await check(path + "original", values=scope)
+        submissions = await check(path + "submissions", values=scope)
+        await check(
+            path + "submissions/{submission_id}/original",
+            values={**scope, "submission_id": submissions["items"][0]["id"]},
+        )
+        decision = {"expected_sequence": 0, "decision": "NEEDS_FOLLOW_UP", "rationale": "Fixture evidence"}
+        await check(path + "decisions", values=scope, body=decision, status=201)
+        await check(
+            path + "decisions", values=scope, body={**decision, "decision": "REJECTED"}, status=409, label="obsolete"
+        )
+        await check(path + "decisions", values=scope)
+
+
+async def practice(check, stamp, plan, trade):
+    from datetime import datetime
+
+    from research_backend.app import coach, db, decision_reviews, learning, workspace_routes
+
+    class Frozen(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromisoformat(stamp).astimezone(tz)
+
+    with (
+        patch.object(db, "utc_now", return_value=stamp),
+        patch.object(workspace_routes, "utc_now", return_value=stamp),
+        patch.object(learning, "utc_now", return_value=stamp),
+        patch.object(coach, "now", return_value=1767325800000),
+        patch.object(decision_reviews, "datetime", Frozen),
+    ):
+        await check("risk/assess", body=plan)
+        await check("paper/plans/{trade}", values={"trade": trade["uid"]})
+        path = "learning/reviews/{trade}/{version}"
+        key = {"trade": trade["uid"], "version": 1}
+        prompt = await check(path, values=key)
+        await check(path + "/reveal", values=key, body={}, status=409, label="blind")
+        await check(
+            path + "/assess", values=key, body={"assessment": "Observe only", "prompt_hash": prompt["prompt_hash"]}
+        )
+        await check(path + "/reveal", values=key, body={})
+        await check(
+            path + "/practice",
+            values=key,
+            body={"classification": "RULE_FOLLOWED", "objective": "Confirm quote", "due": "2025-01-01"},
+        )
+        await check(path + "/complete", values=key, body={})
+        lesson = "learning/lessons/{lesson_id}"
+        slot = {"lesson_id": "smt-swing-timing-v1"}
+        await check(lesson, values=slot)
+        await check(
+            lesson + "/hypothesis", values=slot, body={"choice": "not_yet", "explanation": "Wait for a closed bar"}
+        )
+        path = "learning/broker-exercises"
+        body = dict(request_id="1" * 32, scenario="REJECT", symbol="GBPUSD", side="SELL", units=1000)
+        await check(path, body=body)
+        await check(path + "/{key}", values={"key": body["request_id"]})
+        summary = await check("learning/coach", label="practice")
+        card = summary["skills"][0]
+        coach_key = {"key": card["skill"]}
+        await check(
+            "learning/coach/{key}/attempts",
+            values=coach_key,
+            body=dict(
+                request_id="2" * 32,
+                revision=card["revision"],
+                prompt_id=card["prompt_id"],
+                choice="A",
+                reasoning="Synthetic exercise",
+                confidence="LOW",
+            ),
+        )
+        await check("learning/coach/{key}/history", values=coach_key)
+        chart = await check(
+            "chart-snapshots",
+            status=201,
+            body=dict(
+                symbol="EURUSD",
+                source="DUKASCOPY_SAVED",
+                timeframe="M5",
+                cutoff=600,
+                png="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==",
+            ),
+        )
+        await check("chart-snapshots", query="?event_key=" + "a" * 64 + "&status=confirmed")
+        await check("chart-snapshots/{snapshot_id}", values={"snapshot_id": chart["id"]})
+        await check("chart-snapshots/{snapshot_id}/image", values={"snapshot_id": chart["id"]})
+        example = GOLDEN.parents[1] / "frontend/public/examples/controlled-statement.json"
+        statement = await check("statements", body=json.loads(example.read_bytes()), status=201)
+        base = "statements/{identity}"
+        scope = {"identity": statement["id"]}
+        await check(base + "/advance", values=scope, query="?cursor=" + str(statement["cursor"]), body={})
+        for suffix in ("", "/evidence", "/rows"):
+            await check(base + suffix, values=scope)
+
+
 async def journeys(check, stamp):
     """Mount real handlers on a synthetic portable store. Nothing is submitted to a broker."""
     from uuid import UUID
@@ -245,6 +475,10 @@ async def journeys(check, stamp):
                 await check("trades/{uid}/close", values=trade, body={"pnl_usd": 0, "result_r": 0})
             else:
                 await check("trades/{uid}/decline", values=trade, body={"reason": "Historical fixture only"})
+        extra = await check("trades", body=plan, status=201, label="review-package")
+        await review_package(check, {"uid": extra["id"]}, stamp)
+        await practice(check, stamp, plan, trade)
+        await paper_plan(check, stamp, plan)
         root = "strategies/v1"
         definition = strategy_routes.template_v2("bearish")
         await check(root + "/validate", body=definition)
@@ -304,16 +538,42 @@ async def replay(operations):
     receipts = {}
     covered = set()
 
-    async def check(client, template, path=None, status=200, body=None, label="ok"):
-        method = "GET" if body is None else "POST"
+    from fastapi.routing import APIRoute, _get_scope_effective_route_context
+
+    with (REFERENCE / "operations.csv").open(encoding="utf8", newline="") as source:
+        handlers = {row["Operation"]: row["Handler"] for row in csv.DictReader(source)}
+    dispatched = []
+    handle = APIRoute.handle
+
+    async def observe(route, scope, receive, send):
+        effective = _get_scope_effective_route_context(scope)
+        path = effective.path if effective is not None and effective.original_route is route else route.path
+        endpoint = route.endpoint
+        handler = endpoint.__module__.replace(".", "/") + ".py::" + endpoint.__name__
+        dispatched.append((scope["method"], scope.get("root_path", ""), path, handler))
+        return await handle(route, scope, receive, send)
+
+    async def check(client, template, path=None, status=200, body=None, label="ok", files=None):
+        if files is not None and body is not None:
+            raise ValueError("Ambiguous fixture")
+        method = "GET" if files is None and body is None else "POST"
         surface = "/research" if template.startswith("/research/") else "root"
         key = f"{surface} {method} {template}"
         if key not in operations or f"{key} {label}" in receipts:
             raise AssertionError(key)
-        response = await client.request(method, path or template, **({} if body is None else {"json": body}))
+        headers = {}
+        if method == "POST" and template.startswith("/research/api/markets/"):
+            headers["Origin"] = "http://127.0.0.1:4180"
+        dispatched.clear()
+        response = await client.request(
+            method, path or template, headers=headers, files=files, **({} if body is None else {"json": body})
+        )
         if response.status_code != status:
             raise AssertionError((key, status, response.status_code))
         if 200 <= status < 300:
+            mount = "" if surface == "root" else surface
+            if dispatched != [(method, mount, template.removeprefix(mount), handlers[key])]:
+                raise AssertionError((key, handlers[key], dispatched))
             covered.add(key)
         receipts[f"{key} {label}"] = fingerprint(response)
         return response
@@ -346,7 +606,8 @@ async def replay(operations):
                 raise AssertionError(key)
 
     transport = httpx.ASGITransport(app=application)
-    async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as client:
+    async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as client, AsyncExitStack() as stack:
+        stack.enter_context(patch.object(APIRoute, "handle", observe))
         await check(client, "/api/health")
         await check(client, "/api/datasets")
         await check(client, "/api/datasets/{dataset_id}", "/api/datasets/fixture")
@@ -422,9 +683,47 @@ async def replay(operations):
         async def request(template, values=None, query="", **kwargs):
             route = "/research/api/" + template
             response = await check(client, route, route.format(**(values or {})) + query, **kwargs)
-            return response.json()
+            return (
+                response.content
+                if response.headers.get("content-type", "").split(";")[0]
+                in ("image/png", "text/csv", "application/x-ndjson", "application/zip", "application/octet-stream")
+                else response.json()
+            )
 
         await journeys(request, stamp)
+        from scripts import (
+            legacy_archive,
+            legacy_capture,
+            legacy_cash,
+            legacy_controls,
+            legacy_crt,
+            legacy_desk,
+            legacy_feeds,
+            legacy_history,
+            legacy_lab,
+            legacy_london,
+            legacy_markets,
+            legacy_midnight,
+            legacy_quotes,
+            legacy_replay,
+            legacy_strategies,
+        )
+
+        await legacy_strategies.exercise(request, stamp)
+        await legacy_lab.exercise(request, stamp)
+        await legacy_replay.exercise(request, stamp)
+        await legacy_markets.exercise(request, stamp)
+        await legacy_cash.exercise(request, stamp)
+        await legacy_capture.exercise(request, stamp)
+        await legacy_feeds.exercise(request, stamp)
+        await legacy_history.exercise(request, stamp)
+        await legacy_desk.exercise(request, stamp)
+        await legacy_archive.exercise(request, stamp)
+        await legacy_crt.exercise(request, stamp)
+        await legacy_controls.exercise(request, stamp)
+        await legacy_midnight.exercise(request, stamp)
+        await legacy_quotes.exercise(request, stamp)
+        await legacy_london.exercise(request, stamp)
         archive.write_bytes(b"damaged")
         await check(client, template, path, status=409, label="checksum")
     return {
@@ -437,6 +736,8 @@ async def replay(operations):
 
 
 def collect():
+    if not __debug__:
+        raise RuntimeError("Legacy evidence requires Python assertions")
     with isolated_cli() as register, asyncio.Runner() as loop:
         # Construct the event loop before blocking external effects. Windows
         # implements its internal wakeup pipe using a local socketpair.
@@ -451,15 +752,22 @@ def collect():
 
 
 def main():
-    actual = collect()
+    from scripts.legacy_compare import harness_digest, inventory, native_reference, require_match
+
     expected = json.loads(GOLDEN.read_text(encoding="utf8"))
-    if actual != expected:
-        bad = sorted(
-            k
-            for k in set(actual["fixtures"]) | set(expected["fixtures"])
-            if actual["fixtures"].get(k) != expected["fixtures"].get(k)
-        )
-        raise ValueError(f"Legacy fixture drift {bad}")
+    if expected.pop("harness_sha256") != harness_digest():
+        raise ValueError("Unreviewed public fixture change")
+    portable = set(expected.pop("portable"))
+    frozen = {name: expected["fixtures"][name] for name in portable}
+    if (
+        hashlib.sha256(json.dumps(frozen, sort_keys=True).encode()).hexdigest()
+        != "91d27569b26059f1fa823d1d8091bd1b221b7837b4fe326ec9bd925154ab3b13"
+    ):
+        raise ValueError("Changed portable response references")
+    control = native_reference()
+    require_match(inventory(expected, portable), inventory(control, portable))
+    actual = collect()
+    require_match(control, actual)
     print(
         f"Untrusted origin rejected {actual['untrusted_origin']}. Successful operation fixtures {len(actual['allowed'])}."
     )
