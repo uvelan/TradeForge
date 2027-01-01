@@ -91,3 +91,27 @@ def build(journal: Journal, clock: Callable[[], int], *, origin: str):
             return denied()
 
     return api
+
+
+def bind_review(panel: Panel, publication):
+    """Narrow an existing per-case journal grant, never expand its rights or lease."""
+    from ..evidence_reader_v2 import Publication
+
+    p = Panel.model_validate(panel)
+    source = Publication.model_validate(publication)
+    grant = source.grant
+    snap = p.case.snapshot
+    if (
+        not grant.enabled
+        or not grant.reconciled
+        or "case" not in grant.operations
+        or snap.expires_ms > grant.snapshot.expires_ms
+        or snap != grant.snapshot.model_copy(update={"expires_ms": snap.expires_ms})
+        or p.vector != bindings(p.case)[1]
+    ):
+        raise PermissionError("Invalid review binding")
+    return Publication(
+        grant=grant.model_copy(update={"snapshot": snap}),
+        evidence=source.evidence.model_copy(update={"snapshot": snap}),
+        cases=(p.case,),
+    )

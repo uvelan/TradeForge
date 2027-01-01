@@ -33,6 +33,23 @@ class PostgresStore:
             self._conn.execute("""CREATE TABLE tf_evidence.investigation(
                 id text PRIMARY KEY, state jsonb NOT NULL
             )""")
+            self._conn.execute("""
+                CREATE FUNCTION tf_evidence.invalidate_investigation() RETURNS trigger
+                LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $$
+                BEGIN
+                    UPDATE tf_evidence.investigation
+                    SET state=(state - 'outbox') || jsonb_build_object('invalid',true,'correction',id)
+                    WHERE state ? 'outbox';
+                    RETURN NEW;
+                END;
+                $;
+                REVOKE EXECUTE ON FUNCTION tf_evidence.invalidate_investigation() FROM PUBLIC;
+                CREATE TRIGGER retire_investigation AFTER UPDATE OF generation,rights,position,mode
+                ON tf_evidence.owner FOR EACH ROW
+                WHEN ((OLD.generation,OLD.rights,OLD.position,OLD.mode)
+                      IS DISTINCT FROM (NEW.generation,NEW.rights,NEW.position,NEW.mode))
+                EXECUTE FUNCTION tf_evidence.invalidate_investigation();
+            """)
 
     @contextmanager
     def transaction(self, key):

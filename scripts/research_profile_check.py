@@ -253,7 +253,7 @@ def exercise(conn, profile, reconnect):
     denied_sql(conn, reader, "SELECT * FROM tf_evidence.investigation")
     denied_sql(conn, writer, "SELECT * FROM tf_evidence.investigation")
     with ledger.transaction("synthetic") as row:
-        row.update(calls=3, reads=6)
+        row.update(calls=3, reads=6, outbox="synthetic")
     with reconnect() as resumed:
         with PostgresStore(resumed, profile).transaction("synthetic") as row:
             assert row["calls"] == 3 and row["reads"] == 6
@@ -273,7 +273,12 @@ def exercise(conn, profile, reconnect):
         assert observer.execute("SELECT page FROM tf_evidence.current_pages").fetchall() == [(1,)]
         assert published.valid(None, snapshot)
     assert store.export_rows(conn, profile)["position"] == 1
+    inspect_case = "SELECT state FROM tf_evidence.investigation WHERE id='synthetic'"
+    assert conn.execute(inspect_case).fetchone()[0]["outbox"] == "synthetic"
     assert store.fence(conn, profile, 1) == 2
+    invalidated = conn.execute(inspect_case).fetchone()[0]
+    assert "outbox" not in invalidated and invalidated["invalid"] and invalidated["correction"] == "synthetic"
+    print(profile.market, "investigation invalidated on the same owner transition")
     denied(published.valid, None, snapshot)
     print(profile.market, "committed news publication, visibility and fencing passed")
     denied(as_writer, conn, profile, 1, item)
