@@ -228,6 +228,12 @@ def install(conn, profile: Profile):
         conn.execute("INSERT INTO tf_evidence.owner (profile,market) VALUES (%s,%s)", (profile.profile, profile.market))
 
 
+_WRITER = (
+    " AND writer_pid=pg_catalog.pg_backend_pid() AND writer_start="
+    " (SELECT backend_start FROM pg_catalog.pg_stat_activity WHERE pid=pg_catalog.pg_backend_pid())"
+)
+
+
 def capture(conn, profile: Profile, generation: int, receipt: Receipt) -> int:
     """Atomic idempotent page receipt. Never treat a page as a complete interval."""
     if type(generation) is not int or generation <= 0:
@@ -239,9 +245,7 @@ def capture(conn, profile: Profile, generation: int, receipt: Receipt) -> int:
         check_instance(conn, profile)
         head = conn.execute(
             "SELECT position FROM tf_evidence.owner WHERE profile=%s AND market=%s"
-            " AND generation=%s AND rights=%s AND mode='collect'"
-            " AND writer_pid=pg_catalog.pg_backend_pid() AND writer_start="
-            " (SELECT backend_start FROM pg_catalog.pg_stat_activity WHERE pid=pg_catalog.pg_backend_pid()) FOR UPDATE",
+            " AND generation=%s AND rights=%s AND mode='collect'" + _WRITER + " FOR UPDATE",
             (profile.profile, profile.market, generation, receipt.rights_epoch),
         ).fetchone()
         if head is None:
@@ -427,7 +431,7 @@ def fence(conn, profile: Profile, expected: int) -> int:
         check_instance(conn, profile)
         result = conn.execute(
             "UPDATE tf_evidence.owner SET generation=generation+1, mode='quarantined',writer_pid=NULL,writer_start=NULL"
-            " WHERE profile=%s AND market=%s AND generation=%s AND mode='collect' RETURNING generation",
+            " WHERE profile=%s AND market=%s AND generation=%s AND mode='collect'" + _WRITER + " RETURNING generation",
             (profile.profile, profile.market, expected),
         ).fetchone()
         if result is None:

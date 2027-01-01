@@ -10,8 +10,12 @@
     "/research GET /research/api/journal",
     "/research GET /research/api/journal/download",
     "/research GET /research/api/journal/trade-decisions",
+    "/research GET /research/api/market/candles",
     "/research GET /research/api/operations/jobs",
+    "/research GET /research/api/replay/last-checkpoint",
+    "/research GET /research/api/replay/sessions",
     "/research GET /research/api/trades",
+    "/research POST /research/api/indicators/evaluate",
     "root GET /api/datasets",
     "root GET /api/datasets/{dataset_id}",
     "root GET /api/health",
@@ -20,6 +24,7 @@
     "root POST /api/datasets/mt5",
     "root POST /api/datasets/simulation"
   ],
+  "control_commit": "b530621d52aa49ebc4e1df267f49b5718ddd12c1",
   "fixtures": {
     "/research GET /research/api/ai/packages ok": {
       "attachment": null,
@@ -117,6 +122,14 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/market/candles ok": {
+      "attachment": null,
+      "bytes": 1007,
+      "cache": null,
+      "sha256": "2e46deb894b36349d49a44cc021ef3ee552a6af16622f1e8a2a93a1578713595",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/operations/jobs ok": {
       "attachment": null,
       "bytes": 2288,
@@ -125,11 +138,35 @@
       "status": 200,
       "type": "application/json"
     },
+    "/research GET /research/api/replay/last-checkpoint ok": {
+      "attachment": null,
+      "bytes": 4,
+      "cache": null,
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/replay/sessions ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
     "/research GET /research/api/trades ok": {
       "attachment": null,
       "bytes": 2,
       "cache": null,
       "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research POST /research/api/indicators/evaluate ok": {
+      "attachment": null,
+      "bytes": 4238,
+      "cache": null,
+      "sha256": "6f6a061de65601060c73a7d6a9bbc74fb83d2c1e2e9ff799494b5d42f6ac1489",
       "status": 200,
       "type": "application/json"
     },

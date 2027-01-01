@@ -73,6 +73,7 @@ def exercise(conn, profile, reconnect):
             == 1
         )
         denied(store.capture, conn, profile, 1, item)
+        denied(store.fence, conn, profile, 2)
         denied(store.capture, conn, profile, 2, replace(item, delivery=uuid4(), page=2))
         assert store.capture(successor, profile, 2, replace(item, delivery=uuid4(), page=2)) == 2
         assert store.fence(successor, profile, 2) == 3

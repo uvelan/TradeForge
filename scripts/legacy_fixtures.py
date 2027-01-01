@@ -82,22 +82,35 @@ async def replay(operations):
         receipts[f"{key} {label}"] = fingerprint(response)
         return response
 
-    async def unexpected(*args):
-        raise AssertionError("Untrusted request reached a handler")
+    dispatches = 0
+
+    async def tripwire(scope, receive, send):
+        nonlocal dispatches
+        dispatches += 1
+        from starlette.responses import Response
+
+        await Response(status_code=418)(scope, receive, send)
+
+    blocked = api.create_app(broker=broker)
+    blocked.router = tripwire
+    transport = httpx.ASGITransport(app=blocked)
+    async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as client:
+        if (await client.get("/api/health")).status_code != 418 or dispatches != 1:
+            raise AssertionError("Router tripwire not armed")
+        for key in operations:
+            _, method, path = key.split()
+            path = re.sub(r"\{[^}]+\}", "fixture", path)
+            response = await client.request(method, path, headers={"Origin": "https://invalid.example"})
+            if (
+                dispatches != 1
+                or response.status_code != 403
+                or response.content != b'{"detail":"Untrusted origin"}'
+                or response.headers.get("content-type") != "application/json"
+            ):
+                raise AssertionError(key)
 
     transport = httpx.ASGITransport(app=application)
     async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as client:
-        with patch.object(application.router, "app", unexpected):
-            for key in operations:
-                _, method, path = key.split()
-                path = re.sub(r"\{[^}]+\}", "fixture", path)
-                response = await client.request(method, path, headers={"Origin": "https://invalid.example"})
-                if (
-                    response.status_code != 403
-                    or response.content != b'{"detail":"Untrusted origin"}'
-                    or response.headers.get("content-type") != "application/json"
-                ):
-                    raise AssertionError(key)
         await check(client, "/api/health")
         await check(client, "/api/datasets")
         await check(client, "/api/datasets/{dataset_id}", "/api/datasets/fixture")
@@ -126,8 +139,36 @@ async def replay(operations):
                 "journal/trade-decisions",
                 "operations/jobs",
                 "journal/download",
+                "replay/last-checkpoint",
             ):
                 await check(client, "/research/api/" + part)
+        await check(
+            client,
+            "/research/api/replay/sessions",
+            "/research/api/replay/sessions?symbol=EURUSD&timeframe=M1&source=DEMO",
+        )
+        await check(client, "/research/api/market/candles", "/research/api/market/candles?limit=10&source=DEMO")
+        bars = [dict(time=i * 60, open=p, high=p + 1, low=p - 1, close=p) for i, p in enumerate((10, 12, 11, 14, 10))]
+        with patch("research_backend.app.indicator_engine.time", return_value=1767325800):
+            await check(
+                client,
+                "/research/api/indicators/evaluate",
+                body={
+                    "source": "DEMO",
+                    "symbol": "EURUSD",
+                    "timeframe": "M1",
+                    "feed_id": "fixture",
+                    "dataset_id": "archive",
+                    "price_basis": "bid",
+                    "candles": bars,
+                    "cutoff": 300,
+                    "indicators": [{"id": name, "period": 2} for name in ("ema", "rsi", "atr")],
+                },
+            )
+        catalog.list.assert_called_once_with()
+        catalog.read.assert_called_once_with("fixture", None)
+        catalog.ingest.assert_called_once()
+        catalog.publish.assert_called_once_with("mt5", "test", "bid", 100000, "EURUSD", api.Timeframe.M1, 0, 60, [])
         template = "/research/api/ai/packages/{pkg}/download"
         path = template.replace("{pkg}", "PKG-TEST")
         found = await check(client, template, path)
@@ -136,7 +177,12 @@ async def replay(operations):
         await check(client, template, path.replace("PKG-TEST", "PKG-NONE"), status=404, label="missing")
         archive.write_bytes(b"damaged")
         await check(client, template, path, status=409, label="checksum")
-    return {"untrusted_origin": len(operations), "allowed": sorted(covered), "fixtures": receipts}
+    return {
+        "control_commit": "b530621d52aa49ebc4e1df267f49b5718ddd12c1",
+        "untrusted_origin": len(operations),
+        "allowed": sorted(covered),
+        "fixtures": receipts,
+    }
 
 
 def collect():
