@@ -35,14 +35,14 @@ class PostgresStore:
             )""")
             self._conn.execute("""
                 CREATE FUNCTION tf_evidence.invalidate_investigation() RETURNS trigger
-                LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $$
+                LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $tag$
                 BEGIN
                     UPDATE tf_evidence.investigation
                     SET state=(state - 'outbox') || jsonb_build_object('invalid',true,'correction',id)
                     WHERE state ? 'outbox';
                     RETURN NEW;
                 END;
-                $;
+                $tag$;
                 REVOKE EXECUTE ON FUNCTION tf_evidence.invalidate_investigation() FROM PUBLIC;
                 CREATE TRIGGER retire_investigation AFTER UPDATE OF generation,rights,position,mode
                 ON tf_evidence.owner FOR EACH ROW
