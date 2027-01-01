@@ -1,8 +1,8 @@
 import {createRoot} from 'react-dom/client';
 import '../src/tokens.css';
 import '../src/local-fonts.css';
-import {Combined,link,preference,resolveReview,type Reader} from '../src/market_profiles/Combined';
-import {type Market,type Subject} from '../src/independent/Investigate';
+import {Combined,link,preference,resolveReview,type Reader} from '../review-components/market_profiles/Combined';
+import {type Market,type Subject} from '../review-components/independent/Investigate';
 
 function reader(market:Market):Reader{
  const fx=market==='FX';

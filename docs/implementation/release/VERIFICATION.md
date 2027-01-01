@@ -13,7 +13,13 @@ The Windows `verify` job remains the release check. Keep the same eligibility, f
 | Push to either named connected-market integration branch | Existing short verification, push regression matrix and offline load |
 | Windows dispatch | Short verification by default. Select `extended` for the full control. Select `compare` on a qualifying feature branch to include the paired run |
 
-Apply opt-in labels **before** synchronization. Editing a label alone does not start work. Avoid incidental pushes during a trial. Each comparison is keyed to its run and costs additional runner time. Remove the opt-in labels before further routine pushes. A partial rerun, cancellation or failed producer cannot qualify as a pair. Repeat the whole workflow in one attempt if needed.
+Apply opt-in labels **before** synchronization. Label edits alone do not request a comparison. Avoid incidental pushes during a trial. Each comparison is keyed to its run and costs additional runner time. Remove the opt-in labels before further routine pushes. A partial rerun, cancellation or failed producer cannot qualify as a pair. Repeat the whole workflow in one attempt if needed.
+
+### Repeat a pair on the same revision
+
+For an additional trial, the repository owner can put `<!-- windows-repeat:FULL_HEAD_SHA -->` in the PR description, replacing the placeholder with the current 40-character head. Apply or reapply `windows-parity` once per requested trial. Remove the marker when done. Only a label addition by the owner on the eligible same-repository branch with the matching marker calls the original workflow. Other label changes do not schedule a runner. This path preserves the pull request context, extended control and comparison selection. Each repetition costs a full Windows run.
+
+Keep the original required run. For each extra run verify the caller and called workflow at the reviewed revision, the exact `repeat / ` prefix on all 14 job names, identical merge tree and separate run ID, attempt and artifacts. A skipped caller supplies no evidence.
 
 ## Reconcile a pair
 

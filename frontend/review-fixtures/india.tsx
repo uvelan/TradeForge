@@ -1,8 +1,8 @@
 import {createRoot} from 'react-dom/client';
 import '../src/tokens.css';
 import '../src/local-fonts.css';
-import { IndiaReview } from '../src/independent/india';
-import type {Desk,Subject} from '../src/independent/Investigate';
+import { IndiaReview } from '../review-components/independent/india';
+import type {Desk,Subject} from '../review-components/independent/Investigate';
 
 const subject:Subject={market:'INDIA',profile:'Local',venue:'NSE',instrument:'SAMPLE',portfolio:'Offline',
   horizon:'swing',cutoff:Date.UTC(2026,11,31,9),id:'example',version:1};

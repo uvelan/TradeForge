@@ -6,6 +6,7 @@ on:
     types: [opened, synchronize, reopened]
   push:
     branches: [codex/connected-markets-india, codex/india-paper-integrity]
+  workflow_call:
   workflow_dispatch:
     inputs:
       extended:

@@ -15,7 +15,7 @@ Use a disposable test environment with the existing pinned dependencies. Keep th
 | Analysis | `india_filings`, `ownership_views`, `swing_views`, `intraday_views`, `forex_evidence` | Preserve horizons, native currency, existing costs and protection. No allocations |
 | Independent agents | `research_tools`, `research_agent`, `investigations` | Six reads, two rounds, three model attempts at most. Failure consumes budget. No untrusted directions or resolved labels in a decision |
 | Evaluation | `scripts.model_evaluation` | Freeze the session grid before adjudication. Separate A through E receipts and disclose missing arms. All outputs stay HOLD |
-| Presentation | `frontend/src/markets/ownership`, `independent`, `market_profiles` | Review journal only. Clear on invalidation, deadline or offline. Scope links to the local inbox. No combined command handlers |
+| Presentation | `frontend/review-components/` (ownership, independent desks and combined view) | Type-checked separately from the mounted control inventory. Review journal only. Clear on invalidation, deadline or offline. Scope links to the local inbox. No combined command handlers |
 
 The exercise uses injected sealed source pages, operator-supplied grants and recorded model fixtures. It cannot demonstrate provider uptime, trained-model quality, production entitlements or forward profitability. The public tests contain no private inputs. Hosted recovery uses only synthetic receipts. Restored images start in quarantine and cannot inherit session grants, model budgets or a writer.
 

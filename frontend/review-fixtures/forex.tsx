@@ -1,8 +1,8 @@
 import {createRoot} from 'react-dom/client';
 import '../src/tokens.css';
 import '../src/local-fonts.css';
-import { ForexReview } from '../src/independent/forex';
-import type {Desk,Subject} from '../src/independent/Investigate';
+import { ForexReview } from '../review-components/independent/forex';
+import type {Desk,Subject} from '../review-components/independent/Investigate';
 
 const subject:Subject={market:'FX',profile:'Local',venue:'FX',instrument:'EURUSD',portfolio:'Offline',
   horizon:'session',cutoff:Date.UTC(2026,11,31,9),id:'example',version:1};
