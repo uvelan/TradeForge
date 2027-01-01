@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import Field
 
 from ..contracts_v2 import ID, Record, Snapshot, Stamp
+from ..evidence_metrics_v2 import EvidenceMetrics
 from ..research_tools import Request, Unavailable
 
 
@@ -57,18 +58,25 @@ class Coordinator:
 
     venues: frozenset[str]
 
-    def __init__(self, task, store, current, clock):
+    allowed: frozenset[str]
+
+    def __init__(self, task, store, current, clock, *, metrics=None):
         t = Task.model_validate(task)
         if (
             t.snapshot.scope.venue not in self.venues
             or t.deadline > t.snapshot.expires_ms
             or len({r.tool for r in t.references}) != len(t.references)
             or any(
-                r.snapshot != t.snapshot or r.subject != t.snapshot.scope.subject or r.purpose != "research"
+                r.tool not in self.allowed
+                or r.snapshot != t.snapshot
+                or r.subject != t.snapshot.scope.subject
+                or r.purpose != "research"
                 for r in t.references
             )
         ):
             raise PermissionError("Scope mismatch")
+        self.market = "FX" if t.snapshot.scope.venue == "FX" else "INDIA"
+        self.metrics = metrics or EvidenceMetrics(self.market)
         self.task = t
         self._pin = digest(t.model_dump(mode="json"))
         self._store, self._current, self._clock = store, current, clock
@@ -156,6 +164,13 @@ class Coordinator:
             return None
 
     def investigate(self, catalogue, fixture):
+        with self.metrics.measure(self.market, "case"):
+            result = self._run(catalogue, fixture)
+            if result and result.decision == "expired":
+                self.metrics.record(self.market, "expired")
+            return result
+
+    def _run(self, catalogue, fixture):
         options = {r.tool: r for r in self.task.references}
         reviewed = ()
         facts = []
@@ -169,12 +184,17 @@ class Coordinator:
                     sort_keys=True,
                     separators=(",", ":"),
                 ).encode()
-                if len(payload) > 8192 or fixture is None:
+                if fixture is None:
+                    self.metrics.record(self.market, "missing_providers")
                     raise Unavailable()
-                raw = fixture(self.task.model, payload)
+                if len(payload) > 8192:
+                    raise Unavailable()
+                with self.metrics.measure(self.market, "model"):
+                    raw = fixture(self.task.model, payload)
                 if type(raw) != bytes or len(raw) > 4096:
                     raise Unavailable()
                 reply = Reply.model_validate_json(raw)
+                self.metrics.record(self.market, "completions")
                 if any(f not in facts for f in reply.facts):
                     return self._finish("insufficient", "unsupported", ())
                 if reply.contrary in ("missing", "conflict"):
@@ -199,7 +219,8 @@ class Coordinator:
                                 return None
                         from ..research_tools import Projection
 
-                        projection = Projection.model_validate(catalogue.read(req))
+                        with self.metrics.measure(self.market, "reader"):
+                            projection = Projection.model_validate(catalogue.read(req))
                         if (
                             projection.request != req
                             or projection.access != "model"
@@ -220,6 +241,10 @@ class Coordinator:
                                 return self._finish("investigate", "incomplete", refs)
                 elif phase == "planner":
                     return self._finish("insufficient", "no_evidence", ())
+            except TimeoutError:
+                self.metrics.record(self.market, "timeouts")
+                return self._finish("insufficient", "unavailable", ())
             except Exception:
+                self.metrics.record(self.market, "unavailable")
                 return self._finish("insufficient", "unavailable", ())
         raise AssertionError

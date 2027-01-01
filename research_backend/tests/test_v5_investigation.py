@@ -132,3 +132,16 @@ def test_competing_dispositions_do_not_split():
     with ThreadPoolExecutor(2) as pool:
         choices = list(pool.map(contender, ("reject", "wait")))
     assert [co.current()] == [c for c in choices if c]
+
+
+def test_metrics_are_local_and_absence_never_invokes_inference():
+    co, cat = setup()
+    co.investigate(cat, None)
+    values = co.metrics.snapshot("INDIA")["counts"]
+    assert values["missing_providers"] == 1 and values["model_requests"] == 0
+    co, cat = setup(Forex, ForexCoordinator)
+    co.investigate(cat, fixture)
+    stats = co.metrics.snapshot("FX")
+    assert stats["counts"]["model_requests"] == 3 and stats["latency"]["reader"]["samples"] == 1
+    with pytest.raises(PermissionError):
+        co.metrics.snapshot("INDIA")
