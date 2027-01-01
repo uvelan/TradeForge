@@ -27,7 +27,7 @@ FEATURES = (
 )
 
 
-def retest(t, b, a, j, sign, low, high, last, delay, end, *, strict_cost=False):
+def retest(t, b, a, j, sign, low, high, last, delay, end, *, strict_cost=False, on_fill=None):
     """One timestamped simulation. No reservation, cancelled reservation or closed fill."""
     if delay not in (250, 500, 1000) or sign not in (-1, 1) or high <= low:
         raise ValueError("Invalid execution contract")
@@ -76,11 +76,13 @@ def retest(t, b, a, j, sign, low, high, last, delay, end, *, strict_cost=False):
         path = exit_side[n + 1 : z]
         hit = ((path - stop) * sign <= 0) | ((path - target) * sign >= 0)
         i = n + 1 + int(hit.argmax()) if hit.any() else z
+        if on_fill is not None:
+            on_fill(n, i)
         return int(t[i]), sign * (int(exit_side[i]) - entry) - SLIP_PER_SIDE - ROUND_TRIP_CENTS
     return None, None
 
 
-def events(symbol, day, t, b, a, delay=250, *, strict_cost=False):
+def events(symbol, day, t, b, a, delay=250, *, strict_cost=False, on_fill=None):
     """UTC session with completed minute features and first decision quote only."""
     if (
         symbol not in PAIRS
@@ -151,7 +153,20 @@ def events(symbol, day, t, b, a, delay=250, *, strict_cost=False):
             volume[i] / volume[i - 20 : i].mean(),
             sign * ((close[i] - floor) / max(1, span) - 0.5),
         )
-        done, net = retest(t, b, a, j, sign, int(lo), int(hi), int(close[i]), delay, end, strict_cost=strict_cost)
+        done, net = retest(
+            t,
+            b,
+            a,
+            j,
+            sign,
+            int(lo),
+            int(hi),
+            int(close[i]),
+            delay,
+            end,
+            strict_cost=strict_cost,
+            on_fill=None if on_fill is None else lambda n, z, minute=m, side=sign: on_fill(minute, side, n, z),
+        )
         rows.append(Event(day, symbol, m, features, bool(quality), net, done, int(t[j])))
     return rows
 
