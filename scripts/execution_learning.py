@@ -36,9 +36,17 @@ def dataset(rows, names):
     return x
 
 
-def partition(rows, validation, test):
-    if not date.fromisoformat(validation) < date.fromisoformat(test):
+def boundaries(validation, test):
+    if any(type(d) is not str or date.fromisoformat(d).isoformat() != d for d in (validation, test)):
+        raise ValueError("Noncanonical date")
+    if validation >= test:
         raise ValueError("Overlapping dates")
+
+
+def partition(rows, validation, test):
+    boundaries(validation, test)
+    if any(date.fromisoformat(d).isoformat() != d for d in {r.day for r in rows}):
+        raise ValueError("Noncanonical row date")
     days = np.array([r.day for r in rows])
     if not (days < test).all() or not (days < validation).any() or not (days >= validation).any():
         raise ValueError("Missing partition or test leakage")
@@ -110,6 +118,7 @@ def fit(folder, venue, rows, names, validation, test):
 
 def predict(folder, venue, rows, names):
     meta = json.loads((folder / "manifest.json").read_bytes())
+    boundaries(meta["validation"], meta["test"])
     if (
         meta["venue"] != venue
         or meta["features"] != list(names)

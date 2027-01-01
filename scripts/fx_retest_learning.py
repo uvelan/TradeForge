@@ -27,10 +27,11 @@ FEATURES = (
 )
 
 
-def retest(t, b, a, j, sign, low, high, last, delay, end):
+def retest(t, b, a, j, sign, low, high, last, delay, end, *, strict_cost=False):
     """One timestamped simulation. No reservation, cancelled reservation or closed fill."""
     if delay not in (250, 500, 1000) or sign not in (-1, 1) or high <= low:
         raise ValueError("Invalid execution contract")
+    budget = LIMITS["max_cost_r"] * STOP_POINTS - ROUND_TRIP_CENTS - 2 * SLIP_PER_SIDE
     signal = int(t[j]) // 60000 * 60000
     latest = min(signal + 60000, end + 60000 - 300000 - delay)
     width = high - low
@@ -49,7 +50,7 @@ def retest(t, b, a, j, sign, low, high, last, delay, end):
         away = away or dist > 0
         if now < int(t[j]) + 100 or dist > 0 or (dist == 0 and not away):
             continue
-        if ask - bid > 10:
+        if ask - bid > 10 or (strict_cost and ask - bid > budget):
             break
         reserved = (ask if sign == 1 else bid) + sign * SLIP_PER_SIDE
         stop = reserved - sign * STOP_POINTS
@@ -62,6 +63,7 @@ def retest(t, b, a, j, sign, low, high, last, delay, end):
         entry = (ask if sign == 1 else bid) + sign * SLIP_PER_SIDE
         if (
             ask - bid > min(width, 10)
+            or (strict_cost and ask - bid > budget)
             or distance(bid) < -width
             or (entry - reserved) * sign > 0
             or (entry - stop) * sign <= ask - bid + SLIP_PER_SIDE
@@ -78,7 +80,7 @@ def retest(t, b, a, j, sign, low, high, last, delay, end):
     return None, None
 
 
-def events(symbol, day, t, b, a, delay=250):
+def events(symbol, day, t, b, a, delay=250, *, strict_cost=False):
     """UTC session with completed minute features and first decision quote only."""
     if (
         symbol not in PAIRS
@@ -102,6 +104,12 @@ def events(symbol, day, t, b, a, delay=250):
     volume = np.diff(np.r_[idx, len(b)])
     end = start + 1244 * 60000
     if 1244 not in clock or np.count_nonzero((clock >= 180) & (clock <= 1244)) < 1044:
+        raise ValueError("Incomplete FX session")
+    # Retrospective tape eligibility only. Never price a position over an excessive outage.
+    first = start + 180 * 60000
+    stop = end + 60000
+    session = t[t.searchsorted(first) : t.searchsorted(stop)]
+    if np.any(np.diff(np.r_[first, session, stop]) > 180000):
         raise ValueError("Incomplete FX session")
     candidates = np.flatnonzero((low[2:] > high[:-2]) | (high[2:] < low[:-2])) + 2
     rows = []
@@ -143,7 +151,7 @@ def events(symbol, day, t, b, a, delay=250):
             volume[i] / volume[i - 20 : i].mean(),
             sign * ((close[i] - floor) / max(1, span) - 0.5),
         )
-        done, net = retest(t, b, a, j, sign, int(lo), int(hi), int(close[i]), delay, end)
+        done, net = retest(t, b, a, j, sign, int(lo), int(hi), int(close[i]), delay, end, strict_cost=strict_cost)
         rows.append(Event(day, symbol, m, features, bool(quality), net, done, int(t[j])))
     return rows
 
