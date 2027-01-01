@@ -279,7 +279,7 @@ def extra_archives(client, records, unavailable):
 
 
 def public_hour(request):
-    from research_backend.app.dukascopy_source import fetch_hour, download
+    from research_backend.app.dukascopy_source import download, fetch_hour
     from research_backend.app.historical_import import import_bi5
     try:
         return fetch_hour(request)
@@ -297,7 +297,7 @@ def public_hour(request):
         raise HTTPException(502, "Both Dukascopy archive paths unavailable or invalid") from None
 
 
-def load_public():
+def load_public(*, include_optional_hours=True):
     unavailable = []
     with httpx.Client(timeout=15,follow_redirects=False,trust_env=False) as client:
         try:
@@ -309,6 +309,9 @@ def load_public():
         for symbol, pin in FX_PINS.items():
             records.extend(forex(client, symbol, pin))
         extra_archives(client, records, unavailable)
+
+    if not include_optional_hours:
+        return records, unavailable
 
     # The preview remains usable if the additional tick archive is unavailable.
     from research_backend.app.dukascopy_source import Hour

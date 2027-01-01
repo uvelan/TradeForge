@@ -1,0 +1,4 @@
+NSE RSS parser returned empty symbol: ''
+Eligible company headlines before unrelated facts: 1
+Eligible company headlines shown after 513 newer unrelated facts: 0
+Company and general counts for wildcard: 0 1

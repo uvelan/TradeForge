@@ -1,0 +1,15 @@
+.tf-evidence {font:15px/1.5 var(--tf-font-sans);padding:clamp(14px,3vw,40px);max-width:960px;margin:auto;color:var(--tf-text-primary);overflow-wrap:anywhere}
+.tf-evidence h1,.tf-evidence h2,.tf-evidence h3 {font-family:var(--tf-font-display);margin:0 0 10px;line-height:1.2}
+.tf-evidence h1 {font-size:clamp(24px,4vw,34px)}
+.tf-evidence h2 {font-size:22px}
+.tf-evidence h3 {font-size:17px;margin-top:24px}
+.tf-evidence p,.tf-evidence li {max-width:72ch;color:var(--tf-text-secondary)}
+.tf-evidence nav {display:flex;flex-wrap:wrap;gap:6px;border-block:1px solid var(--tf-border-default);padding:12px 0}
+.tf-evidence button {border:1px solid var(--tf-border-default);border-radius:6px;background:var(--tf-bg-surface);color:inherit;font:600 14px var(--tf-font-sans);padding:9px 12px;min-height:44px;cursor:pointer}
+.tf-evidence button:hover {background:var(--tf-bg-surface-hover)}
+.tf-evidence button[aria-pressed=true] {color:var(--tf-accent);border-color:var(--tf-accent-border);background:var(--tf-accent-soft)}
+.tf-evidence :focus-visible {outline:2px solid var(--tf-focus-ring);outline-offset:2px}
+.tf-evidence summary {padding:12px 0;color:var(--tf-accent);cursor:pointer}
+.tf-evidence table {width:100%;border-collapse:collapse;text-align:right;font:13px var(--tf-font-mono);table-layout:fixed}
+.tf-evidence th,.tf-evidence td {border-top:1px solid var(--tf-border-subtle);padding:10px 4px}
+.tf-evidence caption,.tf-evidence :is(th,td):first-child {text-align:left;width:48%;padding-bottom:10px}

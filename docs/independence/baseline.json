@@ -1,0 +1,75 @@
+{
+  "artifacts": {
+    "adjudication.json": "d5216feccf406f37613a286ce9d34c5339409e9d60018818770ece190f19ebd5",
+    "api.json": "f918c232eb2a748bf1bea9f3e593ff2ef06f8f84b9f47494bf02e70572a834f2",
+    "capabilities.csv": "7cf8cf5283ad960d111dda3a7e57003628978f6fa41793388c3ed2eaff077e4a",
+    "diagnostic.txt": "82b109b481c4967435c53fd67f56ed2611783dfbb01a4315e47e50b46df58437",
+    "imports.csv": "d4057f1688ac3a6ea505be8d8fc3e74e59ff66db9edf29e84277084d47715941",
+    "jobs.json": "997a288098b1c88ec2146f14e48b8c364a490235e2ce6cadd30b76dc22a6e32d",
+    "journeys.csv": "5f73724546106fd5bb3d5f31681ce47817e6227d884a704afbdc4549f155fe5c",
+    "operations.csv": "f93a49f1d8e1557e8099f717dbd07cea3ba431046538d69d88c6087ab73095c7",
+    "population.json": "4a9d27748884c3a03a0cce9d5e545c22d1a861834b24f5e8993f8484828a71bf",
+    "qualification.csv": "297b21172fcc7ceeb08e0b5830ec7c2aa04664cefa86c3ba3ec7a7eb8748b1a1",
+    "risk.csv": "50834228ee6608b307dbe8fa9d22a9f347de520c05e8911453ad450ba777d06a",
+    "schedules.csv": "39f1f2c3c1a470ddcf18a092362f7d67660b3e7c63afa1950c4bfc1978b5ab6c",
+    "sources.csv": "3de885b62cca90dcd02735e557e95937f450cce100a6fc5dde55e6e066746a6f",
+    "strategies.csv": "6f4065de21a3be85aede4e6ab3a0e09356fd0edf4c5d0ad29d53a0a9a5d5e8ec",
+    "tasks.csv": "e8f7e1907bd1e47dedcadb0f16a73d295413f8b4623d384138235167b524704b",
+    "tools.csv": "d776f564b12b94d7daf9fb4a1b9e765a8de6769f3c9f017a16f189e860d34ca7",
+    "workers.csv": "9c76c51e27ab1fc379f8c24b967d3b61ef427f5543e48431c506459a15d0188e"
+  },
+  "cross_package_imports": 42,
+  "external_models": false,
+  "handover": {
+    "open_positions": 0,
+    "provenance": "India continuous paper diagnostic, checkpoint 3995. Recorded handover only.",
+    "recorded_at": "2027-01-01T08:39:52+05:30",
+    "simulated_fills": 0,
+    "state": "STOPPED"
+  },
+  "historical_control": {
+    "git_blob": "284c176bdd968dfc1b196668b1edbc74114559c7",
+    "path": "docs/midnight-fvg/v2/control/receipt.json"
+  },
+  "incremental_risk": 0,
+  "new_order_authority": false,
+  "new_schedules": 0,
+  "operational_changes": false,
+  "pinned_campaign": "84985fc2015f6d7e711278ee504b7e3b93e5c0e5",
+  "private_data_included": false,
+  "reference_sha256": {
+    ".github/workflows/checks.yml": "f3206ecaaa432fca69659c3d148cb83b6849ccf2981cdfc09b02ab329b0fc057",
+    ".github/workflows/connected-build.yml": "32f43c66174e0d21fa5bd6f26271ad09529db9a5767eaa1137add334078597da",
+    ".github/workflows/market-load.yml": "a16bd1442f4fac8494de0c944a53a790d947cd618f70960746676ede506ef54e",
+    ".github/workflows/research-lab.yml": "e0019bb11f9c5cbdcbe355eb840b3d200a1bb0969c48fbea71dc521e3406eeb9",
+    ".github/workflows/windows-public.yml": "9d594ad3220ce83df12934ee0b390a70ee86fd805c6b233cf367a7f5d2da9838",
+    "docs/implementation/evidence/TF-I08E/numerical-checks.json": "4cafd998603eea71cb3847ac9f47c5b763bf851d6e8de885efc9d52696aa9c8e",
+    "docs/implementation/evidence/TF-I10A1-dukascopy-nov13/pin.json": "32e0ea258eca095900c16ab192f424ddb45a1e22e3176b963c8cab8790e8c42e",
+    "docs/midnight-fvg/manifest.json": "ed9aa3496f635b7cf5cd6f3926bed3864c96651b27951e48b684882df1b65f20",
+    "frontend/package-lock.json": "ea0024334fb492d11360fe2ea929f6cb576cdda38801d57bcb397c6c19a0301c",
+    "requirements-dev.lock": "4d2f0c48cbd4704fcb3b9aa37ec3e6e2d2949b386e0976a8aee643c114d25617",
+    "requirements.lock": "dd7637bd181010b1e88871c3d0ad064277efe183812583007b2ebe4d9377607c",
+    "research_backend/app/india33/study_contract.py": "f9ca09117b28c348220ce540edfec1313ae61ec2694d7f75045985b17c259e27",
+    "research_backend/app/markets/imports.py": "7905a1c76e9ad90ee2ccb89513b268b86fb224053fb988e0cf74410d68c175c0",
+    "research_backend/app/markets/research_lab.py": "17d1b6f5d55771fc461bb4fb8b2a963fca2eefd7a57cbc7ca6a48404d143239e",
+    "research_backend/app/midnight_policy.py": "12e2f7f4364c77346704b9e3cebf651a461dd0964e6f9a574a8c225052b619a8",
+    "research_backend/app/paper_session.py": "95e8e4dfb54a126a14d1000e9e734a4d8a52bd53807a9d39548f4ec3c318d65f",
+    "scripts/private_markets.py": "4d2f0ec622c59755fcec954f0b00f55f3bb07ff22a191b43ac19878597decafa",
+    "scripts/public_catalog.py": "79da6f81d16bea1def68ca16fb1645baafe6ca4e7bef65b74cfb9b9c074a613b",
+    "scripts/verification_sources.py": "bab6e6e366ef061ffe683ce8e03e1dc4a8103e9a17137d86b4220e07a535cd26",
+    "tradeforge/paper_ledger.py": "4459e772df6314608cf08e768ccc867cadb4fc3ba1346271f140a96db3b8f6f9"
+  },
+  "reviewed": "b530621d52aa49ebc4e1df267f49b5718ddd12c1",
+  "runtime": {
+    "pinned_packages": 82,
+    "python": "3.13.14"
+  },
+  "static_storage_references": 183,
+  "storage_scope": "Static references only. Live and mixed records unknown. No transfer.",
+  "tracked_files": 4262,
+  "trees": {
+    "84985fc2015f6d7e711278ee504b7e3b93e5c0e5": "d1a7ee754220b4ade9a5e84ecd26bd4c59136ff9",
+    "b530621d52aa49ebc4e1df267f49b5718ddd12c1": "8a45ab46f08a7998e2b2dcb64faacf3be4722d65"
+  },
+  "ui_test_files": 192
+}

@@ -1,6 +1,10 @@
 name: Connected markets build
 
 on:
+  # Prepare the public-data build for same-repository verification branches.
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
   push:
     branches: [codex/connected-markets-india, codex/india-paper-integrity]
 
@@ -13,6 +17,10 @@ concurrency:
 
 jobs:
   package:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       startsWith(github.head_ref, 'feat/TF-V31-'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

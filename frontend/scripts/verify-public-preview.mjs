@@ -12,7 +12,8 @@ const [python, head, output] = process.argv.slice(2);
 assert(python && /^[0-9a-f]{40}$/.test(head) && output, 'Provide the venv interpreter, revision and report path');
 const origin = 'http://127.0.0.1:4196';
 const api = origin + '/research/api/markets';
-const report = { head, platform:process.platform, status:'INCOMPLETE', completed:[],
+const paired = process.env.TF_WINDOWS_PAIRED_PREVIEW === '1';
+const report = { head, cohort: paired ? 'fixed-95' : 'full', platform:process.platform, status:'INCOMPLETE', completed:[],
   excluded:['original T10 archives','paired private snapshot','original Midnight recording','live brokers','load'] };
 const hash = value => createHash('sha256').update(value).digest('hex');
 const save = () => writeFile(output, JSON.stringify(report,null,2));
@@ -45,6 +46,7 @@ async function serve(work) {
         const info = await response.json();
         assert.equal(info.head,head);
         assert.equal(info.data_mode,'public');
+        assert.equal(info.cohort,report.cohort);
         break;
       } catch(error) {
         if (Date.now()>=deadline || !['TypeError','TimeoutError'].includes(error.name)) throw error;
@@ -117,6 +119,21 @@ async function audit() {
   assert.equal(new Set(ids).size,receipt.sessions);
   assert.equal(hash(ids.join('')),receipt.data_digest);
   const fixed = receipt.sources.filter(row=>row.provider!=='DUKASCOPY_SAVED');
+  const optional = receipt.sources.filter(r=>r.provider==='DUKASCOPY_SAVED');
+  for (const row of optional) {
+    assert.match(row.sha256,/^[a-f0-9]{64}$/);
+    assert(Number.isSafeInteger(row.ticks) && row.ticks>0);
+    assert(Number.isSafeInteger(row.bars) && row.bars>0);
+  }
+  const accounted = [...optional, ...receipt.unavailable];
+  assert.deepEqual(accounted.map(r=>r.symbol).sort(),paired ? [] : ['EURUSD','GBPUSD']);
+  for (const row of accounted) {
+    assert.equal(row.venue,'FX');
+    assert.equal(row.day,'2025-11-13');
+    assert.equal(row.hour_utc,13);
+  }
+  report.hours = Object.fromEntries(accounted.map(row=>[row.symbol,
+    row.provider==='DUKASCOPY_SAVED' ? hash(JSON.stringify([row.id,row.sha256,row.bars,row.ticks])) : null]));
   assert.equal(fixed.length,95);
   const equities = fixed.filter(row=>row.provider==='PUBLIC_NSE_COMMUNITY');
   assert.equal(equities.length,50);
@@ -152,6 +169,9 @@ async function audit() {
   // times and local paths. Include non-price assets and optional coverage.
   const assets = catalog.assets.map(a=>[a.key,a.hash,a.rows]).sort();
   const fixture = hash(JSON.stringify([receipt.data_digest,assets,report.coverage]));
+  const core = {...report.coverage, sessions:fixed.length, missingHours:[]};
+  report.core_digest=hash(JSON.stringify([hash(fixed.map(r=>r.id).join('')),assets,core]));
+  if (paired) assert.equal(report.core_digest,fixture);
   return {fixture, records:receipt.sources};
 }
 
@@ -376,6 +396,7 @@ try {
     assert.equal(after.fixture,before.snapshot.fixture);
     assert.equal(hash(JSON.stringify(await get('/reports/'+before.id))),before.reportHash);
   });
+  report.reopened=true;
   report.fixture_digest=before.snapshot.fixture;
   report.reportHash=before.reportHash;
   done('Fresh process reopened the same market history and saved paper report');

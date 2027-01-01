@@ -41,8 +41,7 @@ def read(name):
 
 
 @pytest.fixture
-def pinned(client,monkeypatch,tmp_path,pytestconfig):
-    monkeypatch.setattr("research_backend.app.historical_strategy_worker.claim",lambda _:None)
+def pinned(client,monkeypatch,tmp_path,pytestconfig,manual_historical_claims):
     ids = count(1)
     monkeypatch.setattr("research_backend.app.strategy_routes.uuid4",lambda:UUID(int=next(ids)))
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))

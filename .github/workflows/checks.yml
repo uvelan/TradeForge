@@ -97,7 +97,7 @@ jobs:
           git rev-parse HEAD
           export TF_COLLECTION="$GITHUB_WORKSPACE/evidence/collection.json"
           timeout --kill-after=10s 480s python -m pytest -p scripts.market_collection --ignore=tests/test_pg_integration.py -m "not pg16" --collect-only -q
-          timeout --kill-after=10s 480s python -m pytest -p scripts.market_collection --ignore=tests/test_pg_integration.py -m "not pg16" -v -rs --tb=short --durations=20 --junitxml=evidence/backend.xml --cov --cov-report=xml:evidence/coverage.xml
+          timeout --kill-after=10s 480s python -m pytest -p scripts.market_collection -p scripts.research_route_receipts --ignore=tests/test_pg_integration.py -m "not pg16" -v -rs --tb=short --durations=20 --junitxml=evidence/backend.xml --cov --cov-report=xml:evidence/coverage.xml
           python - <<'PY'
           from scripts.verify_changes import test_counts
           _, skipped, unexpected = test_counts("evidence/backend.xml", fixtures=True)

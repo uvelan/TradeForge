@@ -1,0 +1,23 @@
+name: Windows comparison repeat
+
+on:
+  pull_request:
+    branches: [main]
+    types: [labeled]
+
+# An owner must request one comparison for this particular head. Keep these
+# events separate from the required workflow and its cancellation group.
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  repeat:
+    if: >-
+      github.actor == github.repository_owner &&
+      github.event.label.name == 'windows-parity' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'feat/TF-V31-') &&
+      contains(github.event.pull_request.labels.*.name, 'windows-parity') &&
+      contains(github.event.pull_request.body, format('<!-- windows-repeat:{0} -->', github.event.pull_request.head.sha))
+    uses: ./.github/workflows/windows-public.yml

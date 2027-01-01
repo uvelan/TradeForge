@@ -94,10 +94,55 @@ def fixture_digest(record):
     return digest
 
 
+def check_hours(hours):
+    require(isinstance(hours, dict) and set(hours) == {"EURUSD", "GBPUSD"}, "Missing public hour outcome")
+    for digest in hours.values():
+        if digest is not None:
+            fixture_digest({"fixture_digest": digest})
+
+
+def public_pair(root, head):
+    full = load(root / "public.json")
+    complete = fixture_digest(full)
+    fixed = load(root / "paired-public.json")
+    cohort = fixture_digest(fixed)
+    for report, name in ((full, "full"), (fixed, "fixed-95")):
+        require(report["status"] == "PASS" and report["head"] == head and report["completed"]
+                and report.get("reopened") is True and report.get("cohort") == name,
+                "Missing verified public preview or wrong cohort")
+        require(report.get("core_digest") == cohort, "Fixed sessions or catalog changed between previews")
+    check_hours(full["hours"])
+    missing = sorted(k for k, v in full["hours"].items() if v is None)
+    require(full["coverage"]["sessions"] == 97 - len(missing) and
+            sorted(row["symbol"] for row in full["coverage"]["missingHours"]) == missing,
+            "Incomplete public hour accounting")
+    require(fixed["hours"] == {} and fixed["coverage"]["sessions"] == 95 and
+            fixed["coverage"]["missingHours"] == [], "Unexpected optional sessions in paired preview")
+    return dict(public_head=head, fixture_digest=cohort, full_fixture_digest=complete, full_hours=full["hours"])
+
+
+def compare_probes(records):
+    left, right = records
+    for row in records:
+        check_hours(row["full_hours"])
+        fixture_digest({"fixture_digest": row["full_fixture_digest"]})
+    for key in left["full_hours"]:
+        a, b = left["full_hours"][key], right["full_hours"][key]
+        if a is not None and b is not None:
+            require(a == b, "Conflicting public hour content")
+    if left["full_hours"] == right["full_hours"]:
+        require(left["full_fixture_digest"] == right["full_fixture_digest"], "Public preview drift")
+    else:
+        for row in records:
+            missing = sorted(k for k, v in row["full_hours"].items() if v is None)
+            print(row["group"], "full public preview", row["full_fixture_digest"], "optional hours missing", missing)
+
+
 def compare(records, expected):
     """Use whole-run set equality, independent of either shard selection algorithm."""
     groups = {}
     fixtures = set()
+    probes = []
     for row in records:
         group = row["group"]
         require(group in SCHEDULE and group not in groups, f"Unknown or duplicate producer {group}")
@@ -106,6 +151,7 @@ def compare(records, expected):
         if group in ("control", "smoke"):
             require(row.get("public_head") == expected["sha"], f"{group}: missing public data receipt")
             fixtures.add(fixture_digest(row))
+            probes.append(row)
         jobs = row["jobs"]
         require(set(jobs) == set(SCHEDULE[group]), f"{group}: incomplete job manifest")
         for job, outcome in jobs.items():
@@ -129,6 +175,7 @@ def compare(records, expected):
         groups[group] = jobs
     require(set(groups) == set(SCHEDULE), "Missing workflow producer")
     require(len(fixtures) == 1, "Control and smoke used different public fixtures")
+    compare_probes(probes)
     control = groups.pop("control")
     totals = {}
     for job in runner.REPOSITORY_JOBS:
@@ -177,10 +224,7 @@ def publish(root, group):
         checked_results(results, names)
     public = {}
     if group in ("control", "smoke"):
-        preview = load(root / "public.json")
-        require(preview["status"] == "PASS" and preview["head"] == stamp["sha"] and preview["completed"],
-                "Missing public data receipt")
-        public = {"public_head": preview["head"], "fixture_digest": fixture_digest(preview)}
+        public = public_pair(root, stamp["sha"])
     require(stamp == identity(), "Producer checkout changed")
     by_job = {row["job"]: row for row in results}
     jobs = {job: receipt(job, base if group in BACKENDS else base / job, by_job.get(job))

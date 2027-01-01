@@ -1,0 +1,9 @@
+Job,Venue,Eligibility,Owner,Boundary
+BACKUP,LOCAL,Transfer eligible,Storage lead,"Same UTC date only, existing verified target and prior schedule. No duplicated destination or claims across profiles."
+RETENTION,FX,Transfer eligible,FX data lead,"Review original policy, oldest eligible finished recording first. Never remove active or unresolved evidence."
+RECORD,FX,Interactive only,FX data lead,No replay of missed scheduled capture as live data.
+RECOVERY,FX,Interactive only,FX data lead,"Keep bounded original recovery window, never backfill a missed live start."
+PAPER_START,FX,Interactive only,FX paper lead,Fresh first poll within original 90 seconds. No retrospective submission.
+ROUTINE,NSE,Transfer eligible,India data lead,Only eligible local work. External refresh and coaching disabled. Opening windows expire. Separate archive queue.
+ROUTINE,BSE,Transfer eligible,India data lead,Own calendar and local-only window. No inferred NSE permission or timing. No external refresh or coaching.
+MIDNIGHT,FX,Transfer eligible,FX research lead,Quality summary only at latest completed New York weekday 05:05. No capture or paper cycle. Check provider and external schedules before return.

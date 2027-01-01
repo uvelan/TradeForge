@@ -1,0 +1,27 @@
+ID,Phase,Responsible role,Deliverable,Depends on,Estimated person-days,Acceptance criteria,Status
+T01,0,Lead,Freeze baseline and scope,,1,"Pin current main, campaign exclusions, reference controls, immutable limits and no-write tests.",Planned
+T02,0,Data,Inventory sources and rights,T01,2,"Record dated rights, coverage, quotas, latency and archive gaps by provider. Disable unapproved adapters.",Planned
+T03,0,Research,Register experiments and comparators,T01,2,"Lock I1, S1, L1 plus L2, metrics, clocks, parameters, splits, evidence minimums and HOLD outcomes.",Planned
+T04,1,Backend,Isolated PostgreSQL contracts,T01,3,"Versioned migrations, scoped access, idempotency, indexes and tested restore on disposable database.",Planned
+T05,1,Data,Historical issuer and listing master,T02 T04,3,"Resolve past constituents, ISIN changes, NSE and BSE aliases, restrictions, trading sessions and delistings.",Planned
+T06,1,Data,Prices and corporate actions,T05,4,"Separate raw and adjusted series, quote age, missing intervals and action reconciliation tests.",Planned
+T07,1,Data,Point-in-time financial evidence,T05,4,"Validate units, filing scope, release times, revisions and sector-specific coverage.",Planned
+T08,1,Risk,"Costs, cash and execution controls",T03 T04,4,"Test dated INR fees, reserves, whole lots, settlement, pending exposure, duplicate denial and zero new allocation.",Planned
+T09,1,Backend,Run coordinator and eligibility funnel,T06 T08,3,Deterministic as-of rankings and reason codes across modes with durable restart and no campaign writes.,Planned
+T10,2,Data,Primary and secondary event intake,T05,3,"Test rights-aware adapters, permitted archive or fixtures, pagination, timestamps, health and corrections.",Planned
+T11,2,Research,Event extraction and verification,T07 T10,4,"Resolve issuer, languages, numbers, confidence, contradiction, document links and abstentions.",Planned
+T12,2,Backend,Three news impacts and inboxes,T09 T11,3,"Test independent direction, rationale, expiry, supersession and blocking policy for each horizon.",Planned
+T13,2,Research,I1 intraday challenger,T09,3,"First 30 minutes, 5-minute signals, separate venue quotes, costs, missed decisions and time exit parity.",Planned
+T14,2,Research,S1 swing challenger,T09,3,"Close-to-next-open evaluation, sector ranks, gap and event protection, exits and 20-session blocks.",Planned
+T15,2,Research,L1 and L2 ownership screen,T07 T09,5,"Reproducible sector ranks, cash checks, scenario valuation and thesis evidence. Unsupported industries abstain.",Planned
+T16,2,Risk,Holding import and action engine,T15,4,"Reconcile manual snapshots, seven queues, quantity boundary cases, policy limits and valuation history.",Planned
+T17,3,Backend,Horizon API and alert history,T12 T13 T14 T16,3,"Scoped API, saved views, event history, deduplicated notifications and evidence drilldown tested.",Planned
+T18,3,Frontend,Separate research workspaces,T17,5,"Three persistent tabs, named lists, per-strategy filters, seven ownership queues, accessible responsive views.",Planned
+T19,3,QA,Data and news audit,T11 T12,3,"Reviewed labelled set, gaps, false positives, missed negatives, source links and abstention report. Hold if insufficient.",Planned
+T20,3,Research,Historical replay and attribution,T12 T13 T14 T16,5,"Paired baselines, news ablation, costs, walk-forward, uncertainty and data sufficiency by venue. Keep unavailable results explicit.",Planned
+T21,3,QA,Integration and failure drills,T18 T19 T20,4,"Verify no leakage, duplicate or limit breach. Test denial, outages, rollback, restored state and capacity.",Planned
+T22,4,Independent reviewers,Independent review and fixes,T21,3,"Data and statistics, finance and risk, UI and operational review. Resolve findings, add regression tests and rerun on final revision.",Planned
+T23,4,Lead,Release evidence and handover,T22,2,"Required Linux and Windows, database, frontend, research and load checks. Preserve disabled defaults and verify clean diff.",Planned
+T24,5,Operations,Conditional observation pilot,T23,2,"Only after separate authorisation, isolate read-only pilot, confirm no resource contention and report by horizon. No active book changes.",Separate approval required
+T25,6,Research,"Optional I2, S2, L3 and L5 studies",T23,,"Each needs locked definitions, data, independent testing and an individual acceptance report.",Deferred
+T26,6,Research,"Remaining I3–I5, S3–S5, L4 and L6",T25,,Research one family at a time with preserved holdouts. No automatic activations.,Deferred

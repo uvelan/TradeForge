@@ -1,0 +1,155 @@
+{
+  "spec": {
+    "limits": {
+      "capital_paise": 200000,
+      "loss_limit_paise": 10000,
+      "max_age_ms": 60000,
+      "max_attempts": 3,
+      "risk_paise": 10000,
+      "sector_slots": 1,
+      "slots": 2
+    },
+    "protocol": {
+      "baseline": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "costs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "embargo_ms": 20,
+      "end": 1750000000100,
+      "feed": "SYNTHETIC",
+      "horizon_ms": 100,
+      "name": "demo",
+      "opportunities": [
+        {
+          "cutoff": 1750000000000,
+          "end": 1750000000100,
+          "symbol": "ALT"
+        },
+        {
+          "cutoff": 1750000000000,
+          "end": 1750000000100,
+          "symbol": "TEST"
+        }
+      ],
+      "panel": "53aa8559267d44dce775477e685348e0b9383bce410fe6af975aedc05f4b3e8e",
+      "start": 1750000000000,
+      "stop_rule": "finish once",
+      "strategy": "214d53c59283a23e480efaff8e75fc058c04d50460eaeb346a237cc0a02ecf33",
+      "thresholds": {
+        "n": 20
+      },
+      "train_end": 100,
+      "train_start": 1,
+      "variants": [
+        "fixed"
+      ]
+    },
+    "requests": [
+      {
+        "cash_paise": 60000,
+        "issuer": "TEST",
+        "plan": {
+          "cancel_ms": null,
+          "close_ms": 1750000000100,
+          "decision_id": "long",
+          "decision_ms": 1750000000000,
+          "entry_until_ms": 1750000000050,
+          "exit_ms": 1750000000080,
+          "force_ms": null,
+          "latency_ms": 0,
+          "lower_paise": 9000,
+          "participation_bp": 100,
+          "quantity": 5,
+          "score": 0,
+          "short_status": "FORBIDDEN",
+          "side": "BUY",
+          "slippage_bp": 0,
+          "stop_paise": 9800,
+          "symbol": "TEST",
+          "upper_paise": 11000,
+          "venue": "NSE"
+        },
+        "risk_paise": 2000,
+        "sector": "TEST"
+      },
+      {
+        "cash_paise": 60000,
+        "issuer": "ALT",
+        "plan": {
+          "cancel_ms": null,
+          "close_ms": 1750000000100,
+          "decision_id": "short",
+          "decision_ms": 1750000000000,
+          "entry_until_ms": 1750000000050,
+          "exit_ms": 1750000000080,
+          "force_ms": null,
+          "latency_ms": 0,
+          "lower_paise": 9000,
+          "participation_bp": 100,
+          "quantity": 5,
+          "score": 0,
+          "short_status": "ELIGIBLE",
+          "side": "SELL",
+          "slippage_bp": 0,
+          "stop_paise": 10200,
+          "symbol": "ALT",
+          "upper_paise": 11000,
+          "venue": "NSE"
+        },
+        "risk_paise": 2000,
+        "sector": "ALT"
+      }
+    ],
+    "tape_digest": "4756f2890eb73ebdcd0571c3b330e33ae794bc3d776f5d566c914a5a8cbfd265"
+  },
+  "tapes": {
+    "quotes": {
+      "long": [
+        {
+          "ask_paise": 10000,
+          "ask_qty": 10,
+          "at_ms": 1750000000005,
+          "bid_paise": 9990,
+          "bid_qty": 10,
+          "phase": "CONTINUOUS",
+          "symbol": "TEST",
+          "venue": "NSE",
+          "volume": 1000
+        },
+        {
+          "ask_paise": 10110,
+          "ask_qty": 10,
+          "at_ms": 1750000000081,
+          "bid_paise": 10100,
+          "bid_qty": 10,
+          "phase": "CONTINUOUS",
+          "symbol": "TEST",
+          "venue": "NSE",
+          "volume": 1000
+        }
+      ],
+      "short": [
+        {
+          "ask_paise": 10000,
+          "ask_qty": 10,
+          "at_ms": 1750000000005,
+          "bid_paise": 9990,
+          "bid_qty": 10,
+          "phase": "CONTINUOUS",
+          "symbol": "ALT",
+          "venue": "NSE",
+          "volume": 1000
+        },
+        {
+          "ask_paise": 10110,
+          "ask_qty": 10,
+          "at_ms": 1750000000081,
+          "bid_paise": 10100,
+          "bid_qty": 10,
+          "phase": "CONTINUOUS",
+          "symbol": "ALT",
+          "venue": "NSE",
+          "volume": 1000
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+Capability,Preserve,Stage IDs,Required check
+API compatibility,"Root catalog and research operations, manual and managed modes",P01 P02 P05 C01,"Frozen request and response fixtures, no route, field, file download or read restriction lost"
+Data lifecycle,"MT5, historical imports, capture, registry, publication, archive, coverage and replay",P03 P05 P06 P07,"Archive indexes, symbols, stored revisions, quality reasons and time domains reconcile"
+Forex terminal,"Charts, SMT/CRT/FVG, structure, indicators, London, Midnight, peer history and strategy compatibility",P07 P17 P18 UF,FX direct deep links work without India APIs or credentials
+Forex Lab,"Sealed tapes, portfolio, backtest, simulation, practice boundaries, forward review and metals diagnostics",P07 P12F P17 LF,Known answers incl. fees and native units. Legacy diagnostic statuses preserved.
+India listed cash,"Kite and Upstox read-only, NSE and BSE, watchlists and screener, company histories, market observations",P06 P08 P18 UI,"Holiday, action, delisting and one-venue outage fixtures. No automatic routing between venues."
+India campaign,"Pinned private run, controls, no operational changes, reports by venue and elapsed window",P01 P04 P21,No tracked or private runtime change. Historical replay excluded.
+India strategies,"All 16 IDs, matched benchmarks and deferred challengers",P09 P15 P16 P23,Strategy register retained. No implicit activation.
+India ownership,"Research, Buy, Add, Hold, Partial sell, Sell and Review required",P08 P09 P10 LI UI,"Zero, one, multiple, locked and disputed holdings. Split, dividend, correction and valuation parity."
+Intelligence,"Research facts, screens, event studies, six specialist areas, manual review and AI export history",P08 P11I P14I,"Source cutoff, duplicate evidence, receipt versions, correction, denial and fallback coverage"
+LLM and MCP,"Ollama, OpenAI opt-in, historical replay choices and 11 optional India tools",P11I P11F P14I P14F P17 LI LF C01,Cloud consent withheld and accepted fixtures. No broker ability. Agent service can be absent.
+Learning,"Journal, coaching, lessons, curriculum, ranking history, explanations, shadow review and walk-forward",P05 P12I P12F P14I P14F P18 C01,"Receipts preserve links, outcomes, dissent, provenance, unresolved labels and native currency"
+Risk and controls,"Desktop controls, pause and emergency, daily limits, paper activation and pending reservations",P04 P05 P19 C01 P24,"No new money, combined ceiling retained, blocked retry and protection independence"
+Portfolio and accounting,"Statements, holdings, investment rebalance, separate simulation and connected books",P03 P04 P09 P19 C01,"Exact integer cash, fees, lot, entitlement, FX unit, settlement and transfer reconciliation"
+Frontend,"Saved workspaces, preferences, deep links, charts, explanations, filtering, keyboard, mobile and accessibility",P10 P18 P19 UI UF,Compare old and new route journeys in each market. No critical flow needs a combined dashboard.
+Operations,"Independent health, scheduling authority, alert inbox, backups, recovery, optional external alerts",P03 P05 P19 P21 P24 P25,"Restore rehearsal and writer fencing, no duplicated external notifications or automatic provider calls"
+Optional tools,"Python 3.12 lab, notebooks, NautilusTrader, LEAN and test-only fixtures",P11I P11F P19 P21,Optional workflows run in their own profiles. Missing optional tool cannot break core market health.
+Unclassified and mixed scope,"Other historical diagnostics, cross-market records and teaching fixtures",P01 P03 P18 P21 C01,Retain immutable compatibility reader and block removal until individual sign-off. No orphaned receipts.

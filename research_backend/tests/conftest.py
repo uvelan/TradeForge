@@ -20,6 +20,12 @@ def pristine_client_schema(tmp_path_factory):
 
 
 @pytest.fixture
+def manual_historical_claims(monkeypatch):
+    """Only a test that claims historical work itself may suppress the competing worker."""
+    monkeypatch.setattr("research_backend.app.historical_strategy_worker.claim", lambda _: None)
+
+
+@pytest.fixture
 def client(tmp_path,monkeypatch,request,pristine_client_schema):
     # Config path must be overridden before importing backend app modules.
     from research_backend.app import db,config,domain,storage
@@ -38,10 +44,10 @@ def client(tmp_path,monkeypatch,request,pristine_client_schema):
     monkeypatch.setattr(domain,'JOURNAL_FILE',tmp_path/'journal'/'Forex Intraday Trading - Master Learning Journal.md')
     from fastapi.testclient import TestClient
     from research_backend.app.main import app
-    if "canonical_successors" in request.fixturenames:
+    if {"canonical_successors", "manual_historical_claims"}.intersection(request.fixturenames):
         # These fixtures drive claim/publish themselves. Install the guard before
         # lifespan can submit its first real claim to the background executor.
-        monkeypatch.setattr("research_backend.app.historical_strategy_worker.claim",lambda _:None)
+        request.getfixturevalue("manual_historical_claims")
     # A restart must release the real API lifespan and its worker/DB ownership
     # before a second process or TestClient opens the same profile.
     with ExitStack() as lifespan:

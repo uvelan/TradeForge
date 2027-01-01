@@ -1,0 +1,21 @@
+main.py line,Manual handle,Current target,Proposed owner profile,Accountable role,Responsibility and boundary
+282,connected,connected_forward.supervise(stop),India,India paper lead,"Consume committed Indian recordings, maintain separate NSE/BSE forward accounts. Never attach an FX tape."
+283,routine,market_routes.automation.supervise(stop),India,India data lead,"Run only opted-in NSE or BSE research schedules. Separate calendar, quota and as-of time."
+284,collector,market_routes.data_center.supervise(stop),Partition,Market data leads,"Separate archive, fitting, search and Indian job roots by market. No shared last-job pointer."
+285,forward,forward_routes.supervise(stop),FX,FX paper lead,"Use committed MT5 windows, no terminal authority in the forward engine."
+286,eurusd_forward,crt_forward.supervise(stop),FX,FX strategy lead,"Keep EURUSD CRT study, evidence and peer clocks with FX."
+287,lab,lab_worker.supervise(stop),FX,FX research lead,Run Forex Lab sealed tapes on dedicated research capacity.
+288,portfolio,portfolio_routes.supervise(stop),FX,FX portfolio lead,"Maintain legacy portfolio sessions and native risk, isolate replay data."
+289,automation,supervise_automation(stop),FX,FX research lead,Retain MT5-backed simulation and per-minute durable progress.
+290,watches,supervise_watches(stop),FX,FX evidence lead,Watch committed recording bars only. Route explicitly supported future venue watches to their own owner.
+291,ops,"operations.supervise(app.state.quote_recorder, stop)",Partition,Reliability lead,"Supervise only local jobs and backups, using leases scoped by profile and market."
+292,schedule,"supervise_recordings(app.state.quote_recorder, stop)",FX,FX data lead,Own quote recording schedules and the serial terminal connection. India acquisition uses separate providers.
+293,monitor,"run_smt_monitor(stop, app.state.smt_monitor)",FX,FX evidence lead,"SMT comparison, peer readiness and monitor lease. No crossover into India."
+294,history,supervise_strategy_history(stop),Route by source,Research platform lead,Keep historical simulations on the owner of the registered source. Unknown or mixed source stays in the isolated legacy replay path.
+295,mobile,event_mobile.supervise(stop),Partition,Notifications lead,Per-market inbox and deduplication. Optional external delivery remains separately consented and off by default.
+296,paper,app.state.paper_worker.run(stop),Partition,Simulation lead,One writer per funded paper book with native currency and existing limits. Preserve coupled desktop controls and isolated practice conversions under the sole compatibility owner. No inter-profile funding.
+297,trials,app.state.trial_worker.run(stop),Partition,Strategy lead,"Freeze candidate samples with explicit market, venue, horizon and recording generation."
+298,shadow,app.state.shadow_worker.run(stop),Partition,Evidence lead,Resolve hypothetical outcomes against later eligible observations only.
+299,ranking,app.state.rank_worker.run(stop),Partition,Ranking lead,Compare eligible opportunities inside the same market and exposure group with calibrated costs.
+300,walking,app.state.walk_worker.run(stop),Partition,Validation lead,"Own holdout admission, embargoes and immutable validation receipts by market."
+301,activation,app.state.activation_worker.run(stop),Partition,Policy lead,"Preserve opt-in review, staging and reversal semantics only. No funding, automatic activation by an agent or new rule permissions."
