@@ -35,17 +35,27 @@ def discover(grid: tuple[Point, ...], observations: list[Observation]) -> dict[P
     }
 
 
-def score(grid, truth, arms):
+def score(grid, truth, arms, *, states=None):
     """Count event opportunities per point, keeping empty and missing-output cases distinct."""
     points = set(grid)
     if not points or len(points) != len(grid) or set(truth) != points or not arms:
         raise ValueError("Incomplete or inconsistent adjudication")
+    if set(arms) != {"A", "B"}:
+        raise ValueError("Expected both paired discovery controls")
+    if states is not None:
+        permitted = {"no_candidate", "rejected", "unavailable", "no_outcome", "measured"}
+        if set(states) != set(arms) or any(
+            set(row) != points or not set(row.values()) <= permitted for row in states.values()
+        ):
+            raise ValueError("Incomplete or unknown decision state")
     if any(set(output) != points for output in arms.values()):
         raise ValueError("Arm silently omitted a decision point")
     result = {}
     for name, output in arms.items():
         counts = Counter()
         for point in grid:
+            if states is not None:
+                counts[states[name][point]] += 1
             actual = output[point]
             expected = truth[point]
             counts.update(

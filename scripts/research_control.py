@@ -4,10 +4,10 @@ import hashlib
 import json
 from unittest.mock import patch
 
-from scripts.verify_independence import REFERENCE, ROOT
+from scripts.verify_independence import REFERENCE, ROOT, isolated_cli
 
 
-def reproduce():
+def _measure():
     manifest = json.loads((REFERENCE / "baseline.json").read_text(encoding="utf-8"))
     for name in (
         "scripts/public_catalog.py",
@@ -52,8 +52,13 @@ def reproduce():
     )
 
 
+def main():
+    with isolated_cli():
+        return _measure()
+
+
 if __name__ == "__main__":
-    observed = reproduce()
+    observed = main()
     if observed != (REFERENCE / "diagnostic.txt").read_text(encoding="utf-8"):
         raise SystemExit("Pinned diagnostic mismatch")
     print(observed, end="")

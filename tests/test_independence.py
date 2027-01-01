@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -69,6 +70,20 @@ def test_unknown_permission_expansion_is_not_a_schema_pass(monkeypatch):
                 )
                 assert calls == (["allowed"] if allowed else [403]), key
 
+        for research in (True, False):
+            messages = []
+
+            async def reject_downstream(scope, receive, send):
+                pytest.fail("Unexpected WebSocket access")
+
+            async def record(message, messages=messages):
+                messages.append(message)
+
+            await observation.ObservationOnly(reject_downstream, research=research)(
+                {"type": "websocket"}, None, record
+            )
+            assert messages == [{"type": "websocket.close", "code": 1008}]
+
     asyncio.run(check())
     assert observed == expected
 
@@ -108,3 +123,18 @@ def test_release_manifest():
     assert len(set(jobs["windows"])) == 12
     assert jobs["windows_trials"] == 3
     assert jobs["private"] == {"backend": 2, "paired": 2, "midnight": 7}
+
+
+def test_offline_diagnostic_never_touches_inherited_storage(tmp_path):
+    data = tmp_path / "sentinel"
+    result = subprocess.run(
+        [sys.executable, "-B", "-m", "scripts.research_control"],
+        cwd=REFERENCE.parents[1],
+        env={**os.environ, "TRADEFORGE_DATA_DIR": str(data), "TRADEFORGE_STORAGE": str(data)},
+        check=True,
+        capture_output=True,
+        timeout=90,
+        text=True,
+    )
+    assert result.stdout == (REFERENCE / "diagnostic.txt").read_text()
+    assert not data.exists()

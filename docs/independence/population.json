@@ -1,0 +1,96 @@
+{
+  "india": {
+    "grid": [
+      [
+        "NSE",
+        "EXAMPLE",
+        100,
+        1
+      ],
+      [
+        "NSE",
+        "EXAMPLE",
+        100,
+        2
+      ],
+      [
+        "NSE",
+        "EXAMPLE",
+        101,
+        3
+      ]
+    ],
+    "A": [
+      [
+        "filing",
+        "NSE",
+        "*",
+        100,
+        1
+      ]
+    ],
+    "B": [
+      [
+        "filing",
+        "NSE",
+        "*",
+        100,
+        1
+      ],
+      [
+        "filing",
+        "NSE",
+        "EXAMPLE",
+        101,
+        3
+      ]
+    ]
+  },
+  "forex": {
+    "grid": [
+      [
+        "FX",
+        "EURUSD",
+        100,
+        1
+      ],
+      [
+        "FX",
+        "EURUSD",
+        100,
+        2
+      ],
+      [
+        "FX",
+        "EURUSD",
+        101,
+        3
+      ]
+    ],
+    "A": [
+      [
+        "eur-release",
+        "FX",
+        "unknown-leg",
+        100,
+        1
+      ]
+    ],
+    "B": [
+      [
+        "eur-release",
+        "FX",
+        "unknown-leg",
+        100,
+        1
+      ],
+      [
+        "eur-release",
+        "FX",
+        "EURUSD",
+        101,
+        3
+      ]
+    ]
+  }
+}

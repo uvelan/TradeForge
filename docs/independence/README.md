@@ -33,3 +33,11 @@ For each input in sources.csv default new usage to disabled until its rights, ca
 Review jobs.json against the workflow definitions and qualification.csv. Capture the final tested source, input and workflow digests, each job identity, attempt and artifact. Three Windows trials each require verify, 12 matrix jobs and parity. Require all Linux, research, load, packaging, storage and independent proofs. Skipped or incomplete evidence never qualifies. The 11 private tests require independent local inputs and before and after inventories. An earlier waiver does not apply.
 
 No CI status, observed fixture or coverage index implies release permission. No background worker or temporary service is needed to run the three control commands above.
+
+## Reference receipt
+
+The host handover for checkpoint 3995 recorded STOPPED at 08:39:52 IST on 1 January 2027 with zero open positions or fills. This is a historical statement. No account or risk setting is inferred from it. The risk register specifies invariants for verification, not live policy authorisation.
+
+The legacy FX historical receipt is pinned by Git object in baseline.json. The separate India reference is the announcement metadata at sanoramv/Sector-Dashboard commit b1dbc6b3a3f2fdffbcf18b988bfda93a9082df8c, public/data/announcements.json. An offline ten-symbol projection retained 72 distinct IDs from 3,475 items. Treat it as an archive only. No original receipt clock, licensed full-text use or live completeness can be inferred. Keep local reference data out of source control. population.json and adjudication.json are separate synthetic fixtures. Their exact bytes are bound to the reviewed manifest.
+
+All private browser runs, final-candidate CI, rendered UI parity and effective host risk acceptance remain pending. No private snapshot path or content is included.

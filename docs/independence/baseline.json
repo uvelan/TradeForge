@@ -1,5 +1,6 @@
 {
   "artifacts": {
+    "adjudication.json": "d5216feccf406f37613a286ce9d34c5339409e9d60018818770ece190f19ebd5",
     "api.json": "f918c232eb2a748bf1bea9f3e593ff2ef06f8f84b9f47494bf02e70572a834f2",
     "capabilities.csv": "7cf8cf5283ad960d111dda3a7e57003628978f6fa41793388c3ed2eaff077e4a",
     "diagnostic.txt": "82b109b481c4967435c53fd67f56ed2611783dfbb01a4315e47e50b46df58437",
@@ -7,6 +8,7 @@
     "jobs.json": "997a288098b1c88ec2146f14e48b8c364a490235e2ce6cadd30b76dc22a6e32d",
     "journeys.csv": "5f73724546106fd5bb3d5f31681ce47817e6227d884a704afbdc4549f155fe5c",
     "operations.csv": "f93a49f1d8e1557e8099f717dbd07cea3ba431046538d69d88c6087ab73095c7",
+    "population.json": "4a9d27748884c3a03a0cce9d5e545c22d1a861834b24f5e8993f8484828a71bf",
     "qualification.csv": "297b21172fcc7ceeb08e0b5830ec7c2aa04664cefa86c3ba3ec7a7eb8748b1a1",
     "risk.csv": "50834228ee6608b307dbe8fa9d22a9f347de520c05e8911453ad450ba777d06a",
     "schedules.csv": "39f1f2c3c1a470ddcf18a092362f7d67660b3e7c63afa1950c4bfc1978b5ab6c",
