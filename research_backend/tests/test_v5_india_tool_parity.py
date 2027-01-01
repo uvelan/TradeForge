@@ -23,6 +23,9 @@ def test_full_consumer_parity(monkeypatch):
     assert read.project is not tool
     projected = view(rows)
     assert projected == view((notice(),))
+    retracted = notice(change="retracted", predecessor="v1", version="v2")
+    amended = view((notice(), retracted, notice(item="surviving")))
+    assert {c.name: c.value for c in amended.fields}["conflicts"] == 1
     assert projected.fields[0].value == len(direct.evidence.claims) == 1
     with pytest.raises(PermissionError):
         view(rows, authority=lambda: (snap, (), 100))

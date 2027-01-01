@@ -94,3 +94,10 @@ def test_isolated_feed_states_and_permissions():
     assert collect(req, (page(req, (notice(published_ms=None),)),), snapshot(), now_ms=101).coverage.state == "partial"
     with pytest.raises(ValueError):
         request("upstox", "Upstox", keys=tuple(str(i) for i in range(31)))
+
+
+@pytest.mark.parametrize("channel", ["issuer", "Upstox", "quotes", "statements"])
+def test_empty_unrelated_interval_does_not_cover_target(channel):
+    req = request(channel, channel, keys=("other",))
+    with pytest.raises(ValueError):
+        collect(req, (page(req, (), total=0),), snapshot(), now_ms=101)

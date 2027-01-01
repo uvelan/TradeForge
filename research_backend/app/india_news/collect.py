@@ -79,6 +79,14 @@ class Batch(Record):
     deliveries: tuple[ID, ...]
     records: tuple[Notice, ...]
 
+    def authorize_subject(self, snap):
+        # Keys at this boundary are canonical issuer IDs resolved at the frozen identity epoch.
+        if (
+            self.request.grant.channel in ("issuer", "Upstox", "statements", "quotes")
+            and snap.scope.subject not in self.request.keys
+        ):
+            raise ValueError("No target key in source interval")
+
 
 def collect(
     request: Request,
@@ -168,4 +176,6 @@ def collect(
         missing=tuple(sorted(gaps)),
         affected=tuple(sorted(missing)),
     )
-    return Batch(request=request, coverage=coverage, deliveries=tuple(sorted(deliveries)), records=records)
+    batch = Batch(request=request, coverage=coverage, deliveries=tuple(sorted(deliveries)), records=records)
+    batch.authorize_subject(snap)
+    return batch

@@ -205,6 +205,6 @@ def partial_reduction(snapshot: Holding | None, now_ms: int, *, urgent: bool) ->
     ):
         return 0, urgent
     excess = held.shares * held.price_paise - held.target_paise
-    units = min(held.shares - 1, held.eligible, excess // held.price_paise)
+    units = min(held.shares - held.lot, held.eligible, excess // held.price_paise)
     whole = max(0, units // held.lot * held.lot)
     return (whole if whole * held.price_paise > held.fees_paise else 0), urgent

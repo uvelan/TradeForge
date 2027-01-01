@@ -252,3 +252,20 @@ def test_competing_candidate_and_duplicate_ledger_key(control):
             cohort={},
             native=control,
         )
+
+
+@pytest.mark.parametrize("shares,expected", [(3, 0), (4, 2), (5, 2)])
+def test_preserve_at_least_one_whole_lot(shares, expected):
+    held = bounds.Holding(
+        as_of_ms=1,
+        expires_ms=10,
+        shares=shares,
+        settled=shares,
+        pledged=0,
+        eligible=shares,
+        lot=2,
+        price_paise=100,
+        target_paise=1,
+        fees_paise=1,
+    )
+    assert bounds.partial_reduction(held, 3, urgent=False) == (expected, False)

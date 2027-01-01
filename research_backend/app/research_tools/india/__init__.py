@@ -25,7 +25,7 @@ def news(request, batches, listings, window, *, authority, calendar=()):
     view = project(s, batches, listings, window, authority=authority, purpose="model", calendar=calendar)
     values = dict(
         origins=len(set(c.origin for c in view.evidence.claims)),
-        conflicts=view.conflicts,
+        conflicts=view.conflicts + view.retractions,
         omissions=view.unresolved
         + view.archived
         + sum(c.state not in ("complete", "verified_empty") for c in view.evidence.coverage),
