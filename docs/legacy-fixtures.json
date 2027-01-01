@@ -1,0 +1,210 @@
+{
+  "allowed": [
+    "/research GET /research/api/ai/packages",
+    "/research GET /research/api/ai/packages/{pkg}/download",
+    "/research GET /research/api/ai/reviews",
+    "/research GET /research/api/analytics",
+    "/research GET /research/api/backtest/runs",
+    "/research GET /research/api/datasets",
+    "/research GET /research/api/health",
+    "/research GET /research/api/journal",
+    "/research GET /research/api/journal/download",
+    "/research GET /research/api/journal/trade-decisions",
+    "/research GET /research/api/operations/jobs",
+    "/research GET /research/api/trades",
+    "root GET /api/datasets",
+    "root GET /api/datasets/{dataset_id}",
+    "root GET /api/health",
+    "root GET /api/mt5",
+    "root GET /api/v31/report",
+    "root POST /api/datasets/mt5",
+    "root POST /api/datasets/simulation"
+  ],
+  "fixtures": {
+    "/research GET /research/api/ai/packages ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/ai/packages/{pkg}/download checksum": {
+      "attachment": null,
+      "bytes": 37,
+      "cache": null,
+      "sha256": "c7c1911fe0d455eb17f56459d0c244c6eb4c8474872f5135fe268d08b6286a76",
+      "status": 409,
+      "type": "application/json"
+    },
+    "/research GET /research/api/ai/packages/{pkg}/download missing": {
+      "attachment": null,
+      "bytes": 30,
+      "cache": null,
+      "sha256": "0bf1e164c82878ec1d70ecacb4cc772ac21aa867b5cc6a556911543f87d71ace",
+      "status": 404,
+      "type": "application/json"
+    },
+    "/research GET /research/api/ai/packages/{pkg}/download ok": {
+      "attachment": "attachment; filename=\"PKG-TEST.zip\"",
+      "bytes": 124,
+      "cache": null,
+      "sha256": "3558418a05ce9d4769a52a3753dc27b5a635acc2bed78e07338ac930aea91ba4",
+      "status": 200,
+      "type": "application/zip"
+    },
+    "/research GET /research/api/ai/reviews ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/analytics ok": {
+      "attachment": null,
+      "bytes": 195,
+      "cache": null,
+      "sha256": "bcb3912b25fc2dd010c7aa36ee9dd2ce122d00c736b9234b66bdbd220b7566ea",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/backtest/runs ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/datasets ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/health ok": {
+      "attachment": null,
+      "bytes": 106,
+      "cache": null,
+      "sha256": "c25a692f7d1586e1965ae9040e72cab438945acc22e92b84b310b84658a161e2",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/journal ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/journal/download ok": {
+      "attachment": "attachment; filename*=utf-8''Forex%20Intraday%20Trading%20-%20Master%20Learning%20Journal.md",
+      "bytes": 10,
+      "cache": null,
+      "sha256": "7e98df7437f1b50bc0ea2ba7180f28bdb7a043cd2c6045e1783124cdba2fdcc5",
+      "status": 200,
+      "type": "text/markdown; charset=utf-8"
+    },
+    "/research GET /research/api/journal/trade-decisions ok": {
+      "attachment": null,
+      "bytes": 31,
+      "cache": null,
+      "sha256": "ae8ea6a4df2e849709e194e6a6d81f6d381b7b33cee972a4aa892b6837b56082",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/operations/jobs ok": {
+      "attachment": null,
+      "bytes": 2288,
+      "cache": null,
+      "sha256": "5c521e819e5b3d74fb0b76c6e2fe0564f70bb44dd912e228983810fb64729359",
+      "status": 200,
+      "type": "application/json"
+    },
+    "/research GET /research/api/trades ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "root GET /api/datasets ok": {
+      "attachment": null,
+      "bytes": 2,
+      "cache": null,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "status": 200,
+      "type": "application/json"
+    },
+    "root GET /api/datasets/{dataset_id} ok": {
+      "attachment": null,
+      "bytes": 29,
+      "cache": null,
+      "sha256": "4f34101fda6b27d8d39607931e75c2e1b45462f1a8b435cdb941f1753b95f5a2",
+      "status": 200,
+      "type": "application/json"
+    },
+    "root GET /api/health ok": {
+      "attachment": null,
+      "bytes": 44,
+      "cache": null,
+      "sha256": "cefafd1fe35f7360213caf19cb9ca6511cc850f4a8daeca5d139bb37708a18c3",
+      "status": 200,
+      "type": "application/json"
+    },
+    "root GET /api/mt5 ok": {
+      "attachment": null,
+      "bytes": 25,
+      "cache": null,
+      "sha256": "d0021d34aa228072f5c86709f5cd9e433d0bdec9ba782e1285d5097ce39abff3",
+      "status": 200,
+      "type": "application/json"
+    },
+    "root GET /api/v31/report absent": {
+      "attachment": null,
+      "bytes": 44,
+      "cache": "no-store",
+      "sha256": "30565c716a6f20715b82993c16b70693c26424e7d7fdfe70b20aacc5c1a3f5ba",
+      "status": 503,
+      "type": "application/json"
+    },
+    "root GET /api/v31/report ok": {
+      "attachment": null,
+      "bytes": 19760,
+      "cache": "no-store",
+      "sha256": "25f0ac413897ef7ae83a0e213ae0a765d755bf0b89881c6b5398bd3108a1041e",
+      "status": 200,
+      "type": "application/json"
+    },
+    "root POST /api/datasets/mt5 invalid": {
+      "attachment": null,
+      "bytes": 319,
+      "cache": null,
+      "sha256": "f87fd2ff865f8abf37988bfd2e813f4c8ae3a84caa12db5c0940b7d567a63658",
+      "status": 422,
+      "type": "application/json"
+    },
+    "root POST /api/datasets/mt5 ok": {
+      "attachment": null,
+      "bytes": 16,
+      "cache": null,
+      "sha256": "2b95532169975c434453da626625cc4cd868a9d2074393b23b8ba47f8cb78aed",
+      "status": 200,
+      "type": "application/json"
+    },
+    "root POST /api/datasets/simulation ok": {
+      "attachment": null,
+      "bytes": 16,
+      "cache": null,
+      "sha256": "2b95532169975c434453da626625cc4cd868a9d2074393b23b8ba47f8cb78aed",
+      "status": 200,
+      "type": "application/json"
+    }
+  },
+  "untrusted_origin": 524
+}

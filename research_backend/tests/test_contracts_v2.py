@@ -271,3 +271,23 @@ def test_case_excludes_newer_coverage():
     reader = Reader()
     reader.response["available_ms"] = 17
     assert get(reader, "/v2/research/cases/watch/evidence").status_code == 503
+
+
+@pytest.mark.parametrize("state", ["unknown", "stopped"])
+def test_missing_attempt_is_explicit(state):
+    reader = Reader()
+    reader.response["coverage"] = (
+        dict(
+            committed=3,
+            source="local",
+            state=state,
+            attempted_ms=None,
+            complete_through_ms=None,
+            lag_ms=None,
+            missing=("data",),
+            affected=("news",),
+        ),
+    )
+    response = get(reader, "/v2/research/cases/watch/evidence")
+    assert response.status_code == 200
+    assert response.json()["coverage"][0]["attempted_ms"] is None

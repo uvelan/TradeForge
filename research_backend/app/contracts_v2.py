@@ -177,7 +177,10 @@ class Case(Evidence):
             raise ValueError("Late case")
         if any(c.committed > self.committed or c.latest_ms > self.available_ms for c in self.claims):
             raise ValueError("Case uses a later fact")
-        if any(r.committed > self.committed or r.attempted_ms > self.available_ms for r in self.coverage):
+        if any(
+            r.committed > self.committed or (r.attempted_ms is not None and r.attempted_ms > self.available_ms)
+            for r in self.coverage
+        ):
             raise ValueError("Case uses later coverage")
         return self
 
