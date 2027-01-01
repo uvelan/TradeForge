@@ -129,6 +129,17 @@ def _score(design, rows):
     )
 
 
+def claim_origins(registry, design, origins):
+    market = "FX" if design.venue == "FX" else "INDIA"
+    events = sorted(set(origins))
+    if not events or any(type(o) != str or not o for o in events):
+        raise ValueError("Missing event lineage")
+    for event in events:
+        key = hashlib.sha256(event.encode("utf8")).hexdigest()
+        with (registry / f"{market}-origin-{key}.used").open("xb") as consumed:
+            consumed.write(design.vintage.encode("ascii"))
+
+
 def claim_window(registry: Path, design: Design, cutoffs, origins):
     """Burn the vintage and independent market clock slots before scoring.
 
@@ -141,14 +152,7 @@ def claim_window(registry: Path, design: Design, cutoffs, origins):
     slots = sorted(set(cutoffs))
     if not slots or any(type(t) != int or t < 0 for t in slots):
         raise ValueError("Missing observation window")
-    market = "FX" if design.venue == "FX" else "INDIA"
-    events = sorted(set(origins))
-    if not events or any(type(o) != str or not o for o in events):
-        raise ValueError("Missing event lineage")
-    for event in events:
-        key = hashlib.sha256(event.encode("utf8")).hexdigest()
-        with (registry / f"{market}-origin-{key}.used").open("xb") as consumed:
-            consumed.write(design.vintage.encode("ascii"))
+    claim_origins(registry, design, origins)
     for cutoff in slots:
         with (registry / f"{design.venue}-{cutoff}.used").open("xb") as slot:
             slot.write(design.vintage.encode("ascii"))

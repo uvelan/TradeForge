@@ -156,3 +156,29 @@ def test_fx_vintage_alias_cannot_reopen_same_clock(tmp_path):
     run(d)
     with pytest.raises(FileExistsError):
         run(d.model_copy(update={"vintage": "9" * 64}))
+
+
+def test_post_run_events_cannot_reenter_by_changing_sessions(tmp_path):
+    grid, rows, _ = sealed()
+    for i, (cell, row) in enumerate(zip(grid, rows, strict=True)):
+        cell = cell.model_copy(update={"session": f"session{i}"})
+        control = row.control.model_copy(update={"cell": cell})
+        empty = row.view.evidence.model_copy(update={"claims": ()})
+        view = row.view.model_copy(update={"evidence": empty})
+        fixed = row.fixed.model_copy(update={"evidence": digest(view.model_dump(mode="json"))})
+        row = row.model_copy(
+            update={"control": control, "view": view, "fixed": fixed, "structured": fixed, "investigation": None}
+        )
+        d = plan().model_copy(update={"vintage": str(i) * 64})
+        reg = fx.pins((cell,), (row,), d)
+
+        def run(c=cell, r=row, design=d, registered=reg):
+            return fx.evaluate(
+                (c,), (r,), {c: ("missed_by_all",)}, design=design, registered=registered, registry=tmp_path
+            )
+
+        if i:
+            with pytest.raises(FileExistsError, match="origin-"):
+                run()
+        else:
+            assert run()["missed_by_all"] == 1

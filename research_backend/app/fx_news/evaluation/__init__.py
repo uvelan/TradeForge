@@ -4,7 +4,7 @@ import hashlib
 from pathlib import Path
 from typing import Literal
 
-from scripts.model_evaluation import Design, Digest, arms, claim_window
+from scripts.model_evaluation import Design, Digest, arms, claim_origins, claim_window
 
 from ... import paper_baselines
 from ...contracts_v2 import ID, Record, Stamp
@@ -200,6 +200,7 @@ def evaluate(grid, rows, adjudication, *, design, registered, registry, settleme
     ):
         raise ValueError("Unregistered or mixed trial")
     origins = {origin(c) for row in rows for c in row.view.evidence.claims}
+    origins.update(o for row in rows for o in row.control.origins)
     origins.update(digest(["episode", cell.instrument, cell.session]) for cell in grid)
     claim_window(registry, design, (cell.cutoff_ms for cell in grid), origins)
     outputs = tuple(o for c, r in zip(grid, rows, strict=True) for o in _replay(c, r))
@@ -230,6 +231,8 @@ def evaluate(grid, rows, adjudication, *, design, registered, registry, settleme
         for item in adjudication[cell]:
             if blocks.setdefault(item, cell.block) != cell.block:
                 raise ValueError("Origin crosses independent blocks")
+    if undiscovered := set(blocks) - origins:
+        claim_origins(registry, design, undiscovered)
     report = arms.evaluate("FX", grid, joined, adjudication, registered)
     report["native"] = [
         dict(
