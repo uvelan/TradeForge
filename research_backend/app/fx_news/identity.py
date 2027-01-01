@@ -164,7 +164,8 @@ def history(rows: tuple[Fact, ...], snapshot: Snapshot) -> History:
             retired = False
         elif item.status == "reinstated" or retired:
             return blocked
-    return withdrawn if retired else History(state="known", chain=tuple(chain))
+    start = max((i for i, f in enumerate(chain) if f.status == "reinstated"), default=0)
+    return withdrawn if retired else History(state="known", chain=tuple(chain[start:]))
 
 
 def surprise(forecast: History, actual: History) -> int | None:
