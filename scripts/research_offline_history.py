@@ -80,7 +80,7 @@ def charts(client, roots):
     return result
 
 
-def midnight(client, root):
+def midnight(client, root, *, diagnostic=False):
     from scripts import verify_saved_midnight as saved
 
     rules = json.loads((saved.ROOT / "research_backend/app/midnight_rules.json").read_bytes())
@@ -97,7 +97,8 @@ def midnight(client, root):
             if not identity or identity in identities:
                 raise ValueError("Reused version identity")
             identities.add(identity)
-            report = saved.verify(client, definition, mode, saved.DOCS, rules, root, diagnose=True)
+            proofs = [] if diagnostic else None
+            report = saved.verify(client, definition, mode, saved.DOCS, rules, root, diagnose=True, proofs=proofs)
             result[variant + "-" + mode] = {
                 k: report[k]
                 for k in (
@@ -111,10 +112,12 @@ def midnight(client, root):
                     "projection_sha256",
                 )
             }
+            if diagnostic:
+                result[variant + "-" + mode]["proofs"] = sorted(proofs, key=lambda row: row["sample_sha256"])
     return result
 
 
-def run(root, roots):
+def run(root, roots, *, diagnostic=False):
     from research_backend.app import db, strategy_midnight_runs
     from scripts.verify_saved_midnight import business_counts
     from tradeforge.api import app
@@ -138,7 +141,7 @@ def run(root, roots):
             client = httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1", trust_env=False)
             try:
                 counts = charts(InProcess(loop, client), roots)
-                sessions = midnight(InProcess(loop, client), root)
+                sessions = midnight(InProcess(loop, client), root, diagnostic=diagnostic)
             finally:
                 loop.run(client.aclose())
     finally:
@@ -179,9 +182,15 @@ def exact(results):
     return True
 
 
-def evaluate(*, archive=False):
+def evaluate(*, archive=False, diagnostic=None):
     if not __debug__:
         raise RuntimeError("Verification requires Python assertions")
+    if diagnostic:
+        from scripts import midnight_diagnostic as dual
+
+        if archive:
+            raise ValueError("Only current engines are comparable")
+        identity = dual.identity(diagnostic)
     roots = {job: sources.source_root(job) for job in sources.SOURCES}
     before = sources.preflight(sources.SOURCES)
     baseline = {job: sources.snapshot_inventory(job) for job in roots}
@@ -207,7 +216,11 @@ def evaluate(*, archive=False):
                 with patch.object(midnight_backtest, "simulate", archive_simulator()):
                     receipt = run(root, roots)
             else:
-                receipt = run(root, roots)
+                receipt = run(root, roots, diagnostic=bool(diagnostic))
+                if diagnostic:
+                    if dual.identity(diagnostic) != identity:
+                        raise IntegrityError("Implementation changed during verification")
+                    receipt["diagnostic"] = dict(identity, sources_sha256=dual.digest(baseline))
         finally:
             recheck_sources(before, baseline)
     return receipt
@@ -242,10 +255,16 @@ def archive_simulator():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive-engine", action="store_true", help="Replay with the exact original simulator blob")
+    engine = parser.add_mutually_exclusive_group()
+    engine.add_argument(
+        "--diagnostic", choices=("main", "candidate"), help="Emit redacted evidence for a dual comparison"
+    )
+    engine.add_argument("--archive-engine", action="store_true", help="Replay with the exact original simulator blob")
     args = parser.parse_args()
     try:
-        if args.archive_engine:
+        if args.diagnostic:
+            receipt = evaluate(diagnostic=args.diagnostic)
+        elif args.archive_engine:
             receipt = evaluate(archive=True)
         else:
             receipt = evaluate()

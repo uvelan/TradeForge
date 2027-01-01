@@ -82,7 +82,7 @@ def requested_version(saved, variant, mode):
     return saved
 
 
-def case_receipt(case, reference, differences):
+def case_receipt(case, reference, differences, *, proofs=None):
     """A diagnostic may continue counting drift. Never mark a difference as exact."""
     if differences is None:
         return compare(case, reference, reference["id"])
@@ -98,6 +98,9 @@ def case_receipt(case, reference, differences):
             if canonical(fields) == canonical(expected):
                 label = "pending_expiry_reason"
         differences[label] += 1
+        if proofs is not None:
+            proofs.append(dict(sample_sha256=digest([reference["session"], reference["id"]]),
+                               difference=label, archive_sha256=digest(reference), observed_sha256=digest(fields)))
     return digest(fields)
 
 
@@ -113,7 +116,7 @@ def verify_run(result, saved, symbol, day):
         raise ValueError("Configuration changed")
 
 
-def verify(cli, definition, mode, reference, rules, out, *, diagnose=False):
+def verify(cli, definition, mode, reference, rules, out, *, diagnose=False, proofs=None):
     if not __debug__:
         raise RuntimeError("Verification requires Python assertions")
     differences = Counter() if diagnose else None
@@ -125,6 +128,8 @@ def verify(cli, definition, mode, reference, rules, out, *, diagnose=False):
     assert len(by_case) == sum(c["variant"] == variant for c in candidates)
     by_day = {(s["symbol"], s["day"]): s for s in sessions if s["variant"] == variant}
     seen = set()
+    visited = set()
+    assert len(by_day) == sum(s["variant"] == variant for s in sessions)
     rows = []
     runs = []
     totals = Counter()
@@ -138,6 +143,8 @@ def verify(cli, definition, mode, reference, rules, out, *, diagnose=False):
             run_id = result["run_id"]
             summary = result["summary"]
             verify_run(result, definition, symbol, day)
+            assert (symbol, str(day)) not in visited
+            visited.add((symbol, str(day)))
             session_hash = compare(summary, by_day[symbol, str(day)], (symbol, day))
             runs.append([symbol, str(day), run_id, session_hash])
             for case in result["cases"]:
@@ -159,7 +166,7 @@ def verify(cli, definition, mode, reference, rules, out, *, diagnose=False):
                 assert query["version"] == [str(definition["version"])]
                 assert case["strategy_run_id"] == run_id
                 assert by_case[cid]["session"] == f"{symbol}/{day}/{variant}"
-                case_hash = case_receipt(case, by_case[cid], differences)
+                case_hash = case_receipt(case, by_case[cid], differences, proofs=proofs)
                 rows.append([run_id, cid, case_hash])
                 events = Counter(e["state"] for e in case["events"])
                 group = groups[f"{symbol}/{case['branch']}/{split}"]
@@ -171,6 +178,7 @@ def verify(cli, definition, mode, reference, rules, out, *, diagnose=False):
                         agg["calendar_" + case["gates"]["calendar"]] += 1
                 if split == "holdout":
                     holdout.extend((e["ms"], cid, e["net_R"]) for e in case["events"] if e["state"] == "closed")
+    assert visited == set(by_day)
     assert seen == set(by_case) and len(runs) == len(by_day) == 522
     if variant == "strict":
         assert totals["candidates"] == 1895 and totals["order"] == totals["filled"] == totals["closed"] == 0
