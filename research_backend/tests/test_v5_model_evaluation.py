@@ -1,6 +1,7 @@
 import pytest
 
 from scripts.model_evaluation import Design, Observation, holm, retrieve
+from scripts.model_evaluation.forex import audit as audit_fx
 from scripts.model_evaluation.india import audit
 
 
@@ -50,7 +51,7 @@ def trial(venue):
     return d, ((item(4),), (item(14),), (item(24),), tuple(item(i) for i in range(34, 94, 10)))
 
 
-@pytest.mark.parametrize("market,run", [("NSE", audit), ("BSE", audit)])
+@pytest.mark.parametrize("market,run", [("NSE", audit), ("BSE", audit), ("FX", audit_fx)])
 def test_blocked_family(tmp_path, market, run):
     d, folds = trial(market)
     result = run(d, folds, 100, tmp_path)
