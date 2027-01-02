@@ -12,7 +12,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/dm-sans": "6.0.2",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@fontsource-variable/space-grotesk": "5.3.1",
     "lightweight-charts": "5.4.0",
