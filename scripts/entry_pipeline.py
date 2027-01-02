@@ -47,7 +47,7 @@ def run(stage, path, expected, folder, output, model_digest=None):
             raise ValueError("Test leakage or unexpected model")
         coverage = {}
         rows, gross = zip(*study.development(config, coverage), strict=True)
-        digest = forecast.fit(folder, venue, rows, gross, config["validation"], test)
+        digest = forecast.fit(folder, venue, rows, gross, config["validation"], test, symbols=config.get("symbols"))
         info = forecast.Predictor(folder, venue, digest).meta
         result = dict(coverage=coverage, manifest=info)
     elif stage == "evaluate":
@@ -56,6 +56,15 @@ def run(stage, path, expected, folder, output, model_digest=None):
             raise ValueError("Wrong chronological split")
         if test[:7] not in config["months"] or (venue == "FX" and config["months"][0] != test[:7]):
             raise ValueError("Missing or overlapping test months")
+        if venue != "FX":
+            control = config["control"]
+            names = config["symbols"]
+            if (
+                not set(control).issubset(names)
+                or len(set(control)) != len(control)
+                or forecast.control_digest({s: names[s] for s in control}) != model.meta["control_digest"]
+            ):
+                raise ValueError("Changed control mapping")
         digest = model_digest
         result = study.evaluate(config, model)
     else:

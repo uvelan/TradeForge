@@ -51,11 +51,14 @@ def annotate(book, tape):
         entry, exit_index = trade["minute"] + 1, trade["exit"]
         if exit_index < entry + 15 or b[entry, 5] <= 0 or b[exit_index, 5] <= 0:
             raise ValueError("Invalid execution time")
-        gross = int(b[exit_index, 1]) - int(b[entry, 4])
+        raw_buy, raw_sell = int(b[entry, 4]), int(b[exit_index, 1])
+        gross = raw_sell - raw_buy
         slip = gross - (trade["sell"] - trade["buy"])
         if slip < 0 or gross - slip - trade["fees"] != trade["net"]:
             raise ValueError("Unreconciled prices")
-        trade.update(gross=gross, slip=slip)
+        trade.update(raw_buy=raw_buy, raw_sell=raw_sell, gross=gross, slip=slip)
+    if pending := book["unresolved"]:
+        pending["raw_buy"] = int(tape[pending["day"], pending["symbol"]][pending["minute"] + 1, 4])
     book["after_slip"] = book["gross"]
     book["gross"] = sum(t["gross"] for t in book["trades"])
     book["slip"] = sum(t["slip"] for t in book["trades"])

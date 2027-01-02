@@ -48,7 +48,9 @@ def replay(symbol, day, tape, delay):
     def capture(minute, side, entry, close):
         if minute in costs:
             raise ValueError("Duplicate execution")
-        costs[minute] = dict(**attribution(b, a, side, entry, close), opened=int(t[entry]), closed=int(t[close]))
+        costs[minute] = dict(
+            **attribution(b, a, side, entry, close), opened=int(t[entry]), closed=int(t[close]), delay_ms=delay
+        )
 
     rows = fx.events(symbol, day, t, b, a, delay, strict_cost=True, on_fill=capture)
     for row in rows:
@@ -58,6 +60,7 @@ def replay(symbol, day, tape, delay):
             and (
                 c["gross"] - c["spread"] - c["slip"] - c["fees"] != row.net
                 or c["closed"] != row.end
+                or c["closed"] <= c["opened"]
                 or c["opened"] < row.at + 100 + delay
             )
         ):

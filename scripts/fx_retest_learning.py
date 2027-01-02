@@ -1,10 +1,12 @@
 """Offline USD-quoted FX gap retests. Integer prices in points, P&L in USD cents."""
 
+import math
+
 import numpy as np
 
 from scripts.ai_opportunities import horizon_distance
 from scripts.ai_risk import LIMITS
-from scripts.execution_learning import Event
+from scripts.execution_learning import FX_LEGACY, FX_STRICT, Event
 from scripts.fx_score_audit import ROUND_TRIP_CENTS, SLIP_PER_SIDE, STOP_POINTS
 
 PAIRS = ("AUDUSD", "EURUSD", "GBPUSD", "NZDUSD")
@@ -27,9 +29,35 @@ FEATURES = (
 )
 
 
+def _quality_and_ratio(symbol, minute, spread, atr):
+    risk = float(horizon_distance(symbol, atr, 1, min(30, 1245 - minute)))
+    points = spread + 2 * SLIP_PER_SIDE
+    quality = (
+        points <= LIMITS["max_cost_r"] * risk
+        and 1245 - minute >= 15
+        and points + ROUND_TRIP_CENTS <= STOP_POINTS * LIMITS["max_cost_r"]
+    )
+    return bool(quality), points / risk
+
+
+def eligible(symbol, minute, spread, atr):
+    """Reapply the decision screen to serialized features, including whole-valued floats."""
+    if (
+        symbol not in PAIRS
+        or any(type(v) not in (int, float) or not math.isfinite(v) for v in (minute, spread, atr))
+        or not 180 <= minute < 1240
+        or minute != int(minute)
+        or spread < 0
+        or spread != int(spread)
+        or atr < 0
+    ):
+        return False
+    return _quality_and_ratio(symbol, minute, spread, atr)[0]
+
+
 def retest(t, b, a, j, sign, low, high, last, delay, end, *, strict_cost=False, on_fill=None):
     """One timestamped simulation. No reservation, cancelled reservation or closed fill."""
-    if delay not in (250, 500, 1000) or sign not in (-1, 1) or high <= low:
+    if type(delay) is not int or delay not in (250, 500, 1000) or sign not in (-1, 1) or high <= low:
         raise ValueError("Invalid execution contract")
     budget = LIMITS["max_cost_r"] * STOP_POINTS - ROUND_TRIP_CENTS - 2 * SLIP_PER_SIDE
     signal = int(t[j]) // 60000 * 60000
@@ -76,6 +104,10 @@ def retest(t, b, a, j, sign, low, high, last, delay, end, *, strict_cost=False, 
         path = exit_side[n + 1 : z]
         hit = ((path - stop) * sign <= 0) | ((path - target) * sign >= 0)
         i = n + 1 + int(hit.argmax()) if hit.any() else z
+        # A touch in the entry batch latches protection, but the paper ledger
+        # requires a strictly later observation to execute the reduction.
+        if t[i] == t[n]:
+            i = int(t.searchsorted(t[n], side="right"))
         if on_fill is not None:
             on_fill(n, i)
         return int(t[i]), sign * (int(exit_side[i]) - entry) - SLIP_PER_SIDE - ROUND_TRIP_CENTS
@@ -128,13 +160,7 @@ def events(symbol, day, t, b, a, delay=250, *, strict_cost=False, on_fill=None):
         if hi - lo < spread or (b[j] < lo if sign == 1 else b[j] > hi):
             continue
         atr = float((high[i - 13 : i + 1] - low[i - 13 : i + 1]).mean())
-        risk = float(horizon_distance(symbol, atr, 1, min(30, 1245 - m)))
-        points = spread + 2 * SLIP_PER_SIDE
-        quality = (
-            points <= LIMITS["max_cost_r"] * risk
-            and 1245 - m >= 15
-            and points + ROUND_TRIP_CENTS <= STOP_POINTS * LIMITS["max_cost_r"]
-        )
+        quality, cost_ratio = _quality_and_ratio(symbol, m, spread, atr)
         floor = min(low[i - 29 : i + 1])
         span = max(high[i - 29 : i + 1]) - floor
         path = np.abs(np.diff(close[i - 30 : i + 1])).sum()
@@ -145,7 +171,7 @@ def events(symbol, day, t, b, a, delay=250, *, strict_cost=False, on_fill=None):
             hi - lo,
             b[j] - hi if sign == 1 else lo - b[j],
             atr,
-            points / risk,
+            cost_ratio,
             sign * (close[i - 1] - opening[i - 1]),
             sign * (close[i] - opening[i]),
             *(sign * (close[i] - close[i - w]) for w in (5, 15, 30)),
@@ -167,7 +193,8 @@ def events(symbol, day, t, b, a, delay=250, *, strict_cost=False, on_fill=None):
             strict_cost=strict_cost,
             on_fill=None if on_fill is None else lambda n, z, minute=m, side=sign: on_fill(minute, side, n, z),
         )
-        rows.append(Event(day, symbol, m, features, bool(quality), net, done, int(t[j])))
+        policy = FX_STRICT if strict_cost else FX_LEGACY
+        rows.append(Event(day, symbol, m, features, quality, net, done, int(t[j]), quote_policy=policy))
     return rows
 
 

@@ -21,7 +21,7 @@ def candidates(venue, bars, history):
     return _candidates(venue, bars, history, signals(venue, bars))
 
 
-def _candidates(venue, bars, history, eligible):
+def _candidates(venue, bars, history, eligible, *, supported=None):
     if len(history) < 20:
         return {}
     volumes = np.asarray(history)
@@ -37,6 +37,8 @@ def _candidates(venue, bars, history, eligible):
         normal = volumes[:, m - 4 : m + 1]
         if (normal <= 0).any():
             continue
+        if supported is not None:
+            supported.add(m)
         relative = float(v[m - 4 : m + 1].sum() / np.median(normal.sum(axis=1)))
         drag = cost(venue, current, current) + 2 * friction(current, 2)
         # Demand two closing confirmations, modest upper wick and no thin prints.
@@ -103,8 +105,10 @@ def study(venue, calendar, tape, start, *, symbols, slips=(2, 5)):
     books = {(arm, slip): Book(venue, "timer", slip) for arm in arms for slip in slips}
     counts = dict.fromkeys(arms, 0)
     missed = missed_test = priced_test = 0
+    history_slots = {}
     candidates_by_kind = dict(reclaim=0, pullback=0)
     for day in calendar:
+        supported = set()
         choices = {}
         available = {}
         quality = {}
@@ -122,12 +126,14 @@ def study(venue, calendar, tape, start, *, symbols, slips=(2, 5)):
                     available[m, name] = (m, name, b, True)
                     if good:
                         quality[m, name] = Entry("screen", 1.0)
-                for m, entry in _candidates(venue, b, history[name], eligible).items():
+                entries = _candidates(venue, b, history[name], eligible, supported=supported)
+                for m, entry in entries.items():
                     choices[m, name] = entry
                     candidates_by_kind[entry.kind] += 1
             history[name].append(b[:, 5].copy())
         if day < start:
             continue
+        history_slots[day] = len(supported)
         for arm in arms:
             if arm == "reference":
                 keys = sorted(available)
@@ -142,11 +148,17 @@ def study(venue, calendar, tape, start, *, symbols, slips=(2, 5)):
     if not priced_test:
         raise ValueError("No priced test coverage")
     results = {str(s): {arm: books[arm, s].report(counts[arm]) for arm in arms} for s in slips}
+    history_coverage = any(history_slots.values())
+    for reports in results.values():
+        for arm in ("reclaim", "pullback", "combined"):
+            reports[arm]["available"] = history_coverage
     return dict(
         venue=venue,
         diagnostic_only=True,
         order_authority=False,
         priced_test=priced_test,
+        history_slots=history_slots,
+        history_coverage=history_coverage,
         missing=missed,
         missing_test=missed_test,
         expected=len(calendar) * len(names),

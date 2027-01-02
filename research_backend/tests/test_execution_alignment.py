@@ -107,6 +107,7 @@ def test_decision_uses_own_model_and_predecision_history(monkeypatch):
 
     facts = dict(
         symbol="EURUSD",
+        side="BUY",
         bid=120100,
         ask=120103,
         spread=3,

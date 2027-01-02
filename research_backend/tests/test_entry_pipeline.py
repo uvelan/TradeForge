@@ -170,11 +170,13 @@ def test_bse_forecast_to_exit_with_real_model_and_compressed_pages(tmp_path):
     gross = []
     for day in ("2024-09-02", "2025-01-01"):
         for i in range(150):
-            rows.append(Event(day, str(i), 30, (1.0,) * len(ml.features("BSE")), True, 100 + i % 2))
+            rows.append(Event(day, "ABCDEF"[i % 6], 30 + i // 6, (1.0,) * len(ml.features("BSE")), True, 100 + i % 2))
             gross.append(110 + i % 3)
-    digest = ml.fit(folder, "BSE", rows, gross, "2025-01-01", "2025-07-01")
-    day = "2025-07-01"
     names = {s: f"TEST{s}" for s in "ABCDEF"}
+    with pytest.raises(ValueError, match="control"):
+        ml.fit(folder, "BSE", rows, gross, "2025-01-01", "2025-07-01", symbols={"A": "TESTA"})
+    digest = ml.fit(folder, "BSE", rows, gross, "2025-01-01", "2025-07-01", symbols=names)
+    day = "2025-07-01"
     pages = {}
     for s, k in names.items():
         b = block()
@@ -216,6 +218,19 @@ def test_bse_forecast_to_exit_with_real_model_and_compressed_pages(tmp_path):
         assert trade["minute"] == 30 and trade["exit"] == 46
     with pytest.raises(FileExistsError):
         cli.run("evaluate", cfg, h, folder, dest, digest)
+    changed = tmp_path / "subset.json"
+    altered = json.loads(cfg.read_bytes())
+    altered["control"].pop()
+    changed.write_text(json.dumps(altered))
+    with pytest.raises(ValueError, match="control"):
+        cli.run(
+            "evaluate",
+            changed,
+            sha256(changed.read_bytes()).hexdigest(),
+            folder,
+            tmp_path / "subset-result.json",
+            digest,
+        )
     path.write_bytes(b"changed")
     with pytest.raises(ValueError, match="Changed candle"):
         cli.run("evaluate", cfg, h, folder, tmp_path / "changed.json", digest)
@@ -225,6 +240,39 @@ def test_bse_forecast_to_exit_with_real_model_and_compressed_pages(tmp_path):
     report = audit(result, folder)
     assert report["reference_fills"] == 1 and report["positive"] == 1
     assert report["conditional_on_reference_fills"]["gross"]["observed"] == 100
+    for field, value in (("wins", 123), ("drawdown", -1), ("gross_per_fill", 0)):
+        altered = json.loads(dest.read_bytes())
+        altered["books"]["2"]["model"][field] = value
+        with pytest.raises(ValueError):
+            audit(altered, folder)
+    altered = json.loads(dest.read_bytes())
+    for section in ("books", "trades"):
+        altered[section]["5"]["model"] = altered[section]["2"]["model"]
+    with pytest.raises(ValueError):
+        audit(altered, folder)
+    for arm, field, value in [("narrow", "symbol", "OUTSIDE"), ("model", "exit", 47)]:
+        altered = json.loads(dest.read_bytes())
+        altered["trades"]["2"][arm][0][field] = value
+        with pytest.raises(ValueError):
+            audit(altered, folder)
+    altered = json.loads(dest.read_bytes())
+    altered["decisions"][0]["minute"] += 1
+    with pytest.raises(ValueError):
+        audit(altered, folder)
+    for change in ("delay", "extra", "timer", "digest"):
+        altered = json.loads(dest.read_bytes())
+        if change == "delay":
+            altered["books"]["0"] = {"model": {"net": 99999999}}
+        elif change == "extra":
+            altered["books"]["2"]["model"]["misleading"] = 1
+        elif change == "timer":
+            for trades in altered["trades"]["5"].values():
+                for t in trades:
+                    t["exit"] += 1
+        else:
+            altered["inputs"] = "broken"
+        with pytest.raises(ValueError):
+            audit(altered, folder)
     result["trades"]["2"]["model"][0]["fees"] += 1
     with pytest.raises(ValueError, match="costs"):
         audit(result, folder)
@@ -274,3 +322,90 @@ def test_open_cash_admission_and_order():
     b = dict(unresolved=u, blocked={}, closed=1)
     with pytest.raises(ValueError, match="order"):
         cash_checks("BSE", b, [dict(u, day="2025-07-02")], 2)
+
+
+def test_fx_audit_validates_risk_clock_and_scenario():
+    from scripts.entry_audit import verify_fx_book
+
+    day = "2022-01-03"
+    coverage = {"EURUSD/" + day: "events"}
+    start = int(np.datetime64(day, "ms").astype(np.int64)) + 180 * 60000
+    t = dict(
+        day=day,
+        symbol="EURUSD",
+        minute=180,
+        delay_ms=250,
+        opened=start + 370,
+        exit=start + 800,
+        closed=start + 800,
+        net=-110,
+        fees=8,
+        slip=2,
+        exit_jump=-30,
+        gap_ms=10,
+    )
+    b = dict(attempts=1, overrun=1, jump_exits=1)
+    verify_fx_book(coverage, b, [t], 250, 1)
+    for field, value in [
+        ("closed", start + 370),
+        ("exit", 0),
+        ("fees", 7),
+        ("slip", 3),
+        ("opened", start),
+        ("delay_ms", 500),
+    ]:
+        with pytest.raises(ValueError):
+            verify_fx_book(coverage, b, [dict(t, **{field: value})], 250, 1)
+    for k in b:
+        with pytest.raises(ValueError):
+            verify_fx_book(coverage, dict(b, **{k: 0}), [t], 250, 1)
+    for first in (-100, 20):
+        other = dict(t, opened=start + 900, exit=start + 950, closed=start + 950, exit_jump=0)
+        with pytest.raises(ValueError):
+            verify_fx_book(coverage, dict(b, attempts=2), [dict(t, net=first), other], 250, 2)
+
+
+def test_unfilled_fx_decisions_need_covered_identity_and_eligible_spread(monkeypatch):
+    from scripts import entry_forecast
+    from scripts.entry_audit import verify_decisions
+
+    day = "2022-01-03"
+    f = ml.Forecast(1, 10, 0.5, 0.1)
+    monkeypatch.setattr(
+        entry_forecast,
+        "Predictor",
+        lambda *args: SimpleNamespace(meta=dict(cutoff=0, tail_cap=0.2), predict=lambda v, r: [f]),
+    )
+    fields = dict(
+        minute=300, direction=1, atr=30, move5=5, move15=1, move30=40, impulse=2, gap=10, path_efficiency=0.3, spread=1
+    )
+    values = [fields.get(k, 0) for k in ml.features("FX")]
+    row = dict(
+        day=day,
+        symbol="EURUSD",
+        minute=300,
+        at=int(np.datetime64(day, "ms").astype(np.int64)) + 300 * 60000,
+        features=values,
+        reason="nonpositive",
+        state="trend",
+        expected=f.value,
+        **vars(f),
+    )
+    result = dict(venue="FX", manifest_digest="fixture", coverage={"EURUSD/" + day: "events"}, decisions=[row])
+    verify_decisions(result, None)
+    bad_spread = list(values)
+    bad_spread[2] = 6
+    for change in [dict(symbol="NSE"), dict(day="2050-01-01"), dict(minute=299), dict(features=bad_spread)]:
+        with pytest.raises(ValueError):
+            verify_decisions(dict(result, decisions=[dict(row, **change)]), None)
+
+
+def test_strict_quote_and_pending_cash_checks(tmp_path):
+    from scripts.entry_audit import verify_cash_scenario
+
+    row = Event("2024-01-01", "EURUSD", 300, (1.0,) * len(ml.features("FX")), True, 10)
+    with pytest.raises(ValueError, match="policy"):
+        ml.fit(tmp_path / "stale", "FX", [row], [25], "2025-01-01", "2025-07-01")
+    pending = dict(raw_buy=-1, buy=100)
+    with pytest.raises(ValueError, match="pending"):
+        verify_cash_scenario(dict(unresolved=pending, after_slip=0, gross=0, slip=0), [], 2, {})

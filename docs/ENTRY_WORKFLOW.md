@@ -20,6 +20,12 @@ python -B -m scripts.entry_audit $holdoutReport $auditReport $models
 
 Keep datasets, input manifests, models and outputs private. Hashes detect changes relative to a trusted record. They do not verify provider provenance. For a full replay compare the final receipt with the recorded results and independently check archive identity.
 
+## Compatibility and audit
+
+Refit older artifacts with the original training inputs. The `entry-components-v2` manifest binds the cash control cohort to its symbol and instrument mapping. The command checks the mapping again when evaluating a larger universe. Forex forecasts require the strict reservation and fill policy. A revised replay of an earlier holdout remains a repeat observation.
+
+The audit compares raw cash prices and exit times across shared executions at 2 and 5 bps. It checks unresolved entry prices, forbids paired estimates for incomplete comparisons, and reconciles the observed sessions with the declared cohort. Forex decisions retain the first tick and the outcome of each delay scenario so that the audit can independently reconstruct cancellations, cooldowns, attempt limits and win locks. It recomputes performance and comparison statistics from the ledgers. Independently verify the receipt hashes before relying on a saved report. The audit alone cannot detect a consistently rewritten archive and ledger.
+
 ## Input contract
 
 Each UTF-8 JSON file identifies one venue, an ordered list of consecutive months, the first validation date and first test date. Validation and test boundaries must agree between the two files. The test boundary must be the first of a month. Training excludes all test months. Evaluation never fits a model.

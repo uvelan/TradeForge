@@ -71,6 +71,7 @@ def compare(folder, venue, rows, names, tape=None, slip=2):
     masks = dict(reference=np.ones(len(rows), bool), screen=np.array([r.quality for r in rows]), model=take)
     out = dict(
         venue=venue,
+        quote_policy=ml.policy(venue, rows),
         diagnostic_only=True,
         order_authority=False,
         first=min(r.day for r in rows),

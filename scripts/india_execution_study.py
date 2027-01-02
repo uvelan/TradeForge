@@ -7,6 +7,7 @@ must be computed before reading the outcome. Missing outcomes remain NaN.
 import numpy as np
 
 from scripts.india_cost_study import SLIPPAGE, SLOTS, cost, exit_price, friction
+from scripts.india_protection import CAP_PAISE
 
 
 def timer_label(venue, bars, minute, slip=2):
@@ -25,6 +26,9 @@ def timer_label(venue, bars, minute, slip=2):
         return np.nan
     price = int(bars[minute + 1, 4])
     buy = price + friction(price, slip)
+    # A new book could never fill this entry. Accumulated losses remain book-specific.
+    if buy + cost(venue, buy, buy) > CAP_PAISE:
+        return np.nan
     result = exit_price(bars, minute, buy, False)
     if result is None:
         return np.nan
@@ -201,7 +205,7 @@ def study(venue, data, bars, dates):
         diagnostic_only=True,
         order_authority=False,
         promoted=False,
-        label="timer-close-open-2bp-v1",
+        label="timer-close-open-2bp-capped-v2",
         folds=journal,
         books=summary,
     )

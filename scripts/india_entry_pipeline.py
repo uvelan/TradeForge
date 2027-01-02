@@ -12,9 +12,10 @@ import numpy as np
 
 from scripts import entry_forecast as forecast
 from scripts import india_signal_quality as cash
+from scripts.entry_coverage import quarantined
 from scripts.execution_learning import Event
 from scripts.gross_comparison import paired
-from scripts.india_cost_study import Book, cost, exit_price, friction
+from scripts.india_cost_study import SLOTS, Book, cost, exit_price, friction
 from scripts.india_entry_study import _candidates, first
 from scripts.india_gross_study import annotate, picks
 from scripts.india_protection import CAP_PAISE
@@ -114,10 +115,11 @@ def structure(venue, x):
     raise ValueError("Wrong venue")
 
 
-def choose(venue, day, current, history, control):
+def choose(venue, day, current, history, control, *, session=None):
     rows = {}
     candidates = {}
     snapshots = defaultdict(dict)
+    supported = defaultdict(set)
     for s, b in current.items():
         signals = cash.signals(venue, b)
         close, vwap = inputs(b)
@@ -126,9 +128,12 @@ def choose(venue, day, current, history, control):
             rows[m, s] = Event(day, s, m, y, good, None)
             snapshots[m][s] = dict(zip(forecast.features(venue), y, strict=True))
         if venue == "NSE":
-            for m, e in _candidates(venue, b, history[s], signals).items():
+            slots = set()
+            for m, e in _candidates(venue, b, history[s], signals, supported=slots).items():
                 if e.kind == "pullback":
                     candidates[m, s] = e
+            for m in slots:
+                supported[m].add(s)
     if venue == "NSE":
         narrow = first({k: v for k, v in candidates.items() if k[1] in control})
         wide = first(candidates)
@@ -145,13 +150,19 @@ def choose(venue, day, current, history, control):
         narrow = earliest(control)
         wide = earliest(current)
     if venue == "NSE":
-        valid = {s: np.all(np.asarray(history[s]) > 0, axis=0) for s in current if len(history[s]) == 20}
-        groups = [{s for s in group if s in valid and valid[s][m - 4 : m + 1].all()} for m, group in snapshots.items()]
+        groups = supported
         limit = 1
     else:
-        groups = [set(group) for group in snapshots.values()]
+        groups = {m: set(group) for m, group in snapshots.items()}
         limit = 6
-    support = dict(narrow=sum(len(g & control) >= limit for g in groups), wide=sum(len(g) >= limit for g in groups))
+    if session is not None:
+        for symbol in session:
+            if session[symbol] is not None:
+                session[symbol] = "".join("1" if symbol in groups.get(m, ()) else "0" for m in SLOTS)
+    support = dict(
+        narrow=sum(len(g & control) >= limit for g in groups.values()),
+        wide=sum(len(g) >= limit for g in groups.values()),
+    )
     return narrow, wide, rows.get(wide), support
 
 
@@ -175,13 +186,20 @@ def evaluate(config, model):
     counts = Counter()
     reasons = Counter()
     predictions = []
+    narrow_choices = []
     peer_slots = {}
+    sessions = {}
     for day in dates:
         current = {s: tape[day, s] for s in names if (day, s) in tape}
+        # Omitted symbols have no tape. Null means no volume. Each bit marks one eligible five-minute slot.
+        session = {s: "0" * len(SLOTS) if (b[:, 5] > 0).any() else None for s, b in current.items()}
+        sessions[day] = session
         if day >= start:
             missing += len(names) - len(current)
-            priced += sum(bool((b[:, 5] > 0).any()) for b in current.values())
-            old, key, row, peer_slots[day] = choose(venue, day, current, history, control)
+            priced += sum(value is not None for value in session.values())
+            old, key, row, peer_slots[day] = choose(venue, day, current, history, control, session=session)
+            if old is not None:
+                narrow_choices.append(dict(day=day, minute=old[0], symbol=old[1]))
             selected = {"narrow": old, "reference": key}
             if row is not None:
                 x = dict(zip(forecast.features(venue), row.features, strict=True))
@@ -219,8 +237,12 @@ def evaluate(config, model):
                 history[s].clear()
     supported = {k: sum(day[k] > 0 for day in peer_slots.values()) for k in ("narrow", "wide")}
     warmup = [d for d in dates if d < start]
-    excluded = {(q["symbol"], q["at"][:10]) for q in coverage["quarantine"]}
+    excluded = quarantined(coverage["quarantine"])
     coverage.update(
+        instrument_ids=names,
+        sessions=sessions,
+        symbols=sorted(names),
+        control=sorted(control),
         supported=supported,
         warmup_expected=len(warmup) * len(names),
         warmup_missing=sum((d, s) not in tape for d in warmup for s in names),
@@ -253,6 +275,7 @@ def evaluate(config, model):
         reasons=reasons,
         forecast_units="conditional paise at 2 bps on a priced fill",
         decisions=predictions,
+        narrow_choices=narrow_choices,
         books=result,
         trades=trades,
     )

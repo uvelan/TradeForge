@@ -3,10 +3,15 @@
 import json
 from dataclasses import dataclass
 from datetime import date
+from hashlib import sha256
 
 import numpy as np
 
 from scripts import boosting
+
+FX_LEGACY = "legacy-fx-decision-v1"
+FX_STRICT = "strict-fx-reservation-fill-v1"
+CASH = "cash-timer-v1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,17 +24,57 @@ class Event:
     net: float | None
     end: int | None = None
     at: int | None = None
+    quote_policy: str | None = None
+
+
+def policy(venue, rows):
+    if venue not in ("FX", "NSE", "BSE"):
+        raise ValueError("Unknown venue")
+    default = FX_LEGACY if venue == "FX" else CASH
+    modes = {default if r.quote_policy is None else r.quote_policy for r in rows}
+    allowed = {FX_LEGACY, FX_STRICT} if venue == "FX" else {CASH}
+    if len(modes) != 1 or not modes <= allowed:
+        raise ValueError("Mixed or unsupported execution policy")
+    return modes.pop()
+
+
+def model_scope(meta, target):
+    # Bind the source inventory, period and quote policy to each saved booster.
+    fields = ("venue", "validation", "test", "quote_policy", "training_sessions")
+    binding = json.dumps([meta[k] for k in fields], separators=(",", ":")).encode()
+    return f"execution-v2/{target}/{sha256(binding).hexdigest()}"
+
+
+def validate_sources(items):
+    if (
+        not isinstance(items, list)
+        or not all(isinstance(s, str) and len(s) == 64 and all(c in "0123456789abcdef" for c in s) for s in items)
+        or items != sorted(set(items))
+    ):
+        raise ValueError("Invalid training session identities")
+
+
+def canonical(day):
+    if type(day) is not str:
+        return False
+    try:
+        return date.fromisoformat(day).isoformat() == day
+    except ValueError:
+        return False
+
+
+def check_dates(rows):
+    if any(type(r.day) is not str for r in rows) or not all(canonical(d) for d in {r.day for r in rows}):
+        raise ValueError("Noncanonical row date")
 
 
 def dataset(rows, names):
     if not rows or len(names) != len(set(names)):
         raise ValueError("Empty data or duplicate inputs")
+    check_dates(rows)
     keys = {(r.day, r.symbol, r.minute) for r in rows}
     if len(keys) != len(rows):
         raise ValueError("Duplicate signal")
-    for d in {r.day for r in rows}:
-        if date.fromisoformat(d).isoformat() != d:
-            raise ValueError("Noncanonical date")
     x = np.asarray([r.features for r in rows], dtype=np.float32)
     if x.shape != (len(rows), len(names)) or not np.isfinite(x).all():
         raise ValueError("Invalid features")
@@ -37,7 +82,7 @@ def dataset(rows, names):
 
 
 def boundaries(validation, test):
-    if any(type(d) is not str or date.fromisoformat(d).isoformat() != d for d in (validation, test)):
+    if not canonical(validation) or not canonical(test):
         raise ValueError("Noncanonical date")
     if validation >= test:
         raise ValueError("Overlapping dates")
@@ -45,15 +90,14 @@ def boundaries(validation, test):
 
 def partition(rows, validation, test):
     boundaries(validation, test)
-    if any(date.fromisoformat(d).isoformat() != d for d in {r.day for r in rows}):
-        raise ValueError("Noncanonical row date")
+    check_dates(rows)
     days = np.array([r.day for r in rows])
     if not (days < test).all() or not (days < validation).any() or not (days >= validation).any():
         raise ValueError("Missing partition or test leakage")
     return days < validation
 
 
-def fit(folder, venue, rows, names, validation, test):
+def fit(folder, venue, rows, names, validation, test, *, training_sessions=()):
     """Fit conditional net on priced executions. FX also learns P(fill | setup)."""
     if venue not in ("NSE", "BSE", "FX"):
         raise ValueError("Unknown venue")
@@ -63,9 +107,14 @@ def fit(folder, venue, rows, names, validation, test):
     y = np.asarray([r.net for r in rows], dtype=float)
     if not np.isfinite(y[filled]).all():
         raise ValueError("Nonfinite label")
+    mode = policy(venue, rows)
+    sessions = sorted(training_sessions)
+    validate_sources(sessions)
     folder.mkdir(exist_ok=False)
     meta = dict(
         venue=venue,
+        quote_policy=mode,
+        training_sessions=sessions,
         features=list(names),
         validation=validation,
         test=test,
@@ -100,7 +149,7 @@ def fit(folder, venue, rows, names, validation, test):
         )
         model = boosting.train(params, data(train), data(~train), 100, patience=12)
         file = folder / (target + ".ubj")
-        scope = f"execution-v1/{venue}/{target}"
+        scope = model_scope(meta, target)
         digest = model.save_model(file, scope=scope)
         restored = boosting.load(file, digest, scope=scope)
         valid = restored.predict(x[~train], num_threads=1)
@@ -119,20 +168,23 @@ def fit(folder, venue, rows, names, validation, test):
 def predict(folder, venue, rows, names):
     meta = json.loads((folder / "manifest.json").read_bytes())
     boundaries(meta["validation"], meta["test"])
+    if meta.get("quote_policy") != policy(venue, rows):
+        raise ValueError("Execution policy mismatch or unversioned model. Refit required.")
+    validate_sources(meta.get("training_sessions"))
     if (
         meta["venue"] != venue
         or meta["features"] != list(names)
         or meta["order_authority"] is not False
         or meta["diagnostic_only"] is not True
         or not np.isfinite(meta["p99"])
-        or any(r.day < meta["test"] for r in rows)
+        or any(type(r.day) is not str or r.day < meta["test"] for r in rows)
     ):
         raise ValueError("Incompatible period or model")
     x = dataset(rows, names)
     score = np.ones(len(rows))
     for target in ("return", "fill") if venue == "FX" else ("return",):
         model = boosting.load(
-            folder / (target + ".ubj"), meta["models"][target]["sha256"], scope=f"execution-v1/{venue}/{target}"
+            folder / (target + ".ubj"), meta["models"][target]["sha256"], scope=model_scope(meta, target)
         )
         expected = "regression" if target == "return" else "binary"
         if model.feature_name() != list(names) or model.objective != expected:

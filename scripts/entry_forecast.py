@@ -12,7 +12,7 @@ from scripts import fx_retest_learning as fx
 from scripts import india_signal_quality as cash
 from scripts.fx_score_audit import ROUND_TRIP_CENTS, SLIP_PER_SIDE, STOP_POINTS
 
-SCHEMA = "entry-components-v1"
+SCHEMA = "entry-components-v2"
 OVERRUN = -(STOP_POINTS + SLIP_PER_SIDE + ROUND_TRIP_CENTS)
 
 
@@ -62,9 +62,24 @@ def estimate(models, x):
     ]
 
 
-def fit(folder, venue, rows, gross, validation, test):
+def control_digest(symbols):
+    if not symbols or not all(symbols) or not all(symbols.values()) or len(set(symbols.values())) != len(symbols):
+        raise ValueError("Invalid control mapping")
+    return sha256(json.dumps(symbols, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def verify_source(venue, rows):
+    expected = ml.FX_STRICT if venue == "FX" else ml.CASH
+    if rows and ml.policy(venue, rows) != expected:
+        raise ValueError("Wrong entry execution policy")
+
+
+def fit(folder, venue, rows, gross, validation, test, *, symbols=None):
     """Train on hypothetical fills before book locks. No test outcomes accepted."""
     names = features(venue)
+    verify_source(venue, rows)
+    if symbols is not None and (venue == "FX" or any(r.symbol not in symbols for r in rows)):
+        raise ValueError("Training row outside control")
     x = ml.dataset(rows, names)
     train = ml.partition(rows, validation, test)
     actual = np.asarray([r.net for r in rows], dtype=float)
@@ -84,6 +99,7 @@ def fit(folder, venue, rows, gross, validation, test):
     folder.mkdir(exist_ok=False)
     info = dict(
         schema=SCHEMA,
+        control_digest=control_digest(symbols) if symbols is not None else None,
         venue=venue,
         names=names,
         validation=validation,
@@ -164,6 +180,7 @@ class Predictor:
     def predict(self, venue, rows):
         if venue != self.meta["venue"] or any(r.day < self.meta["test"] for r in rows):
             raise ValueError("Wrong market or pre-test date")
+        verify_source(venue, rows)
         return estimate(self.models, ml.dataset(rows, features(venue))) if rows else []
 
 

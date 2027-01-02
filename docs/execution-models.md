@@ -36,6 +36,18 @@ python -B -m scripts.execution_research test NSE nse-later.json nse-model --stre
 
 Use BSE with its own files and output directory for the other venue. The development and validation sessions must precede the test boundary. Test evaluation cannot refit. The FX stress flag uses 1,000 ms latency and India uses five basis points of slippage per side. The research API also accepts a 500 ms FX delay.
 
+## Version and execution policy
+
+Each NPZ index must use distinct resolved paths and distinct session data. The reader verifies every file digest, then hashes the shapes and C-order int64 values in the documented array order. The fit records these content digests in `training_sessions` for both training and validation. Testing rejects reused data even if the file was renamed, recompressed or assigned a different day or symbol. The base and stress tests can use the same held-out index.
+
+Both the manifest and the comparison report specify `quote_policy`.
+
+- `cash-timer-v1` uses the Indian one-share timer.
+- `legacy-fx-decision-v1` preserves the NPZ workflow above. The FX screen and model apply the cost budget at the decision quote. Reservation and fill retain the gap width and ten-point spread limits.
+- `strict-fx-reservation-fill-v1` additionally enforces the fixed-stop cost budget at reservation and fill in strict FX research. Keep these results separate from the legacy comparison.
+
+The `execution-v2` model scope binds each target to its venue, dates, quote policy and training inventory. Prediction rejects mixed policies and any conflicting model binding. The NPZ test command requires a session-bound fit. Preserve older reports and archives for reference. Refit older unversioned or `execution-v1` artifacts in a new directory from the approved development data before evaluating them again.
+
 ## Interpretation
 
 India uses the original one-share timer. Features include prior price moves, velocity relative to traded range, session VWAP proxy, same-session volume, price position, opening range, turnover and friction estimates. The screen requires trend confirmation, sufficient price range versus costs and volume participation. The return model estimates after-cost basis points on priced outcomes.

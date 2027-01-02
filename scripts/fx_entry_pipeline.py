@@ -36,15 +36,20 @@ def regime(features):
 
 
 def observe(symbol, day, tape, delay):
+    if type(delay) is not int or delay not in (250, 500, 1000):
+        raise ValueError("Invalid execution delay")
     t, b, a = tape
     costs = {}
 
     def capture(minute, side, n, z):
+        if minute in costs:
+            raise ValueError("Duplicate execution")
         quote = b if side == 1 else a
         costs[minute] = dict(
             **attribution(b, a, side, n, z),
             opened=int(t[n]),
             closed=int(t[z]),
+            delay_ms=delay,
             exit_jump=int(side * (quote[z] - quote[z - 1])),
             gap_ms=int(t[z] - t[z - 1]),
         )
@@ -57,6 +62,7 @@ def observe(symbol, day, tape, delay):
             and (
                 c["gross"] - c["spread"] - c["fees"] - c["slip"] != r.net
                 or c["closed"] != r.end
+                or c["closed"] <= c["opened"]
                 or c["opened"] < r.at + 100 + delay
             )
         ):
@@ -110,6 +116,7 @@ def evaluate(config, model):
         priced += len(costs)
         events += len(base)
         masks = dict(reference=[], filtered=[], model=[])
+        scenarios = {}
         forecasts = model.predict("FX", extended)
         for r, y, f in zip(base, extended, forecasts, strict=True):
             state = regime(y.features)
@@ -122,11 +129,14 @@ def evaluate(config, model):
             if good:
                 regimes[state] += 1
                 reasons[reason] += 1
+                scenarios[r.minute] = {}
                 predictions.append(
                     dict(
                         day=day,
                         symbol=symbol,
                         minute=r.minute,
+                        at=r.at,
+                        scenarios=scenarios[r.minute],
                         features=tuple(map(float, y.features)),
                         state=state,
                         reason=reason,
@@ -144,6 +154,10 @@ def evaluate(config, model):
                     (r.minute, r.features, r.quality, r.at) for r in base
                 ]:
                     raise ValueError("Unstable stress signals")
+            # Record outcomes only after freezing all masks, including blocked opportunities.
+            for r in rows:
+                if r.minute in scenarios:
+                    scenarios[r.minute][str(delay)] = dict(end=r.end, net=r.net)
             for arm, mask in masks.items():
                 n, ts = fx.book(rows, mask)
                 attempts[delay, arm] += n
