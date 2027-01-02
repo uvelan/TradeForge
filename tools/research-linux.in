@@ -1,4 +1,4 @@
-httpx==0.28.1
+httpx==0.29.0
 mcp==2.4.1
 nautilus-trader==1.231.0
 pandas==3.1.2
